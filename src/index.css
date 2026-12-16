@@ -7,8 +7,25 @@
     --color-secondary: #181321;
     --color-dark: #0C0910;
     --color-light: #A29AB0;
+    --color-surface: #FFFFFF;
+    --color-muted: #9CA3AF;
+    --color-success: #22C55E;
+    --color-danger: #EF4444;
     --font-sans: Rubik, sans-serif;
+
+    /* Raio padrão usado em inputs, botões e cards de ilustração. */
+    --radius-md: 10px;
+
+    /* Gap padrão entre campos de formulários de autenticação. */
+    --space-form-gap: 15px;
   }
+
+  /*
+   * Escala tipográfica: usamos a escala nomeada padrão do Tailwind
+   * (text-xs/sm/base/lg/xl/...). Não utilizar valores arbitrários em
+   * pixel (ex. text-[16px]) — sempre a classe nomeada equivalente mais
+   * próxima, para manter consistência entre componentes.
+   */
   body {
     font-family: var(--font-sans);
     background-color: var(--color-background);

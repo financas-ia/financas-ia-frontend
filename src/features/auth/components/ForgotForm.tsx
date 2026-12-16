@@ -13,7 +13,7 @@ export default function ForgotForm(){
 
     return(
         <>  
-            <form onSubmit={handleSubmit} className="flex flex-col gap-[15px] mt-5">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap) mt-5">
                 <AuthInput label="Endereço de e-mail" type="email" placeholder="Digite seu email" icon={emailIcon}/>
                 <AuthInput label="Confirmar endereço de e-mail" type="email" placeholder="Digite novamente seu email" icon={emailIcon}/>
                 <Button size='md'>Enviar</Button> 

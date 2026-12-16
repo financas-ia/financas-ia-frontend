@@ -29,10 +29,10 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
     };
 
     return (
-        <div className="flex flex-col gap-[5px]">
+        <div className="flex flex-col gap-[5px] w-full max-w-[400px]">
             <label htmlFor={inputId} className="text-base text-(--color-dark)">{label}</label>
             {props.type === 'file' ? (
-                <label htmlFor={inputId} className={`relative flex items-center w-[400px] h-[40px] rounded-(--radius-md) border border-solid border-(--color-dark)/20 bg-(--color-surface) cursor-pointer overflow-hidden hover:border-(--color-primary) transition-colors focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-(--color-primary) focus-within:border-(--color-primary)`}>
+                <label htmlFor={inputId} className={`relative flex items-center w-full h-[40px] rounded-(--radius-md) border border-solid border-(--color-dark)/20 bg-(--color-surface) cursor-pointer overflow-hidden hover:border-(--color-primary) transition-colors focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-(--color-primary) focus-within:border-(--color-primary)`}>
 
                     {previewUrl ? (
                         <img src={previewUrl} alt="Preview" className="absolute left-3 w-[25px] h-[25px] rounded-sm object-cover border border-(--color-dark)/20" />
@@ -60,7 +60,7 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
                 <input
                     id={inputId}
                     name={name}
-                    className={`w-[400px] h-[40px] rounded-(--radius-md) border-solid border-(--color-dark)/20 px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} focus:border-(--color-primary) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--color-primary)`}
+                    className={`w-full h-[40px] rounded-(--radius-md) border-solid border-(--color-dark)/20 px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} focus:border-(--color-primary) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--color-primary)`}
                     {...props}
                 />
                 {onTogglePassword && (

@@ -27,7 +27,7 @@ export default function CadastroForm() {
     } = useCadastro();
 
     return (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-[15px] mt-5">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap) mt-5">
             {step === 0 ? (
                 <>
                     <AuthInput name="nome" label="Nome" type="text" value={formData.nome} onChange={handleChange} placeholder="Digite seu nome" icon={nameIcon} />
@@ -46,10 +46,10 @@ export default function CadastroForm() {
             {step === 0 ? (
                 <>
                     <Button type='submit' size='md'>Continuar</Button>
-                    <div className="flex items-center justify-center gap-4 text-sm text-[var(--color-dark)] mt-1">
-                        <div className="w-[100%] h-[1px] bg-[var(--color-dark)]/60"></div>
+                    <div className="flex items-center justify-center gap-4 text-sm text-(--color-dark) mt-1">
+                        <div className="w-[100%] h-[1px] bg-(--color-dark)/60"></div>
                         <span>ou</span>
-                        <div className="w-[100%] h-[1px] bg-[var(--color-dark)]/60"></div>
+                        <div className="w-[100%] h-[1px] bg-(--color-dark)/60"></div>
                     </div>
                     <Button type="button" size='md' icon={googleIcon} onClick={() => alert("Cadastro com Google!")}>
                         Cadastrar com o Google

@@ -8,6 +8,7 @@ export function useCadastro(){
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [step, setStep] = useState(0);
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
     const [formData, setFormData] = useState({
         nome: '',
@@ -24,6 +25,14 @@ export function useCadastro(){
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const {name, value, type, files} = e.target;
         setFormData(prev => ({...prev, [name]: type === 'file' && files ? files[0] : value}));
+
+        if (errors[name]) {
+            setErrors(prev => {
+                const rest = { ...prev };
+                delete rest[name];
+                return rest;
+            });
+        }
     };
 
     const handleSubmit = async (event: React.FormEvent) => {
@@ -35,7 +44,7 @@ export function useCadastro(){
         }
 
         if (formData.senha !== formData.confirmarSenha){
-            toast.error('As senhas não coincidem!');
+            setErrors(prev => ({...prev, confirmarSenha: 'As senhas não coincidem!'}));
             return;
         }
 
@@ -91,6 +100,7 @@ export function useCadastro(){
         setShowConfirmPassword,
         formData,
         setFormData,
+        errors,
         handleChange,
         handleSubmit
     };

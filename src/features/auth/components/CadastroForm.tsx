@@ -22,6 +22,7 @@ export default function CadastroForm() {
         showConfirmPassword,
         setShowConfirmPassword,
         formData,
+        errors,
         handleChange,
         handleSubmit
     } = useCadastro();
@@ -39,7 +40,7 @@ export default function CadastroForm() {
                 <>
                     <Input name="dataNascimento" label="Data de Nascimento" type="date" value={formData.dataNascimento} onChange={handleChange} placeholder="Digite sua data de nascimento" />
                     <Input name="senha" label="Senha" type={showPassword ? "text" : "password"} value={formData.senha} onChange={handleChange} placeholder="Digite sua senha" icon={passwordIcon} showPassword={showPassword} onTogglePassword={() => setShowPassword(!showPassword)} />
-                    <Input name="confirmarSenha" label="Confirmar Senha" type={showConfirmPassword ? "text" : "password"} value={formData.confirmarSenha} onChange={handleChange} placeholder="Confirme sua senha" icon={passwordIcon} showPassword={showConfirmPassword} onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)} />
+                    <Input name="confirmarSenha" label="Confirmar Senha" type={showConfirmPassword ? "text" : "password"} value={formData.confirmarSenha} onChange={handleChange} placeholder="Confirme sua senha" icon={passwordIcon} showPassword={showConfirmPassword} onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)} error={errors.confirmarSenha} />
                     <Input name="fotoPerfil" label="Foto de Perfil" type="file" accept="image/*" onChange={handleChange} placeholder="Escolha uma foto de perfil" />
                 </>
             )}

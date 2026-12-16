@@ -2,18 +2,36 @@ import hidePassIcon from "@/features/auth/assets/hidePassIcon.svg";
 import viewPassIcon from "@/features/auth/assets/viewPassIcon.svg";
 import React from "react";
 
+/**
+ * Padrão de erro de validação inline por campo.
+ *
+ * Quando a prop `error` recebe uma string não vazia, o `Input`:
+ * - aplica um contorno usando o token `--color-danger`;
+ * - exibe a mensagem de erro em texto pequeno abaixo do campo;
+ * - define `aria-invalid="true"` e associa a mensagem via `aria-describedby`.
+ *
+ * Contrato esperado do hook de formulário: expor um estado
+ * `errors: Record<string, string>` (uma chave por `name` de campo) e passar
+ * `error={errors.nomeDoCampo}` para o `Input` correspondente. Erros de API
+ * (ex. credenciais inválidas) continuam via toast; erros de validação de um
+ * campo específico (ex. senha divergente, nome de categoria duplicado, valor
+ * negativo, data fora do mês) devem usar este padrão `error`.
+ */
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label: string;
     icon?: string;
     onTogglePassword?: () => void;
     showPassword?: boolean;
+    error?: string;
 }
 
-export default function Input({ id, name, label, icon, onTogglePassword, showPassword, ...props }: InputProps) {
+export default function Input({ id, name, label, icon, onTogglePassword, showPassword, error, ...props }: InputProps) {
     const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
     const generatedId = React.useId();
     const inputId = id ?? name ?? generatedId;
     const fileHintId = `${inputId}-hint`;
+    const errorId = `${inputId}-error`;
+    const hasError = Boolean(error);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -60,7 +78,9 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
                 <input
                     id={inputId}
                     name={name}
-                    className={`w-full h-[40px] rounded-(--radius-md) border-solid border-(--color-dark)/20 px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} focus:border-(--color-primary) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--color-primary)`}
+                    aria-invalid={hasError || undefined}
+                    aria-describedby={hasError ? errorId : undefined}
+                    className={`w-full h-[40px] rounded-(--radius-md) border-solid px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${hasError ? 'border-(--color-danger) focus:border-(--color-danger) focus-visible:ring-(--color-danger)' : 'border-(--color-dark)/20 focus:border-(--color-primary) focus-visible:ring-(--color-primary)'}`}
                     {...props}
                 />
                 {onTogglePassword && (
@@ -74,6 +94,11 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
                     </button>
                 )}
             </div>
+            )}
+            {hasError && (
+                <span id={errorId} role="alert" className="text-sm text-(--color-danger)">
+                    {error}
+                </span>
             )}
         </div>
     );

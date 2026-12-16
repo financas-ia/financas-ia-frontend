@@ -1,18 +1,20 @@
 import hidePassIcon from "@/features/auth/assets/hidePassIcon.svg";
 import viewPassIcon from "@/features/auth/assets/viewPassIcon.svg";
-import React from "react"; 
+import React from "react";
 
-interface AuthInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label: string;
     icon?: string;
     onTogglePassword?: () => void;
     showPassword?: boolean;
 }
 
-export default function AuthInput({ label, icon, onTogglePassword, showPassword, ...props }: AuthInputProps) {
+export default function Input({ id, name, label, icon, onTogglePassword, showPassword, ...props }: InputProps) {
     const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+    const generatedId = React.useId();
+    const inputId = id ?? name ?? generatedId;
 
-    const handleFileChange = (e:React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             setPreviewUrl(URL.createObjectURL(file));
@@ -27,9 +29,9 @@ export default function AuthInput({ label, icon, onTogglePassword, showPassword,
 
     return (
         <div className="flex flex-col gap-[5px]">
-            <label className="text-base text-(--color-dark)">{label}</label>
+            <label htmlFor={inputId} className="text-base text-(--color-dark)">{label}</label>
             {props.type === 'file' ? (
-                <label className={`relative flex items-center w-[400px] h-[40px] rounded-(--radius-md) border border-solid border-(--color-dark)/20 bg-(--color-surface) cursor-pointer overflow-hidden hover:border-(--color-primary) transition-colors focus-within:ring-1 focus-within:ring-(--color-primary) focus-within:border-(--color-primary)`}>
+                <label htmlFor={inputId} className={`relative flex items-center w-[400px] h-[40px] rounded-(--radius-md) border border-solid border-(--color-dark)/20 bg-(--color-surface) cursor-pointer overflow-hidden hover:border-(--color-primary) transition-colors focus-within:ring-1 focus-within:ring-(--color-primary) focus-within:border-(--color-primary)`}>
 
                     {previewUrl ? (
                         <img src={previewUrl} alt="Preview" className="absolute left-3 w-[25px] h-[25px] rounded-sm object-cover border border-(--color-dark)/20" />
@@ -43,6 +45,8 @@ export default function AuthInput({ label, icon, onTogglePassword, showPassword,
 
                     <input
                         {...props}
+                        id={inputId}
+                        name={name}
                         type="file"
                         className="hidden"
                         onChange={handleFileChange}
@@ -51,7 +55,12 @@ export default function AuthInput({ label, icon, onTogglePassword, showPassword,
             ) : (
             <div className="relative flex items-center">
                 {icon && <img src={icon} alt="Icone" className="absolute left-3 w-[20px] h-[20px]" />}
-                <input className={`w-[400px] h-[40px] rounded-(--radius-md) border-solid border-(--color-dark)/20 px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} focus:border-(--color-primary) outline-none focus:ring-1 focus:ring-(--color-primary)`} {...props} />
+                <input
+                    id={inputId}
+                    name={name}
+                    className={`w-[400px] h-[40px] rounded-(--radius-md) border-solid border-(--color-dark)/20 px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} focus:border-(--color-primary) outline-none focus:ring-1 focus:ring-(--color-primary)`}
+                    {...props}
+                />
                 {onTogglePassword && (
                     <button type="button" onClick={onTogglePassword} className="absolute right-3">
                         <img src={showPassword ? hidePassIcon : viewPassIcon} alt="Toggle Password Visibility" className="w-[20px] h-[20px]" />

@@ -1,4 +1,4 @@
-import AuthInput from "@/features/auth/components/AuthInput";
+import Input from "@/components/ui/Input";
 import Button from '@/components/ui/Button';
 import { useCadastro } from "@/hooks/useCadastro";
 
@@ -30,17 +30,17 @@ export default function CadastroForm() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap) mt-5">
             {step === 0 ? (
                 <>
-                    <AuthInput name="nome" label="Nome" type="text" value={formData.nome} onChange={handleChange} placeholder="Digite seu nome" icon={nameIcon} />
-                    <AuthInput name="email" label="Endereço de e-mail" value={formData.email} onChange={handleChange} type="email" placeholder="Digite seu email" icon={emailIcon}/>
-                    <AuthInput name="telefone" label="Telefone" type="text" value={formData.telefone} onChange={handleChange} placeholder="Digite seu telefone" icon={telefoneIcon} />
-                    <AuthInput name="cpf" label="CPF" type="text" value={formData.cpf} onChange={handleChange} placeholder="Digite seu CPF" icon={cpfIcon} />
+                    <Input name="nome" label="Nome" type="text" value={formData.nome} onChange={handleChange} placeholder="Digite seu nome" icon={nameIcon} />
+                    <Input name="email" label="Endereço de e-mail" value={formData.email} onChange={handleChange} type="email" placeholder="Digite seu email" icon={emailIcon}/>
+                    <Input name="telefone" label="Telefone" type="text" value={formData.telefone} onChange={handleChange} placeholder="Digite seu telefone" icon={telefoneIcon} />
+                    <Input name="cpf" label="CPF" type="text" value={formData.cpf} onChange={handleChange} placeholder="Digite seu CPF" icon={cpfIcon} />
                 </>
             ) : (
                 <>
-                    <AuthInput name="dataNascimento" label="Data de Nascimento" type="date" value={formData.dataNascimento} onChange={handleChange} placeholder="Digite sua data de nascimento" />
-                    <AuthInput name="senha" label="Senha" type={showPassword ? "text" : "password"} value={formData.senha} onChange={handleChange} placeholder="Digite sua senha" icon={passwordIcon} showPassword={showPassword} onTogglePassword={() => setShowPassword(!showPassword)} />
-                    <AuthInput name="confirmarSenha" label="Confirmar Senha" type={showConfirmPassword ? "text" : "password"} value={formData.confirmarSenha} onChange={handleChange} placeholder="Confirme sua senha" icon={passwordIcon} showPassword={showConfirmPassword} onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)} />
-                    <AuthInput name="fotoPerfil" label="Foto de Perfil" type="file" accept="image/*" onChange={handleChange} placeholder="Escolha uma foto de perfil" />
+                    <Input name="dataNascimento" label="Data de Nascimento" type="date" value={formData.dataNascimento} onChange={handleChange} placeholder="Digite sua data de nascimento" />
+                    <Input name="senha" label="Senha" type={showPassword ? "text" : "password"} value={formData.senha} onChange={handleChange} placeholder="Digite sua senha" icon={passwordIcon} showPassword={showPassword} onTogglePassword={() => setShowPassword(!showPassword)} />
+                    <Input name="confirmarSenha" label="Confirmar Senha" type={showConfirmPassword ? "text" : "password"} value={formData.confirmarSenha} onChange={handleChange} placeholder="Confirme sua senha" icon={passwordIcon} showPassword={showConfirmPassword} onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)} />
+                    <Input name="fotoPerfil" label="Foto de Perfil" type="file" accept="image/*" onChange={handleChange} placeholder="Escolha uma foto de perfil" />
                 </>
             )}
             {step === 0 ? (

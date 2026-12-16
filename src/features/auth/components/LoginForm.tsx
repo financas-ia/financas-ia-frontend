@@ -1,5 +1,5 @@
 // Components
-import AuthInput from "@/features/auth/components/AuthInput";
+import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { useLogin } from "@/hooks/useLogin";
 // Icons
@@ -24,9 +24,9 @@ export default function LoginForm() {
     } = useLogin();
 
     return (
-        <form onSubmit= {handleSubmit} className="flex flex-col gap-[15px] mt-5">
-            <AuthInput name="email" label="Endereço de e-mail" type="email" value={formData.email} onChange={handleChange} placeholder="Digite seu email" icon={emailIcon} />
-            <AuthInput name="senha" label="Senha" type={showPassword ? "text" : "password"} value={formData.senha} onChange={handleChange} placeholder="Digite sua senha" icon={passwordIcon} showPassword={showPassword} onTogglePassword={() => setShowPassword(!showPassword)} />
+        <form onSubmit= {handleSubmit} className="flex flex-col gap-(--space-form-gap) mt-5">
+            <Input name="email" label="Endereço de e-mail" type="email" value={formData.email} onChange={handleChange} placeholder="Digite seu email" icon={emailIcon} />
+            <Input name="senha" label="Senha" type={showPassword ? "text" : "password"} value={formData.senha} onChange={handleChange} placeholder="Digite sua senha" icon={passwordIcon} showPassword={showPassword} onTogglePassword={() => setShowPassword(!showPassword)} />
             <Button size='md' disabled={isLoading}>{isLoading ? "Entrando..." : "Entrar"}</Button>
             <Button type="button" size='md' icon={googleIcon} onClick={handleGoogleLogin}>
                 Acessar com o Google

@@ -8,7 +8,9 @@
     --color-dark: #0C0910;
     --color-light: #A29AB0;
     --color-surface: #FFFFFF;
-    --color-muted: #9CA3AF;
+    /* Ajustado de #9CA3AF (contraste 2.54:1 em --color-surface, abaixo do mínimo WCAG AA de 4.5:1)
+       para #6B7280 (contraste 4.83:1), mantendo a percepção de "cinza claro" para texto auxiliar. */
+    --color-muted: #6B7280;
     --color-success: #22C55E;
     --color-danger: #EF4444;
     --font-sans: Rubik, sans-serif;

@@ -15,6 +15,7 @@ export default function Chip({ active, onClick, icon, children, ...props }: Chip
             variant={active ? "primary" : "secondary"}
             icon={icon}
             onClick={onClick}
+            aria-current={active ? "page" : undefined}
             {...props}
         >
             {children}

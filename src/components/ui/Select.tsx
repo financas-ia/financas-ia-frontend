@@ -9,21 +9,28 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
     label: string;
     icon?: string;
     options: SelectOption[];
+    error?: string;
+    /** Classes aplicadas ao wrapper do `<select>`, para sobrescrever o `w-[400px]` padrão em contextos de grid/flex (ex. filtros). */
+    wrapperClassName?: string;
 }
 
-export default function Select({ id, name, label, icon, options, ...props }: SelectProps) {
+export default function Select({ id, name, label, icon, options, error, wrapperClassName, ...props }: SelectProps) {
     const generatedId = React.useId();
     const selectId = id ?? name ?? generatedId;
+    const errorId = `${selectId}-error`;
+    const hasError = Boolean(error);
 
     return (
         <div className="flex flex-col gap-[5px]">
             <label htmlFor={selectId} className="text-base text-(--color-dark)">{label}</label>
-            <div className="relative flex items-center">
+            <div className={`relative flex items-center ${wrapperClassName ?? "w-[400px]"}`}>
                 {icon && <img src={icon} alt="Icone" className="absolute left-3 w-[20px] h-[20px]" />}
                 <select
                     id={selectId}
                     name={name}
-                    className={`w-[400px] h-[40px] rounded-(--radius-md) border-solid border-(--color-dark)/20 px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} focus:border-(--color-primary) outline-none focus:ring-1 focus:ring-(--color-primary)`}
+                    aria-invalid={hasError || undefined}
+                    aria-describedby={hasError ? errorId : undefined}
+                    className={`w-full h-[40px] rounded-(--radius-md) border-solid px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} outline-none focus:ring-1 ${hasError ? 'border-(--color-danger) focus:border-(--color-danger) focus:ring-(--color-danger)' : 'border-(--color-dark)/20 focus:border-(--color-primary) focus:ring-(--color-primary)'}`}
                     {...props}
                 >
                     {options.map((option) => (
@@ -33,6 +40,11 @@ export default function Select({ id, name, label, icon, options, ...props }: Sel
                     ))}
                 </select>
             </div>
+            {hasError && (
+                <span id={errorId} role="alert" className="text-sm text-(--color-danger)">
+                    {error}
+                </span>
+            )}
         </div>
     );
 }

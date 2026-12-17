@@ -23,9 +23,11 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     onTogglePassword?: () => void;
     showPassword?: boolean;
     error?: string;
+    /** Classes aplicadas ao wrapper externo, para sobrescrever o `max-w-[400px]` padrão em contextos de grid/flex (ex. filtros). */
+    wrapperClassName?: string;
 }
 
-export default function Input({ id, name, label, icon, onTogglePassword, showPassword, error, ...props }: InputProps) {
+export default function Input({ id, name, label, icon, onTogglePassword, showPassword, error, wrapperClassName, ...props }: InputProps) {
     const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
     const generatedId = React.useId();
     const inputId = id ?? name ?? generatedId;
@@ -47,7 +49,7 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
     };
 
     return (
-        <div className="flex flex-col gap-[5px] w-full max-w-[400px]">
+        <div className={wrapperClassName ?? "flex flex-col gap-[5px] w-full max-w-[400px]"}>
             <label htmlFor={inputId} className="text-base text-(--color-dark)">{label}</label>
             {props.type === 'file' ? (
                 <label htmlFor={inputId} className={`relative flex items-center w-full h-[40px] rounded-(--radius-md) border border-solid border-(--color-dark)/20 bg-(--color-surface) cursor-pointer overflow-hidden hover:border-(--color-primary) transition-colors focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-(--color-primary) focus-within:border-(--color-primary)`}>

@@ -10,6 +10,7 @@ import TransactionsFilteredEmptyState from "@/features/transacoes/components/Tra
 import TransactionsErrorState from "@/features/transacoes/components/TransactionsErrorState";
 import TransactionsPagination from "@/features/transacoes/components/TransactionsPagination";
 import TransactionModal from "@/features/transacoes/components/TransactionModal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 import type { Transaction } from "@/features/transacoes/types/transaction";
 
 export default function TransacoesPage() {
@@ -31,6 +32,8 @@ export default function TransacoesPage() {
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+    const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const openCreateModal = () => {
         setEditingTransaction(null);
@@ -54,9 +57,23 @@ export default function TransacoesPage() {
     };
 
     const handleDelete = (transaction: Transaction) => {
-        const confirmed = window.confirm(`Excluir o lançamento "${transaction.description}"?`);
-        if (!confirmed) return;
-        removeTransaction(transaction.id);
+        setDeletingTransaction(transaction);
+    };
+
+    const cancelDelete = () => {
+        if (isDeleting) return;
+        setDeletingTransaction(null);
+    };
+
+    const confirmDelete = async () => {
+        if (!deletingTransaction) return;
+        setIsDeleting(true);
+        try {
+            await removeTransaction(deletingTransaction.id);
+        } finally {
+            setIsDeleting(false);
+            setDeletingTransaction(null);
+        }
     };
 
     const renderContent = () => {
@@ -99,6 +116,24 @@ export default function TransacoesPage() {
                 transaction={editingTransaction}
                 onClose={closeModal}
                 onSaved={handleSaved}
+            />
+
+            <ConfirmModal
+                isOpen={deletingTransaction !== null}
+                title="Excluir lançamento?"
+                description={
+                    deletingTransaction ? (
+                        <>
+                            Tem certeza que deseja excluir o lançamento{" "}
+                            <strong className="font-medium">{deletingTransaction.description}</strong>? Essa ação não
+                            pode ser desfeita.
+                        </>
+                    ) : null
+                }
+                confirmLabel="Excluir"
+                isConfirming={isDeleting}
+                onConfirm={confirmDelete}
+                onCancel={cancelDelete}
             />
         </div>
     );

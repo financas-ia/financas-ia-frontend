@@ -19,10 +19,10 @@ function getCategory(categoryId: string) {
 function AmountLabel({ transaction }: { transaction: Transaction }) {
     const isReceita = transaction.type === "receita";
     return (
-        <span className={isReceita ? "text-(--color-success)" : "text-(--color-danger)"}>
+        <Badge variant={isReceita ? "success" : "danger"} className="whitespace-nowrap">
             {isReceita ? "+ " : "− "}
             {formatCurrencyBRL(transaction.amount)}
-        </span>
+        </Badge>
     );
 }
 

@@ -73,26 +73,24 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                         tabIndex={-1}
                         className="flex gap-3 outline-none"
                     >
-                        <div className={`rounded-(--radius-md) ${values.type === "receita" ? "ring-2 ring-(--color-success)" : ""}`}>
-                            <Chip
-                                role="radio"
-                                aria-checked={values.type === "receita"}
-                                active={values.type === "receita"}
-                                onClick={() => handleChange("type", "receita")}
-                            >
-                                Receita
-                            </Chip>
-                        </div>
-                        <div className={`rounded-(--radius-md) ${values.type === "despesa" ? "ring-2 ring-(--color-danger)" : ""}`}>
-                            <Chip
-                                role="radio"
-                                aria-checked={values.type === "despesa"}
-                                active={values.type === "despesa"}
-                                onClick={() => handleChange("type", "despesa")}
-                            >
-                                Despesa
-                            </Chip>
-                        </div>
+                        <Chip
+                            role="radio"
+                            aria-checked={values.type === "receita"}
+                            active={values.type === "receita"}
+                            tone="success"
+                            onClick={() => handleChange("type", "receita")}
+                        >
+                            Receita
+                        </Chip>
+                        <Chip
+                            role="radio"
+                            aria-checked={values.type === "despesa"}
+                            active={values.type === "despesa"}
+                            tone="danger"
+                            onClick={() => handleChange("type", "despesa")}
+                        >
+                            Despesa
+                        </Chip>
                     </div>
                     {errors.type && (
                         <span role="alert" className="text-sm text-(--color-danger)">

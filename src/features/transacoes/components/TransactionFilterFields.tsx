@@ -11,10 +11,10 @@ interface TransactionFilterFieldsProps {
     onChange: (patch: Partial<TransactionFiltersState>) => void;
 }
 
-const TYPE_OPTIONS: { value: TransactionType | "todos"; label: string }[] = [
+const TYPE_OPTIONS: { value: TransactionType | "todos"; label: string; tone?: "success" | "danger" }[] = [
     { value: "todos", label: "Todos" },
-    { value: "receita", label: "Receitas" },
-    { value: "despesa", label: "Despesas" },
+    { value: "receita", label: "Receitas", tone: "success" },
+    { value: "despesa", label: "Despesas", tone: "danger" },
 ];
 
 export default function TransactionFilterFields({ filters, onChange }: TransactionFilterFieldsProps) {
@@ -27,6 +27,7 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
                         <Chip
                             key={option.value}
                             active={filters.type === option.value}
+                            tone={option.tone}
                             onClick={() => onChange({ type: option.value })}
                         >
                             {option.label}

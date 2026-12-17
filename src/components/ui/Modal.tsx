@@ -5,9 +5,11 @@ interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
     children: ReactNode;
+    /** Id do elemento de título do conteúdo, associado via `aria-labelledby` para leitores de tela. */
+    titleId?: string;
 }
 
-export default function Modal({ isOpen, onClose, children }: ModalProps) {
+export default function Modal({ isOpen, onClose, children, titleId }: ModalProps) {
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -67,6 +69,7 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
                 ref={containerRef}
                 role="dialog"
                 aria-modal="true"
+                aria-labelledby={titleId}
                 tabIndex={-1}
                 className="w-full max-w-md shadow-lg outline-none"
             >

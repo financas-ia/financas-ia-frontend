@@ -9,6 +9,7 @@ import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
 import EducacaoPage from '@/features/educacao/pages/EducacaoPage'
 import ChatbotPage from '@/features/chatbot/pages/ChatbotPage'
 import AdminPage from '@/features/admin/pages/AdminPage'
+import TransacoesPage from '@/features/transacoes/pages/TransacoesPage'
 
 export default function AppRoutes() {
   return (
@@ -25,9 +26,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
-          {/* A rota "/transacoes" entra aqui dentro quando a feature
-              (PR #53) for mergeada em main; o shell já está pronto para
-              recebê-la como mais uma rota filha de AppLayout. */}
+          <Route path="/transacoes" element={<TransacoesPage />} />
           <Route path="/orcamentos" element={<OrcamentosPage />} />
           <Route path="/educacao" element={<EducacaoPage />} />
           <Route path="/chatbot" element={<ChatbotPage />} />

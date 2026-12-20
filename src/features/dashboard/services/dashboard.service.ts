@@ -20,14 +20,14 @@ export const dashboardService = {
         const response = await api.get<SpringPage<TransactionApiDTO>>("/transactional", {
             params: { page: 0, size: TRANSACTIONS_PAGE_SIZE, sort: "date,desc" },
         });
-        return response.data.content;
+        return response.data?.content ?? [];
     },
 
     listBudgets: async (): Promise<BudgetResponseDTO[]> => {
         const response = await api.get<SpringPage<BudgetResponseDTO>>("/budget", {
             params: { page: 0, size: BUDGET_PAGE_SIZE, sort: "monthYear,desc" },
         });
-        return response.data.content;
+        return response.data?.content ?? [];
     },
 
     calculateByCategory: async (
@@ -38,6 +38,6 @@ export const dashboardService = {
         const response = await api.get<TransactionalCategoryAmountDTO[]>("/transactional/calculate", {
             params: { category, startDate, endDate },
         });
-        return response.data;
+        return Array.isArray(response.data) ? response.data : [];
     },
 };

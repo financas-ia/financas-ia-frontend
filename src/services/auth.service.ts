@@ -28,6 +28,14 @@ export const authService = {
         });
 
         return response.data;
+    },
+
+    requestPasswordRecovery: async(payload: { email: string }): Promise<void> => {
+        await api.post('/auth/request-password-recovery', payload);
+    },
+
+    resetPassword: async(token: string, payload: { newPassword: string }): Promise<void> => {
+        await api.post(`/auth/reset-password?token=${encodeURIComponent(token)}`, payload);
     }
 
 }

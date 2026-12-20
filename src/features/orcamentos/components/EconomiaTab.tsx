@@ -1,13 +1,11 @@
-import Card from "@/components/ui/Card";
+import SavingsGoalsSection from "@/features/orcamentos/components/SavingsGoalsSection";
+import CategoryLimitsSection from "@/features/orcamentos/components/CategoryLimitsSection";
 
-/** Aba sem design definido ainda — mantida como placeholder até a próxima entrega. */
 export default function EconomiaTab() {
     return (
-        <Card className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-            <h2 className="text-lg font-medium text-(--color-dark)">Em breve</h2>
-            <p className="text-sm text-(--color-muted) max-w-sm">
-                Essa seção ainda está em desenvolvimento.
-            </p>
-        </Card>
+        <div className="flex flex-col gap-6">
+            <SavingsGoalsSection />
+            <CategoryLimitsSection />
+        </div>
     );
 }

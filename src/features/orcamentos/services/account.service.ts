@@ -10,6 +10,6 @@ export const accountService = {
         const response = await api.get<Page<AccountResponseDTO>>("/account", {
             params: { page: 0, size: PAGE_SIZE },
         });
-        return response.data.content;
+        return response.data?.content ?? [];
     },
 };

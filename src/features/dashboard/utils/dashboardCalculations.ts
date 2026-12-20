@@ -1,0 +1,198 @@
+import type {
+    BudgetResponseDTO,
+    CategorySlice,
+    DashboardSummary,
+    MonthlyRevenuePoint,
+    TransactionApiDTO,
+    TransactionalCategoryAmountDTO,
+    WeekdayBudgetPoint,
+} from "@/features/dashboard/types/dashboard";
+
+const MONTH_LABELS = [
+    "jan", "fev", "mar", "abr", "mai", "jun",
+    "jul", "ago", "set", "out", "nov", "dez",
+];
+
+const WEEKDAY_LABELS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
+/**
+ * É receita quando o tipo vindo do backend é `"CREDIT"` (convenção herdada
+ * da sincronização via Pluggy). Qualquer outro valor é tratado como
+ * despesa — heurística conservadora, já que o backend expõe `type` como
+ * string livre.
+ */
+export function isCredit(transaction: TransactionApiDTO): boolean {
+    return transaction.type?.toUpperCase() === "CREDIT";
+}
+
+/** Chave `YYYY-MM` derivada de `date`, usada para agrupar por mês. */
+export function monthKeyOf(isoDate: string): string {
+    const date = new Date(isoDate);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    return `${year}-${month}`;
+}
+
+export function currentMonthKey(): string {
+    return monthKeyOf(new Date().toISOString());
+}
+
+/** Soma receitas/despesas do mês corrente e deriva o saldo líquido. */
+export function buildMonthSummaryFromTransactions(
+    transactions: TransactionApiDTO[]
+): Pick<DashboardSummary, "saldoAtual" | "receitas" | "despesas"> {
+    const thisMonth = currentMonthKey();
+    let receitas = 0;
+    let despesas = 0;
+
+    for (const transaction of transactions) {
+        if (monthKeyOf(transaction.date) !== thisMonth) continue;
+        if (isCredit(transaction)) {
+            receitas += transaction.amount;
+        } else {
+            despesas += transaction.amount;
+        }
+    }
+
+    return { saldoAtual: receitas - despesas, receitas, despesas };
+}
+
+/** Orçamento do mês corrente; se não houver, usa o mais recente disponível. */
+export function pickCurrentOrLatestBudget(budgets: BudgetResponseDTO[]): BudgetResponseDTO | null {
+    if (budgets.length === 0) return null;
+    const thisMonth = currentMonthKey();
+    const current = budgets.find((budget) => budget.monthYear === thisMonth);
+    if (current) return current;
+
+    return [...budgets].sort((a, b) => (a.monthYear < b.monthYear ? 1 : -1))[0];
+}
+
+/**
+ * "Economia" do mês: usa `expectedReturn` quando informado pelo backend;
+ * caso contrário, deriva de `monthBudget - monthExpenses`.
+ */
+export function economyFromBudget(budget: BudgetResponseDTO | null): number {
+    if (!budget) return 0;
+    if (typeof budget.expectedReturn === "number" && !Number.isNaN(budget.expectedReturn)) {
+        return budget.expectedReturn;
+    }
+    return budget.monthBudget - budget.monthExpenses;
+}
+
+/** Receita mensal agrupada pelos últimos `monthsCount` meses presentes nos dados. */
+export function buildMonthlyRevenue(
+    transactions: TransactionApiDTO[],
+    monthsCount = 6
+): MonthlyRevenuePoint[] {
+    const totalsByMonth = new Map<string, number>();
+
+    for (const transaction of transactions) {
+        if (!isCredit(transaction)) continue;
+        const key = monthKeyOf(transaction.date);
+        totalsByMonth.set(key, (totalsByMonth.get(key) ?? 0) + transaction.amount);
+    }
+
+    const sortedKeys = [...totalsByMonth.keys()].sort();
+    const lastKeys = sortedKeys.slice(-monthsCount);
+
+    return lastKeys.map((key) => {
+        const [, monthStr] = key.split("-");
+        const monthIndex = Number(monthStr) - 1;
+        return {
+            key,
+            label: MONTH_LABELS[monthIndex] ?? key,
+            receita: totalsByMonth.get(key) ?? 0,
+        };
+    });
+}
+
+/** Débito/crédito por dia da semana, considerando os últimos 7 dias corridos. */
+export function buildWeeklyBudget(transactions: TransactionApiDTO[]): WeekdayBudgetPoint[] {
+    const now = new Date();
+    const sevenDaysAgo = new Date(now);
+    sevenDaysAgo.setDate(now.getDate() - 6);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+
+    const totalsByWeekday = new Map<number, { debito: number; credito: number }>();
+
+    for (const transaction of transactions) {
+        const date = new Date(transaction.date);
+        if (date < sevenDaysAgo || date > now) continue;
+
+        const weekday = date.getDay();
+        const entry = totalsByWeekday.get(weekday) ?? { debito: 0, credito: 0 };
+        if (isCredit(transaction)) {
+            entry.credito += transaction.amount;
+        } else {
+            entry.debito += transaction.amount;
+        }
+        totalsByWeekday.set(weekday, entry);
+    }
+
+    const points: WeekdayBudgetPoint[] = [];
+    for (let offset = 6; offset >= 0; offset -= 1) {
+        const day = new Date(now);
+        day.setDate(now.getDate() - offset);
+        const weekday = day.getDay();
+        const totals = totalsByWeekday.get(weekday) ?? { debito: 0, credito: 0 };
+        points.push({ label: WEEKDAY_LABELS[weekday], debito: totals.debito, credito: totals.credito });
+    }
+
+    return points;
+}
+
+/** Converte a resposta de `/transactional/calculate` em fatias do donut. */
+export function buildCategoryBreakdown(
+    results: TransactionalCategoryAmountDTO[]
+): CategorySlice[] {
+    return results
+        .filter((result) => result.SUM > 0)
+        .map((result) => ({ category: result.category, total: result.SUM }))
+        .sort((a, b) => b.total - a.total);
+}
+
+/** Primeiro e último dia do mês corrente, no formato `YYYY-MM-DD`. */
+export function currentMonthRange(): { startDate: string; endDate: string } {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return { startDate: toIsoDate(start), endDate: toIsoDate(end) };
+}
+
+function toIsoDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+/**
+ * Cor determinística por categoria, derivada de um hash simples do nome —
+ * garante que a mesma categoria sempre receba a mesma cor no donut, sem
+ * precisar de um mapa fixo por categoria (que não existe hoje no backend).
+ */
+const CHART_PALETTE = [
+    "var(--color-primary)",
+    "var(--color-success)",
+    "var(--color-danger)",
+    "#F59E0B",
+    "#0EA5E9",
+    "#EC4899",
+    "#14B8A6",
+    "var(--color-light)",
+];
+
+/** Formata uma data ISO (com offset) vinda da API no padrão `dd/MM/yyyy`. */
+export function formatIsoDateBR(isoDate: string): string {
+    const date = new Date(isoDate);
+    if (Number.isNaN(date.getTime())) return isoDate;
+    return date.toLocaleDateString("pt-BR");
+}
+
+export function colorForCategory(category: string): string {
+    let hash = 0;
+    for (let index = 0; index < category.length; index += 1) {
+        hash = (hash * 31 + category.charCodeAt(index)) % CHART_PALETTE.length;
+    }
+    return CHART_PALETTE[Math.abs(hash)];
+}

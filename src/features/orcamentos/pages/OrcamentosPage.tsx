@@ -6,10 +6,10 @@ import EconomiaTab from "@/features/orcamentos/components/EconomiaTab";
 type OrcamentosTab = "contas" | "economia";
 
 export default function OrcamentosPage() {
-    const [tab, setTab] = useState<OrcamentosTab>("economia");
+    const [tab, setTab] = useState<OrcamentosTab>("contas");
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
+        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-6xl mx-auto w-full">
             <h1 className="text-2xl font-medium text-(--color-dark)">Orçamentos</h1>
 
             <div className="flex gap-3" role="tablist" aria-label="Seções de orçamentos">

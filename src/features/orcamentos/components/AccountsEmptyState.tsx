@@ -1,15 +1,12 @@
 import { Landmark } from "lucide-react";
-import { toast } from "react-toastify";
 import Card from "@/components/ui/Card";
-import Button from "@/components/ui/Button";
+import ConnectAccountButton from "@/features/orcamentos/components/ConnectAccountButton";
 
-export default function AccountsEmptyState() {
-    const handleConnect = () => {
-        // O fluxo real de conexão (Pluggy Connect Token) é tratado em outra
-        // issue; aqui só sinalizamos que a ação ainda não está disponível.
-        toast.info("Em breve você poderá conectar uma conta.");
-    };
+interface AccountsEmptyStateProps {
+    onConnected: () => void;
+}
 
+export default function AccountsEmptyState({ onConnected }: AccountsEmptyStateProps) {
     return (
         <Card className="flex flex-col items-center justify-center gap-4 py-12 text-center">
             <Landmark className="w-10 h-10 text-(--color-muted)" aria-hidden="true" />
@@ -17,9 +14,7 @@ export default function AccountsEmptyState() {
             <p className="text-sm text-(--color-muted) max-w-sm">
                 Conecte uma conta bancária para acompanhar seus saldos e movimentações automaticamente.
             </p>
-            <Button type="button" variant="primary" onClick={handleConnect}>
-                Conectar conta
-            </Button>
+            <ConnectAccountButton onConnected={onConnected} />
         </Card>
     );
 }

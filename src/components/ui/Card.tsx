@@ -11,7 +11,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     return (
         <div
             ref={ref}
-            className={`bg-(--color-surface) rounded-(--radius-md) p-4 ${className}`}
+            className={`bg-(--color-surface) rounded-(--radius-md) shadow-(--shadow-sm) p-4 ${className}`}
             {...props}
         >
             {children}

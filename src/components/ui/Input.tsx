@@ -52,10 +52,10 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
         <div className={wrapperClassName ?? "flex flex-col gap-[5px] w-full max-w-[400px]"}>
             <label htmlFor={inputId} className="text-base text-(--color-dark)">{label}</label>
             {props.type === 'file' ? (
-                <label htmlFor={inputId} className={`relative flex items-center w-full h-[40px] rounded-(--radius-md) border border-solid border-(--color-dark)/20 bg-(--color-surface) cursor-pointer overflow-hidden hover:border-(--color-primary) transition-colors focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-(--color-primary) focus-within:border-(--color-primary)`}>
+                <label htmlFor={inputId} className={`relative flex items-center w-full h-[40px] rounded-(--radius-md) border border-solid border-(--color-border) bg-(--color-surface) cursor-pointer overflow-hidden hover:border-(--color-primary) transition-[border-color,box-shadow] duration-200 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-(--color-primary) focus-within:border-(--color-primary)`}>
 
                     {previewUrl ? (
-                        <img src={previewUrl} alt="Preview" className="absolute left-3 w-[25px] h-[25px] rounded-sm object-cover border border-(--color-dark)/20" />
+                        <img src={previewUrl} alt="Preview" className="absolute left-3 w-[25px] h-[25px] rounded-sm object-cover border border-(--color-border)" />
                     ) : icon && (
                         <img src={icon} alt="Icone" className="absolute left-3 w-[20px] h-[20px] opacity-60" />
                     )}
@@ -82,7 +82,7 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
                     name={name}
                     aria-invalid={hasError || undefined}
                     aria-describedby={hasError ? errorId : undefined}
-                    className={`w-full h-[40px] rounded-(--radius-md) border-solid px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${hasError ? 'border-(--color-danger) focus:border-(--color-danger) focus-visible:ring-(--color-danger)' : 'border-(--color-dark)/20 focus:border-(--color-primary) focus-visible:ring-(--color-primary)'}`}
+                    className={`w-full h-[40px] rounded-(--radius-md) border border-solid px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 ${hasError ? 'border-(--color-danger-text) focus:border-(--color-danger-text) focus-visible:ring-(--color-danger-text)' : 'border-(--color-border) focus:border-(--color-primary) focus-visible:ring-(--color-primary)'}`}
                     {...props}
                 />
                 {onTogglePassword && (
@@ -98,7 +98,7 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
             </div>
             )}
             {hasError && (
-                <span id={errorId} role="alert" className="text-sm text-(--color-danger)">
+                <span id={errorId} role="alert" className="text-sm text-(--color-danger-text)">
                     {error}
                 </span>
             )}

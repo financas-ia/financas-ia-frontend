@@ -71,7 +71,7 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className="w-full max-w-md shadow-lg outline-none"
+                className="w-full max-w-md rounded-(--radius-lg) shadow-(--shadow-lg) outline-none"
             >
                 {children}
             </Card>

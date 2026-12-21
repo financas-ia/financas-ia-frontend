@@ -30,7 +30,7 @@ export default function Select({ id, name, label, icon, options, error, wrapperC
                     name={name}
                     aria-invalid={hasError || undefined}
                     aria-describedby={hasError ? errorId : undefined}
-                    className={`w-full h-[40px] rounded-(--radius-md) border-solid px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} outline-none focus:ring-1 ${hasError ? 'border-(--color-danger) focus:border-(--color-danger) focus:ring-(--color-danger)' : 'border-(--color-dark)/20 focus:border-(--color-primary) focus:ring-(--color-primary)'}`}
+                    className={`w-full h-[40px] rounded-(--radius-md) border border-solid px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 ${hasError ? 'border-(--color-danger-text) focus:border-(--color-danger-text) focus-visible:ring-(--color-danger-text)' : 'border-(--color-border) focus:border-(--color-primary) focus-visible:ring-(--color-primary)'}`}
                     {...props}
                 >
                     {options.map((option) => (
@@ -41,7 +41,7 @@ export default function Select({ id, name, label, icon, options, error, wrapperC
                 </select>
             </div>
             {hasError && (
-                <span id={errorId} role="alert" className="text-sm text-(--color-danger)">
+                <span id={errorId} role="alert" className="text-sm text-(--color-danger-text)">
                     {error}
                 </span>
             )}

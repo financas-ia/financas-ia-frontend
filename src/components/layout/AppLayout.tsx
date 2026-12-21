@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "@/components/layout/Sidebar";
-import Header from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
 
 const MOBILE_BREAKPOINT_PX = 768;
@@ -23,7 +22,6 @@ export default function AppLayout() {
                 onLogout={logout}
             />
             <div className="flex flex-col flex-1 min-w-0">
-                <Header user={user} onLogout={logout} />
                 <main className="flex-1 p-6">
                     <Outlet />
                 </main>

@@ -60,18 +60,15 @@ export default function AuthLayout( { children }: AuthLayoutProps ) {
           <Chip active={currentPage === 'login'} onClick={() => navigate("/login")} icon={currentPage === 'login' ? pageStates.login.icon : pageStates.login.iconActive}>Login</Chip>
           <Chip active={currentPage === 'cadastro'} onClick={() => navigate("/cadastro")} icon={currentPage === 'cadastro' ? pageStates.cadastro.icon : pageStates.cadastro.iconActive}>Cadastre-se</Chip>
         </div>
-        <h1 className="text-xl lg:text-3xl text-(--color-dark) mt-6">{config.title}</h1>
-        <p className="text-base lg:text-lg text-(--color-dark)/80 text-center lg:px-[30%] mt-2">{config.subtitle}</p>
+        <h1 className="text-3xl lg:text-4xl font-semibold text-(--color-dark) mt-6">{config.title}</h1>
+        <p className="text-base lg:text-lg text-(--color-muted) text-center lg:px-[30%] mt-2">{config.subtitle}</p>
         <div className='w-full max-w-[400px] px-2'>
           {children}
         </div>
       </div>
       <div className="hidden lg:flex lg:w-[40%] align-center justify-center mt-10">
-        <div className="relative w-[63%] aspect-[3/5] flex items-center justify-center">
-          <div className="absolute w-full h-full bg-(--color-primary) rounded-(--radius-md) -translate-x-3 translate-y-3"></div>
-          <div className="relative w-full h-full bg-(--color-dark) rounded-(--radius-md) flex items-end">
-            <img src={config.image} alt={`Imagem de ${config.label}`}/>
-          </div>
+        <div className="relative w-[63%] aspect-[3/5] flex items-center justify-center rounded-(--radius-lg) bg-gradient-to-br from-(--color-primary) to-(--color-secondary) shadow-(--shadow-lg)">
+          <img src={config.image} alt={`Imagem de ${config.label}`} className="relative"/>
         </div>
       </div>
     </div>

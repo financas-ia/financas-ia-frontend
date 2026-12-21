@@ -17,29 +17,29 @@ const CARDS: SummaryCardConfig[] = [
         key: "saldoAtual",
         label: "Saldo Atual",
         icon: Wallet,
-        iconWrapperClass: "bg-amber-100",
-        iconClass: "text-amber-600",
+        iconWrapperClass: "bg-(--color-surface-sunken)",
+        iconClass: "text-(--color-primary)",
     },
     {
         key: "receitas",
         label: "Receitas",
         icon: HandCoins,
-        iconWrapperClass: "bg-sky-100",
-        iconClass: "text-sky-600",
+        iconWrapperClass: "bg-(--color-success)/15",
+        iconClass: "text-(--color-success-text)",
     },
     {
         key: "despesas",
         label: "Despesas",
         icon: CreditCardPlus,
-        iconWrapperClass: "bg-pink-100",
-        iconClass: "text-pink-600",
+        iconWrapperClass: "bg-(--color-danger)/15",
+        iconClass: "text-(--color-danger-text)",
     },
     {
         key: "economia",
         label: "Economia",
         icon: PiggyBank,
-        iconWrapperClass: "bg-teal-100",
-        iconClass: "text-teal-600",
+        iconWrapperClass: "bg-(--color-primary)/15",
+        iconClass: "text-(--color-primary)",
     },
 ];
 
@@ -51,7 +51,7 @@ export default function SummaryCards({ summary }: SummaryCardsProps) {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {CARDS.map(({ key, label, icon: Icon, iconWrapperClass, iconClass }) => (
-                <Card key={key} className="flex items-center gap-4">
+                <Card key={key} className="flex items-center gap-4 shadow-(--shadow-flat)">
                     <span className={`flex items-center justify-center w-11 h-11 rounded-(--radius-md) shrink-0 ${iconWrapperClass}`}>
                         <Icon className={`w-5 h-5 ${iconClass}`} aria-hidden="true" />
                     </span>

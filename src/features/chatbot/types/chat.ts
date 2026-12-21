@@ -4,7 +4,7 @@ export type ChatRole = "user" | "assistant";
 /**
  * Status de entrega de uma mensagem do usuário.
  * Mensagens do assistente nascem sempre como "sent" (só existem depois de
- * resolvida a resposta mockada/real).
+ * resolvida a resposta do backend).
  */
 export type ChatMessageStatus = "pending" | "sent" | "error";
 

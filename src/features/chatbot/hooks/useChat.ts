@@ -1,42 +1,48 @@
 import { useCallback, useState } from "react";
+import { toast } from "react-toastify";
 import { chatService } from "@/features/chatbot/services/chat.service";
 import type { ChatMessage } from "@/features/chatbot/types/chat";
 
 /**
  * Estado e ações da conversa com o Assistente Financeiro (RF-09).
  *
- * O `sessionId` é gerado uma única vez por montagem do hook e não é
- * persistido entre reloads — isso já simula o isolamento de contexto por
- * sessão exigido pelo requisito, sem depender de nenhum backend.
+ * A conversa é sempre a do usuário autenticado no token: o backend isola o
+ * histórico no servidor, então o hook não precisa gerar nem controlar
+ * nenhum identificador de sessão.
  */
 export function useChat() {
-    const [sessionId] = useState<string>(() => crypto.randomUUID());
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [isSending, setIsSending] = useState(false);
 
-    const requestAssistantReply = useCallback(
-        async (userMessageId: string, text: string) => {
-            setIsSending(true);
-            try {
-                const reply = await chatService.sendMessage(sessionId, text);
-                setMessages((prev) => [
-                    ...prev.map((message) =>
-                        message.id === userMessageId ? { ...message, status: "sent" as const } : message
-                    ),
-                    reply,
-                ]);
-            } catch {
-                setMessages((prev) =>
-                    prev.map((message) =>
-                        message.id === userMessageId ? { ...message, status: "error" as const } : message
-                    )
-                );
-            } finally {
-                setIsSending(false);
-            }
-        },
-        [sessionId]
-    );
+    const requestAssistantReply = useCallback(async (userMessageId: string, text: string) => {
+        setIsSending(true);
+        try {
+            const replyContent = await chatService.sendMessage(text);
+            const reply: ChatMessage = {
+                id: crypto.randomUUID(),
+                role: "assistant",
+                content: replyContent,
+                timestamp: new Date().toISOString(),
+                status: "sent",
+            };
+
+            setMessages((prev) => [
+                ...prev.map((message) =>
+                    message.id === userMessageId ? { ...message, status: "sent" as const } : message
+                ),
+                reply,
+            ]);
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Falha ao enviar mensagem para o assistente.");
+            setMessages((prev) =>
+                prev.map((message) =>
+                    message.id === userMessageId ? { ...message, status: "error" as const } : message
+                )
+            );
+        } finally {
+            setIsSending(false);
+        }
+    }, []);
 
     const sendMessage = useCallback(
         (text: string) => {
@@ -73,7 +79,6 @@ export function useChat() {
     const lastAssistantMessage = [...messages].reverse().find((message) => message.role === "assistant") ?? null;
 
     return {
-        sessionId,
         messages,
         isSending,
         isEmpty: messages.length === 0,

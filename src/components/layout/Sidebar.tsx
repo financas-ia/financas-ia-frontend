@@ -24,7 +24,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                    `relative flex items-center gap-3 rounded-(--radius-md) px-3 py-2.5 text-[20px] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-background) ${
+                    `relative flex items-center gap-3 rounded-(--radius-lg) px-3 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-background) ${
                         collapsed ? "justify-center" : ""
                     } ${
                         isActive
@@ -41,8 +41,8 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                                 className="absolute left-0 top-0 h-full w-1 rounded-(--radius-full) bg-(--color-background)"
                             />
                         )}
-                        <Icon size={20} className="shrink-0" />
-                        {!collapsed && <span className="truncate">{label}</span>}
+                        <Icon size={18} className="shrink-0" />
+                        {!collapsed && <span className="truncate text-sm">{label}</span>}
                     </>
                 )}
             </NavLink>
@@ -112,7 +112,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                             type="button"
                             onClick={onToggleCollapsed}
                             aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
-                            className="flex items-center justify-center gap-2 w-full rounded-(--radius-md) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 transition-colors duration-200"
+                            className="flex items-center justify-center gap-2 w-full rounded-(--radius-lg) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 transition-colors duration-200"
                         >
                             <ChevronLeft
                                 size={18}
@@ -125,7 +125,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                         type="button"
                         onClick={onToggleCollapsed}
                         aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
-                        className="flex items-center gap-2 w-full rounded-(--radius-md) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 transition-colors duration-200"
+                        className="flex items-center gap-2 w-full rounded-(--radius-lg) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 transition-colors duration-200"
                     >
                         <ChevronLeft
                             size={18}
@@ -140,7 +140,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                         <button
                             type="button"
                             onClick={onLogout}
-                            className="flex items-center justify-center gap-3 w-full rounded-(--radius-md) px-3 py-2 mt-2 text-(--color-background)/85 hover:bg-(--color-light)/15 transition-colors duration-200"
+                            className="flex items-center justify-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-background)/85 hover:bg-(--color-light)/15 transition-colors duration-200"
                         >
                             <LogOut size={18} className="shrink-0" />
                         </button>
@@ -149,7 +149,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                     <button
                         type="button"
                         onClick={onLogout}
-                        className="flex items-center gap-3 w-full rounded-(--radius-md) px-3 py-2 mt-2 text-(--color-background)/85 hover:bg-(--color-light)/15 transition-colors duration-200"
+                        className="flex items-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-background)/85 hover:bg-(--color-light)/15 transition-colors duration-200"
                     >
                         <LogOut size={18} className="shrink-0" />
                         <span className="text-sm">Logout</span>

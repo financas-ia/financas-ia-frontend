@@ -27,7 +27,7 @@ export default function PostCard({ post }: PostCardProps) {
                     handleClick();
                 }
             }}
-            className="flex flex-col gap-3 bg-(--color-surface) rounded-(--radius-md) overflow-hidden cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary) focus-visible:outline-offset-2"
+            className="flex flex-col gap-3 bg-(--color-surface) rounded-(--radius-md) shadow-(--shadow-sm) overflow-hidden cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary) focus-visible:outline-offset-2"
         >
             <img
                 src={post.cover.url}

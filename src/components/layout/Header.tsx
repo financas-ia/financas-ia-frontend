@@ -1,4 +1,5 @@
 import { LogOut } from "lucide-react";
+import Avatar from "@/components/ui/Avatar";
 import type { AuthUser } from "@/lib/auth";
 
 interface HeaderProps {
@@ -10,9 +11,12 @@ export default function Header({ user, onLogout }: HeaderProps) {
     return (
         <header className="flex items-center justify-end gap-4 h-16 px-6 bg-(--color-secondary) text-(--color-background) shrink-0">
             {user && (
-                <div className="text-right leading-tight hidden sm:block">
-                    <p className="text-sm">{user.name}</p>
-                    <p className="text-xs text-(--color-light)">{user.email}</p>
+                <div className="hidden sm:flex items-center gap-2">
+                    <div className="text-right leading-tight">
+                        <p className="text-sm font-medium">{user.name}</p>
+                        <p className="text-xs text-(--color-light)">{user.email}</p>
+                    </div>
+                    <Avatar name={user.name} size="sm" />
                 </div>
             )}
             <button

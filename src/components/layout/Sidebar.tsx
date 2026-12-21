@@ -1,6 +1,8 @@
 import { NavLink } from "react-router-dom";
-import { ChevronLeft, ChevronRight, LogOut, User } from "lucide-react";
+import { ChevronLeft, LogOut } from "lucide-react";
 import { NAV_ITEMS } from "@/components/layout/navItems";
+import Avatar from "@/components/ui/Avatar";
+import Tooltip from "@/components/ui/Tooltip";
 import type { AuthUser } from "@/lib/auth";
 
 interface SidebarProps {
@@ -13,6 +15,49 @@ interface SidebarProps {
 export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }: SidebarProps) {
     const isAdmin = user?.role === "ADMIN";
     const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+    const regularItems = visibleItems.filter((item) => !item.adminOnly);
+    const adminItems = visibleItems.filter((item) => item.adminOnly);
+
+    const renderNavItem = ({ to, label, icon: Icon }: (typeof visibleItems)[number]) => {
+        const link = (
+            <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                    `relative flex items-center gap-3 rounded-(--radius-md) px-3 py-2.5 text-[20px] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-background) ${
+                        collapsed ? "justify-center" : ""
+                    } ${
+                        isActive
+                            ? "bg-(--color-primary) text-(--color-background)"
+                            : "text-(--color-background)/85 hover:bg-(--color-light)/15"
+                    }`
+                }
+            >
+                {({ isActive }) => (
+                    <>
+                        {isActive && (
+                            <span
+                                aria-hidden="true"
+                                className="absolute left-0 top-0 h-full w-1 rounded-(--radius-full) bg-(--color-background)"
+                            />
+                        )}
+                        <Icon size={20} className="shrink-0" />
+                        {!collapsed && <span className="truncate">{label}</span>}
+                    </>
+                )}
+            </NavLink>
+        );
+
+        if (collapsed) {
+            return (
+                <Tooltip key={to} label={label}>
+                    {link}
+                </Tooltip>
+            );
+        }
+
+        return link;
+    };
 
     return (
         <aside
@@ -20,7 +65,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >
-            <div className="flex items-center justify-center px-3 pt-6 pb-4">
+            <div className="flex items-center justify-center h-16 px-3 shrink-0">
                 {collapsed ? (
                     <div
                         className="flex items-center justify-center w-9 h-9 rounded-(--radius-full) bg-(--color-primary) text-(--color-background) text-base font-semibold"
@@ -34,64 +79,82 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 )}
             </div>
 
-            {!collapsed && user && (
-                <div className="flex items-center gap-2 px-4 py-3 mb-2 border-y border-white/10">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-(--color-light)/30 shrink-0">
-                        <User size={18} />
-                    </div>
-                    <div className="min-w-0">
-                        <p className="text-sm truncate">{user.name}</p>
-                        <p className="text-xs text-(--color-light) truncate">{user.email}</p>
-                    </div>
+            {user && (
+                <div
+                    className={`flex items-center gap-2 px-4 py-3 mb-3 border-b border-white/10 ${
+                        collapsed ? "justify-center px-2" : ""
+                    }`}
+                >
+                    <Avatar name={user.name} size="sm" />
+                    {!collapsed && (
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium truncate">{user.name}</p>
+                            <p className="text-xs text-(--color-light) truncate">{user.email}</p>
+                        </div>
+                    )}
                 </div>
             )}
 
             <nav className="flex-1 flex flex-col gap-1 px-2 mt-2" aria-label="Navegação principal">
-                {visibleItems.map(({ to, label, icon: Icon }) => (
-                    <NavLink
-                        key={to}
-                        to={to}
-                        title={collapsed ? label : undefined}
-                        className={({ isActive }) =>
-                            `flex items-center gap-3 rounded-(--radius-md) px-3 py-2.5 text-[20px] transition-colors duration-150 ${
-                                collapsed ? "justify-center" : ""
-                            } ${
-                                isActive
-                                    ? "bg-(--color-light)/25 text-(--color-background)"
-                                    : "text-(--color-background)/85 hover:bg-(--color-light)/10"
-                            }`
-                        }
-                    >
-                        <Icon size={20} className="shrink-0" />
-                        {!collapsed && <span className="truncate">{label}</span>}
-                    </NavLink>
-                ))}
+                {regularItems.map(renderNavItem)}
+
+                {adminItems.length > 0 && (
+                    <div className="border-t border-white/10 pt-2 mt-1 flex flex-col gap-1">
+                        {adminItems.map(renderNavItem)}
+                    </div>
+                )}
             </nav>
 
             <div className="px-2 pb-4 mt-2">
-                <button
-                    type="button"
-                    onClick={onToggleCollapsed}
-                    aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
-                    className={`flex items-center gap-2 w-full rounded-(--radius-md) px-3 py-2 text-(--color-light) hover:bg-(--color-light)/10 transition-colors duration-150 ${
-                        collapsed ? "justify-center" : ""
-                    }`}
-                >
-                    {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-                    {!collapsed && <span className="text-sm">Colapsar</span>}
-                </button>
+                {collapsed ? (
+                    <Tooltip label={collapsed ? "Expandir menu" : "Colapsar menu"}>
+                        <button
+                            type="button"
+                            onClick={onToggleCollapsed}
+                            aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
+                            className="flex items-center justify-center gap-2 w-full rounded-(--radius-md) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 transition-colors duration-200"
+                        >
+                            <ChevronLeft
+                                size={18}
+                                className={`transition-transform duration-200 ${collapsed ? "rotate-180" : ""}`}
+                            />
+                        </button>
+                    </Tooltip>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={onToggleCollapsed}
+                        aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
+                        className="flex items-center gap-2 w-full rounded-(--radius-md) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 transition-colors duration-200"
+                    >
+                        <ChevronLeft
+                            size={18}
+                            className={`transition-transform duration-200 ${collapsed ? "rotate-180" : ""}`}
+                        />
+                        <span className="text-sm">Colapsar</span>
+                    </button>
+                )}
 
-                <button
-                    type="button"
-                    onClick={onLogout}
-                    className={`flex items-center gap-3 w-full rounded-(--radius-md) px-3 py-2 mt-1 text-(--color-background)/85 hover:bg-(--color-light)/10 transition-colors duration-150 ${
-                        collapsed ? "justify-center" : ""
-                    }`}
-                    title={collapsed ? "Logout" : undefined}
-                >
-                    <LogOut size={18} className="shrink-0" />
-                    {!collapsed && <span className="text-sm">Logout</span>}
-                </button>
+                {collapsed ? (
+                    <Tooltip label="Logout">
+                        <button
+                            type="button"
+                            onClick={onLogout}
+                            className="flex items-center justify-center gap-3 w-full rounded-(--radius-md) px-3 py-2 mt-2 text-(--color-background)/85 hover:bg-(--color-light)/15 transition-colors duration-200"
+                        >
+                            <LogOut size={18} className="shrink-0" />
+                        </button>
+                    </Tooltip>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={onLogout}
+                        className="flex items-center gap-3 w-full rounded-(--radius-md) px-3 py-2 mt-2 text-(--color-background)/85 hover:bg-(--color-light)/15 transition-colors duration-200"
+                    >
+                        <LogOut size={18} className="shrink-0" />
+                        <span className="text-sm">Logout</span>
+                    </button>
+                )}
             </div>
         </aside>
     );

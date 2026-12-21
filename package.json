@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@prismicio/client": "^7.24.0",
     "@tailwindcss/vite": "^4.3.1",
     "axios": "^1.18.1",
     "lucide-react": "^1.93.0",

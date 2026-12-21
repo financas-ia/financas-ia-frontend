@@ -20,7 +20,7 @@ function getInitials(name: string): string {
 export default function Avatar({ name, size = "sm" }: AvatarProps) {
     return (
         <div
-            className={`flex items-center justify-center shrink-0 rounded-(--radius-full) bg-(--color-primary) text-(--color-background) font-semibold ${sizeClasses[size]}`}
+            className={`flex items-center justify-center shrink-0 rounded-(--radius-full) bg-(--color-primary) text-(--color-on-dark-surface) font-semibold ${sizeClasses[size]}`}
             aria-label={name}
             role="img"
         >

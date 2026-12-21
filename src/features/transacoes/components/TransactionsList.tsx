@@ -3,12 +3,17 @@ import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import { getCategoryIcon } from "@/lib/icons";
 import { formatCurrencyBRL, formatDateBR } from "@/features/transacoes/utils/format";
-import type { Transaction } from "@/features/transacoes/types/transaction";
+import type { Category, Transaction } from "@/features/transacoes/types/transaction";
 
 interface TransactionsListProps {
     transactions: Transaction[];
+    categories: Category[];
     onEdit: (transaction: Transaction) => void;
     onDelete: (transaction: Transaction) => void;
+}
+
+function resolveCategoryIconName(categories: Category[], categoryId: string): string {
+    return categories.find((category) => category.id === categoryId)?.icon ?? "tag";
 }
 
 const PLUGGY_DELETE_DISABLED_TITLE = "Lançamentos importados automaticamente não podem ser excluídos.";
@@ -40,7 +45,7 @@ function DeleteButton({ transaction, onDelete }: { transaction: Transaction; onD
     );
 }
 
-export default function TransactionsList({ transactions, onEdit, onDelete }: TransactionsListProps) {
+export default function TransactionsList({ transactions, categories, onEdit, onDelete }: TransactionsListProps) {
     return (
         <>
             {/* Desktop: tabela semântica */}
@@ -57,7 +62,7 @@ export default function TransactionsList({ transactions, onEdit, onDelete }: Tra
                     </thead>
                     <tbody>
                         {transactions.map((transaction) => {
-                            const CategoryIcon = getCategoryIcon("tag");
+                            const CategoryIcon = getCategoryIcon(resolveCategoryIconName(categories, transaction.categoryId));
                             return (
                                 <tr key={transaction.id} className="group border-b border-(--color-dark)/5 last:border-0 hover:bg-(--color-background)/40">
                                     <td className="py-3 pr-4">
@@ -94,7 +99,7 @@ export default function TransactionsList({ transactions, onEdit, onDelete }: Tra
             {/* Mobile: cards empilhados */}
             <div className="flex flex-col gap-3 lg:hidden">
                 {transactions.map((transaction) => {
-                    const CategoryIcon = getCategoryIcon("tag");
+                    const CategoryIcon = getCategoryIcon(resolveCategoryIconName(categories, transaction.categoryId));
                     return (
                         <Card key={transaction.id} className="flex flex-col gap-2">
                             <div className="flex items-center justify-between gap-3">

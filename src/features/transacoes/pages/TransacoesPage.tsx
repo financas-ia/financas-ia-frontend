@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { useTransactions } from "@/features/transacoes/hooks/useTransactions";
+import { useCategories } from "@/features/transacoes/hooks/useCategories";
 import TransactionsFiltersBar from "@/features/transacoes/components/TransactionsFiltersBar";
 import TransactionsList from "@/features/transacoes/components/TransactionsList";
 import TransactionsSkeleton from "@/features/transacoes/components/TransactionsSkeleton";
@@ -29,6 +30,7 @@ export default function TransacoesPage() {
         refetch,
         removeTransaction,
     } = useTransactions();
+    const { categories } = useCategories();
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
@@ -87,7 +89,7 @@ export default function TransacoesPage() {
         }
         return (
             <>
-                <TransactionsList transactions={data} onEdit={openEditModal} onDelete={handleDelete} />
+                <TransactionsList transactions={data} categories={categories} onEdit={openEditModal} onDelete={handleDelete} />
                 <TransactionsPagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
             </>
         );

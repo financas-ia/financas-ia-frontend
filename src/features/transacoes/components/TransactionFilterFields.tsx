@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import Chip from "@/components/ui/Chip";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
-import { CATEGORIES } from "@/features/transacoes/services/transaction.service";
+import { useCategories } from "@/features/transacoes/hooks/useCategories";
 import type { TransactionFiltersState } from "@/features/transacoes/hooks/useTransactions";
 import type { TransactionType } from "@/features/transacoes/types/transaction";
 
@@ -13,11 +13,13 @@ interface TransactionFilterFieldsProps {
 
 const TYPE_OPTIONS: { value: TransactionType | "todos"; label: string; tone?: "success" | "danger" }[] = [
     { value: "todos", label: "Todos" },
-    { value: "receita", label: "Receitas", tone: "success" },
-    { value: "despesa", label: "Despesas", tone: "danger" },
+    { value: "CREDIT", label: "Receitas", tone: "success" },
+    { value: "DEBIT", label: "Despesas", tone: "danger" },
 ];
 
 export default function TransactionFilterFields({ filters, onChange }: TransactionFilterFieldsProps) {
+    const { categories } = useCategories();
+
     return (
         <>
             <div className="flex flex-col gap-[5px]">
@@ -43,7 +45,10 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
                     value={filters.categoryId}
                     onChange={(e) => onChange({ categoryId: e.target.value })}
                     wrapperClassName="w-full"
-                    options={[{ value: "", label: "Todas as categorias" }, ...CATEGORIES.map((category) => ({ value: category.id, label: category.label }))]}
+                    options={[
+                        { value: "", label: "Todas as categorias" },
+                        ...categories.map((category) => ({ value: category.id, label: category.name })),
+                    ]}
                 />
             </div>
 
@@ -81,7 +86,7 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
                             type="text"
                             value={filters.search}
                             onChange={(e) => onChange({ search: e.target.value })}
-                            placeholder="Buscar por descrição ou categoria"
+                            placeholder="Buscar por descrição"
                             className="w-full h-[40px] rounded-(--radius-md) border-solid border-(--color-dark)/20 pl-10 pr-3 bg-(--color-surface) outline-none focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)"
                         />
                     </div>

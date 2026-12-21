@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { transactionService } from "@/features/transacoes/services/transaction.service";
-import { getCurrentMonthEnd } from "@/features/transacoes/utils/format";
-import type { Transaction, TransactionPayload, TransactionType } from "@/features/transacoes/types/transaction";
+import { getCurrentMonthEnd, toDateInputValue, toOffsetDateTime } from "@/features/transacoes/utils/format";
+import type {
+    CreateTransactionPayload,
+    Transaction,
+    TransactionType,
+    UpdateTransactionPayload,
+} from "@/features/transacoes/types/transaction";
 
 export interface TransactionFormValues {
     type: TransactionType | "";
@@ -19,16 +24,21 @@ function buildInitialValues(transaction: Transaction | null): TransactionFormVal
     }
     return {
         type: transaction.type,
-        amount: String(transaction.amount),
+        amount: String(Math.abs(transaction.amount)),
         description: transaction.description,
         categoryId: transaction.categoryId,
-        date: transaction.date,
+        date: toDateInputValue(transaction.date),
     };
 }
 
 export interface SubmitResult {
     success: boolean;
     firstInvalidField?: keyof TransactionFormValues;
+}
+
+/** Transação importada da Pluggy: só a categoria pode ser alterada no backend. */
+function isPluggyTransaction(transaction: Transaction | null): boolean {
+    return transaction?.source === "PLUGGY";
 }
 
 export function useTransactionForm(
@@ -41,8 +51,13 @@ export function useTransactionForm(
     const [apiError, setApiError] = useState<string | null>(null);
 
     const maxDate = getCurrentMonthEnd();
+    const isPluggy = isPluggyTransaction(transaction);
 
     const validateField = (field: keyof TransactionFormValues, vals: TransactionFormValues): string | undefined => {
+        // Em transação Pluggy, só a categoria é editável; os demais campos já
+        // chegam preenchidos e válidos, então não há o que revalidar neles.
+        if (isPluggy && field !== "categoryId") return undefined;
+
         switch (field) {
             case "type":
                 return vals.type ? undefined : "Selecione o tipo do lançamento.";
@@ -102,17 +117,23 @@ export function useTransactionForm(
         setApiError(null);
         setIsSubmitting(true);
         try {
-            const payload: TransactionPayload = {
-                type: values.type as TransactionType,
-                amount: Number(values.amount),
-                description: values.description.trim(),
-                categoryId: values.categoryId,
-                date: values.date,
-            };
-
-            const saved = transaction
-                ? await transactionService.update(transaction.id, payload)
-                : await transactionService.create(payload);
+            let saved: Transaction;
+            if (transaction && isPluggy) {
+                // Transação importada: o backend só aceita a troca de categoria.
+                const payload: UpdateTransactionPayload = { categoryId: values.categoryId };
+                saved = await transactionService.update(transaction.id, payload);
+            } else {
+                const payload: CreateTransactionPayload = {
+                    type: values.type as TransactionType,
+                    amount: Number(values.amount),
+                    description: values.description.trim(),
+                    categoryId: values.categoryId,
+                    date: toOffsetDateTime(values.date),
+                };
+                saved = transaction
+                    ? await transactionService.update(transaction.id, payload)
+                    : await transactionService.create(payload);
+            }
 
             onSaved(saved, transaction ? "edit" : "create");
             return { success: true };
@@ -130,6 +151,7 @@ export function useTransactionForm(
         apiError,
         isSubmitting,
         maxDate,
+        isPluggy,
         handleChange,
         handleBlur,
         handleSubmit,

@@ -36,8 +36,8 @@ export function useTransactions() {
             const apiFilters: TransactionFilters = {
                 type: filters.type === "todos" ? undefined : filters.type,
                 categoryId: filters.categoryId || undefined,
-                dateFrom: filters.dateFrom || undefined,
-                dateTo: filters.dateTo || undefined,
+                startDate: filters.dateFrom || undefined,
+                endDate: filters.dateTo || undefined,
                 search: filters.search || undefined,
                 page,
                 pageSize: PAGE_SIZE,

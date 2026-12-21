@@ -5,7 +5,7 @@ import Chip from "@/components/ui/Chip";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
-import { CATEGORIES } from "@/features/transacoes/services/transaction.service";
+import { useCategories } from "@/features/transacoes/hooks/useCategories";
 import { getCategoryIcon } from "@/lib/icons";
 import { useTransactionForm } from "@/features/transacoes/hooks/useTransactionForm";
 import type { Transaction } from "@/features/transacoes/types/transaction";
@@ -29,10 +29,12 @@ interface TransactionModalProps {
 }
 
 export default function TransactionModal({ isOpen, transaction, onClose, onSaved }: TransactionModalProps) {
-    const { values, errors, apiError, isSubmitting, maxDate, handleChange, handleBlur, handleSubmit } =
+    const { values, errors, apiError, isSubmitting, maxDate, isPluggy, handleChange, handleBlur, handleSubmit } =
         useTransactionForm(transaction, onSaved);
+    const { categories } = useCategories();
 
-    const selectedCategory = CATEGORIES.find((category) => category.id === values.categoryId);
+    const selectedCategory = categories.find((category) => category.id === values.categoryId);
+    const otherFieldsDisabled = isPluggy || isSubmitting;
 
     const handleFormSubmit = async (event: FormEvent) => {
         event.preventDefault();
@@ -62,6 +64,12 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     </button>
                 </div>
 
+                {isPluggy && (
+                    <p className="text-sm text-(--color-muted) bg-(--color-background)/60 rounded-(--radius-md) p-3">
+                        Este lançamento foi importado automaticamente. Só é possível alterar a categoria.
+                    </p>
+                )}
+
                 <div className="flex flex-col gap-[5px]">
                     <span id="transaction-type-label" className="text-base text-(--color-dark)">
                         Tipo
@@ -75,19 +83,21 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     >
                         <Chip
                             role="radio"
-                            aria-checked={values.type === "receita"}
-                            active={values.type === "receita"}
+                            aria-checked={values.type === "CREDIT"}
+                            aria-disabled={otherFieldsDisabled || undefined}
+                            active={values.type === "CREDIT"}
                             tone="success"
-                            onClick={() => handleChange("type", "receita")}
+                            onClick={() => !otherFieldsDisabled && handleChange("type", "CREDIT")}
                         >
                             Receita
                         </Chip>
                         <Chip
                             role="radio"
-                            aria-checked={values.type === "despesa"}
-                            active={values.type === "despesa"}
+                            aria-checked={values.type === "DEBIT"}
+                            aria-disabled={otherFieldsDisabled || undefined}
+                            active={values.type === "DEBIT"}
                             tone="danger"
-                            onClick={() => handleChange("type", "despesa")}
+                            onClick={() => !otherFieldsDisabled && handleChange("type", "DEBIT")}
                         >
                             Despesa
                         </Chip>
@@ -111,6 +121,7 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     onChange={(e) => handleChange("amount", e.target.value)}
                     onBlur={() => handleBlur("amount")}
                     error={errors.amount}
+                    disabled={otherFieldsDisabled}
                     wrapperClassName="flex flex-col gap-[5px] w-full"
                 />
 
@@ -123,6 +134,7 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     onChange={(e) => handleChange("description", e.target.value)}
                     onBlur={() => handleBlur("description")}
                     error={errors.description}
+                    disabled={otherFieldsDisabled}
                     wrapperClassName="flex flex-col gap-[5px] w-full"
                 />
 
@@ -136,8 +148,12 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                             onChange={(e) => handleChange("categoryId", e.target.value)}
                             onBlur={() => handleBlur("categoryId")}
                             error={errors.categoryId}
+                            disabled={isSubmitting}
                             wrapperClassName="w-full"
-                            options={[{ value: "", label: "Selecione uma categoria" }, ...CATEGORIES.map((category) => ({ value: category.id, label: category.label }))]}
+                            options={[
+                                { value: "", label: "Selecione uma categoria" },
+                                ...categories.map((category) => ({ value: category.id, label: category.name })),
+                            ]}
                         />
                     </div>
                     {selectedCategory &&
@@ -157,6 +173,7 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     onChange={(e) => handleChange("date", e.target.value)}
                     onBlur={() => handleBlur("date")}
                     error={errors.date}
+                    disabled={otherFieldsDisabled}
                     wrapperClassName="flex flex-col gap-[5px] w-full"
                 />
 

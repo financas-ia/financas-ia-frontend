@@ -3,7 +3,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { getCategoryIcon } from "@/lib/icons";
-import { CATEGORIES } from "@/features/transacoes/services/transaction.service";
+import { CATEGORIES } from "@/features/orcamentos/constants/mockCategories";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
 import type { CategoryLimit } from "@/features/orcamentos/types/categoryLimit";
 

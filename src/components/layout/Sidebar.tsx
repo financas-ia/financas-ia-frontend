@@ -1,8 +1,9 @@
 import { NavLink } from "react-router-dom";
-import { ChevronLeft, LogOut } from "lucide-react";
+import { ChevronLeft, LogOut, Moon, Sun } from "lucide-react";
 import { NAV_ITEMS } from "@/components/layout/navItems";
 import Avatar from "@/components/ui/Avatar";
 import Tooltip from "@/components/ui/Tooltip";
+import { useTheme } from "@/hooks/useTheme";
 import type { AuthUser } from "@/lib/auth";
 
 interface SidebarProps {
@@ -13,6 +14,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }: SidebarProps) {
+    const { theme, toggleTheme } = useTheme();
     const isAdmin = user?.role === "ADMIN";
     const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
     const regularItems = visibleItems.filter((item) => !item.adminOnly);
@@ -24,12 +26,12 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                    `relative flex items-center gap-3 rounded-(--radius-lg) px-3 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-background) ${
+                    `relative flex items-center gap-3 rounded-(--radius-lg) px-3 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) ${
                         collapsed ? "justify-center" : ""
                     } ${
                         isActive
-                            ? "bg-(--color-primary) text-(--color-background)"
-                            : "text-(--color-background)/85 hover:bg-(--color-light)/15"
+                            ? "bg-(--color-primary) text-(--color-on-dark-surface)"
+                            : "text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/15"
                     }`
                 }
             >
@@ -38,7 +40,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                         {isActive && (
                             <span
                                 aria-hidden="true"
-                                className="absolute left-0 top-0 h-full w-1 rounded-(--radius-full) bg-(--color-background)"
+                                className="absolute left-0 top-0 h-full w-1 rounded-(--radius-full) bg-(--color-on-dark-surface)"
                             />
                         )}
                         <Icon size={18} className="shrink-0" />
@@ -61,7 +63,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
 
     return (
         <aside
-            className={`flex flex-col shrink-0 h-screen sticky top-0 bg-(--color-secondary) text-(--color-background) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
+            className={`flex flex-col shrink-0 h-screen sticky top-0 rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >
@@ -71,13 +73,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 }`}
             >
                 {collapsed ? (
-                    <div
-                        className="flex items-center justify-center w-9 h-9 rounded-(--radius-full) bg-(--color-primary) text-(--color-background) text-base font-semibold"
-                        aria-label="PredictIA"
-                        role="img"
-                    >
-                        P
-                    </div>
+                    <img src="/icon.svg" alt="PredictIA" className="w-9 h-9" />
                 ) : (
                     <img src="/logoWhite.svg" alt="PredictIA" className="h-8 w-auto" />
                 )}
@@ -116,7 +112,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                             type="button"
                             onClick={onToggleCollapsed}
                             aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
-                            className="flex items-center justify-center gap-2 w-full rounded-(--radius-lg) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 transition-colors duration-200"
+                            className="flex items-center justify-center gap-2 w-full rounded-(--radius-lg) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
                         >
                             <ChevronLeft
                                 size={18}
@@ -129,7 +125,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                         type="button"
                         onClick={onToggleCollapsed}
                         aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
-                        className="flex items-center gap-2 w-full rounded-(--radius-lg) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 transition-colors duration-200"
+                        className="flex items-center gap-2 w-full rounded-(--radius-lg) px-3 py-2 text-(--color-light) bg-(--color-light)/10 hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
                     >
                         <ChevronLeft
                             size={18}
@@ -140,11 +136,36 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 )}
 
                 {collapsed ? (
+                    <Tooltip label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}>
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
+                            aria-pressed={theme === "dark"}
+                            className="flex items-center justify-center gap-2 w-full rounded-(--radius-lg) px-3 py-2 mt-1 text-(--color-light) hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
+                        >
+                            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                        </button>
+                    </Tooltip>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={toggleTheme}
+                        aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
+                        aria-pressed={theme === "dark"}
+                        className="flex items-center gap-2 w-full rounded-(--radius-lg) px-3 py-2 mt-1 text-(--color-light) hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
+                    >
+                        {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                        <span className="text-sm">{theme === "dark" ? "Tema claro" : "Tema escuro"}</span>
+                    </button>
+                )}
+
+                {collapsed ? (
                     <Tooltip label="Logout">
                         <button
                             type="button"
                             onClick={onLogout}
-                            className="flex items-center justify-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-background)/85 hover:bg-(--color-light)/15 transition-colors duration-200"
+                            className="flex items-center justify-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
                         >
                             <LogOut size={18} className="shrink-0" />
                         </button>
@@ -153,7 +174,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                     <button
                         type="button"
                         onClick={onLogout}
-                        className="flex items-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-background)/85 hover:bg-(--color-light)/15 transition-colors duration-200"
+                        className="flex items-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
                     >
                         <LogOut size={18} className="shrink-0" />
                         <span className="text-sm">Logout</span>

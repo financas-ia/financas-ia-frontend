@@ -10,11 +10,13 @@ import DashboardSkeleton from "@/features/dashboard/components/DashboardSkeleton
 import DashboardErrorState from "@/features/dashboard/components/DashboardErrorState";
 import DashboardEmptyState from "@/features/dashboard/components/DashboardEmptyState";
 import { getCurrentUser } from "@/lib/auth";
+import { useTheme } from "@/hooks/useTheme";
 
 const TOP_CATEGORIES_COUNT = 3;
 
 export default function DashboardPage() {
     const { data, isLoading, error, refetch } = useDashboard();
+    const { theme } = useTheme();
     const firstName = getCurrentUser()?.name.split(" ")[0] ?? "";
 
     const renderContent = () => {
@@ -29,10 +31,10 @@ export default function DashboardPage() {
                     <div className="lg:col-span-2 flex flex-col gap-6">
                         <RecentTransactionsCard transactions={data.recentTransactions} />
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <MonthlyRevenueChart data={data.monthlyRevenue} />
-                            <WeeklyBudgetChart data={data.weeklyBudget} />
+                            <MonthlyRevenueChart key={`monthly-${theme}`} data={data.monthlyRevenue} />
+                            <WeeklyBudgetChart key={`weekly-${theme}`} data={data.weeklyBudget} />
                         </div>
-                        <CategoryDonutChart data={data.categoryBreakdown} />
+                        <CategoryDonutChart key={`donut-${theme}`} data={data.categoryBreakdown} />
                     </div>
                     <div className="flex flex-col gap-6">
                         <PrimaryAccountCard />

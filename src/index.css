@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @layer base {
   :root{
     --color-background: #F5F3FA;
@@ -23,6 +25,10 @@
        em card) que hoje recorriam a cores Tailwind cruas fora do sistema de
        tokens. */
     --color-surface-sunken: #ECEAF4;
+    /* Texto sobre uma superfície que é sempre escura, independente do tema
+       (sidebar, Tooltip) — não varia entre claro/escuro, ao contrário de
+       --color-background. */
+    --color-on-dark-surface: #F5F3FA;
     --font-sans: "Plus Jakarta Sans", sans-serif;
 
     /* Raio padrão usado em inputs, botões e cards de ilustração. */
@@ -42,6 +48,28 @@
 
     /* Gap padrão entre campos de formulários de autenticação. */
     --space-form-gap: 16px;
+  }
+
+  /* Tema escuro: --color-secondary (sidebar) permanece igual em ambos os
+     temas — já é a camada mais escura do sistema. --color-on-dark-surface
+     também não muda (é sempre claro, por definição). */
+  [data-theme="dark"] {
+    --color-background: #1C1726;
+    --color-primary: #8C7AE6;
+    --color-dark: #F2F0F7;
+    --color-light: #8A8296;
+    --color-surface: #241F30;
+    --color-muted: #9D97AC;
+    --color-success-text: #4ADE80;
+    --color-danger-text: #F87171;
+    --color-warning-text: #FBBF24;
+    --color-border: #332C40;
+    --color-surface-sunken: #2C2638;
+
+    --shadow-flat: 0 0 0 1px rgba(255,255,255,0.04);
+    --shadow-sm: 0 0 0 1px rgba(255,255,255,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.06);
   }
 
   /*

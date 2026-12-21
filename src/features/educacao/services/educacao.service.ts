@@ -55,4 +55,9 @@ export const educacaoService = {
             pageSize: response.results_per_page,
         };
     },
+
+    getPostById: async (id: string): Promise<Post> => {
+        const document = await client.getByID(id);
+        return mapDocumentToPost(document);
+    },
 };

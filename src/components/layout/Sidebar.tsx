@@ -22,12 +22,15 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
         >
             <div className="flex items-center justify-center px-3 pt-6 pb-4">
                 {collapsed ? (
-                    <img src="/logoWhite.svg" alt="PredictIA" className="w-8" />
-                ) : (
-                    <div className="flex items-center gap-2">
-                        <img src="/logoWhite.svg" alt="" className="w-8" aria-hidden="true" />
-                        <span className="text-lg font-semibold">PredictIA</span>
+                    <div
+                        className="flex items-center justify-center w-9 h-9 rounded-(--radius-full) bg-(--color-primary) text-(--color-background) text-base font-semibold"
+                        aria-label="PredictIA"
+                        role="img"
+                    >
+                        P
                     </div>
+                ) : (
+                    <img src="/logoWhite.svg" alt="PredictIA" className="h-8 w-auto" />
                 )}
             </div>
 

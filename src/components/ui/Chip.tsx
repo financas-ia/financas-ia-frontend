@@ -9,7 +9,7 @@ interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onCli
     children: ReactNode;
 }
 
-export default function Chip({ active, onClick, icon, tone, children, ...props }: ChipProps) {
+export default function Chip({ active, onClick, icon, tone, children, className = "", ...props }: ChipProps) {
     return (
         <Button
             type="button"
@@ -18,6 +18,7 @@ export default function Chip({ active, onClick, icon, tone, children, ...props }
             icon={icon}
             onClick={onClick}
             aria-current={active ? "page" : undefined}
+            className={`transition-colors duration-150 ${className}`}
             {...props}
         >
             {children}

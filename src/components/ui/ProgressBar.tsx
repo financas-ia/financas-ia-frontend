@@ -26,10 +26,10 @@ export default function ProgressBar({ percent, variant = "primary", valueText, .
             aria-valuemax={100}
             aria-valuetext={valueText}
             aria-label={props["aria-label"]}
-            className="h-2 w-full rounded-(--radius-md) bg-(--color-dark)/10"
+            className="h-2 w-full rounded-(--radius-full) bg-(--color-dark)/10"
         >
             <div
-                className={`h-2 rounded-(--radius-md) ${variantClasses[variant]}`}
+                className={`h-2 rounded-(--radius-full) ${variantClasses[variant]}`}
                 style={{ width: `${clampedPercent}%` }}
             />
         </div>

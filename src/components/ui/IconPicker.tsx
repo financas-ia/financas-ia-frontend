@@ -32,7 +32,7 @@ export default function IconPicker({ value, onChange, searchLabel = "Buscar íco
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={searchLabel}
-                    className="h-[40px] rounded-(--radius-md) border border-solid border-(--color-dark)/20 px-3 bg-(--color-surface) focus:border-(--color-primary) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--color-primary)"
+                    className="h-[40px] rounded-(--radius-md) border border-solid border-(--color-border) px-3 bg-(--color-surface) focus:border-(--color-primary) outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--color-primary)"
                 />
             </div>
 
@@ -56,7 +56,7 @@ export default function IconPicker({ value, onChange, searchLabel = "Buscar íco
                                 className={`flex items-center justify-center min-w-11 min-h-11 w-11 h-11 rounded-(--radius-md) border border-solid transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) ${
                                     isSelected
                                         ? "border-(--color-primary) bg-(--color-primary)/10"
-                                        : "border-(--color-dark)/20 bg-(--color-surface) hover:border-(--color-primary)/50"
+                                        : "border-(--color-border) bg-(--color-surface) hover:border-(--color-primary)/50"
                                 }`}
                             >
                                 <Icon

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import Badge from "@/components/ui/Badge";
 import { formatDateBR } from "@/features/transacoes/utils/format";
 import type { Post } from "@/features/educacao/types/post";
@@ -11,9 +12,10 @@ interface PostCardProps {
  * semântica de conteúdo (ver RF-08) em vez do `div` genérico do `Card`.
  */
 export default function PostCard({ post }: PostCardProps) {
+    const navigate = useNavigate();
+
     const handleClick = () => {
-        // Sem página de detalhe do post neste escopo (RF-08).
-        console.log("Post selecionado:", post.id);
+        navigate(`/educacao/${post.id}`);
     };
 
     return (

@@ -14,7 +14,7 @@ export interface Post {
     title: string;
     cover: PostCoverImage;
     summary: string;
-    /** Corpo completo do post em HTML. Não é consumido nesta tela (sem página de detalhe ainda). */
+    /** Corpo completo do post em HTML, consumido na página de leitura do artigo. */
     body?: string;
     readingTimeMinutes: number;
     /** Data de publicação no formato `yyyy-MM-dd`. */

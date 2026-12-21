@@ -7,6 +7,7 @@ import AppLayout from '@/components/layout/AppLayout'
 import DashboardPage from '@/features/dashboard/pages/DashboardPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
 import EducacaoPage from '@/features/educacao/pages/EducacaoPage'
+import ArtigoPage from '@/features/educacao/pages/ArtigoPage'
 import ChatbotPage from '@/features/chatbot/pages/ChatbotPage'
 import AdminPage from '@/features/admin/pages/AdminPage'
 import TransacoesPage from '@/features/transacoes/pages/TransacoesPage'
@@ -29,6 +30,7 @@ export default function AppRoutes() {
           <Route path="/transacoes" element={<TransacoesPage />} />
           <Route path="/orcamentos" element={<OrcamentosPage />} />
           <Route path="/educacao" element={<EducacaoPage />} />
+          <Route path="/educacao/:id" element={<ArtigoPage />} />
           <Route path="/chatbot" element={<ChatbotPage />} />
           <Route path="/admin" element={<AdminPage />} />
         </Route>

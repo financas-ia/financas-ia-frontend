@@ -63,7 +63,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
 
     return (
         <aside
-            className={`flex flex-col shrink-0 h-screen sticky top-0 bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
+            className={`flex flex-col shrink-0 h-screen sticky top-0 rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >
@@ -73,13 +73,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 }`}
             >
                 {collapsed ? (
-                    <div
-                        className="flex items-center justify-center w-9 h-9 rounded-(--radius-full) bg-(--color-primary) text-(--color-on-dark-surface) text-base font-semibold"
-                        aria-label="PredictIA"
-                        role="img"
-                    >
-                        P
-                    </div>
+                    <img src="/icon.svg" alt="PredictIA" className="w-9 h-9" />
                 ) : (
                     <img src="/logoWhite.svg" alt="PredictIA" className="h-8 w-auto" />
                 )}

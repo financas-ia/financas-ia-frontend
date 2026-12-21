@@ -86,11 +86,18 @@ export interface DashboardSummary {
     economia: number;
 }
 
+export interface BudgetUsage {
+    monthBudget: number;
+    monthExpenses: number;
+    percent: number;
+}
+
 export interface DashboardData {
     summary: DashboardSummary;
     recentTransactions: TransactionApiDTO[];
     monthlyRevenue: MonthlyRevenuePoint[];
     weeklyBudget: WeekdayBudgetPoint[];
     categoryBreakdown: CategorySlice[];
+    budgetUsage: BudgetUsage | null;
     hasAnyData: boolean;
 }

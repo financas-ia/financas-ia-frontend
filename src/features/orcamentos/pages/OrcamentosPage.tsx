@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Chip from "@/components/ui/Chip";
 import MinhasContasTab from "@/features/orcamentos/components/MinhasContasTab";
 import EconomiaTab from "@/features/orcamentos/components/EconomiaTab";
@@ -6,7 +7,9 @@ import EconomiaTab from "@/features/orcamentos/components/EconomiaTab";
 type OrcamentosTab = "contas" | "economia";
 
 export default function OrcamentosPage() {
-    const [tab, setTab] = useState<OrcamentosTab>("contas");
+    const [searchParams] = useSearchParams();
+    const initialTab: OrcamentosTab = searchParams.get("tab") === "economia" ? "economia" : "contas";
+    const [tab, setTab] = useState<OrcamentosTab>(initialTab);
 
     return (
         <div className="flex flex-col gap-6 p-4 md:p-8 max-w-6xl mx-auto w-full">

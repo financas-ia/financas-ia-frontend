@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
@@ -43,6 +44,13 @@ export default function RecentTransactionsCard({ transactions }: RecentTransacti
                     })}
                 </ul>
             )}
+
+            <Link
+                to="/transacoes"
+                className="self-start text-sm font-medium text-(--color-primary) hover:underline"
+            >
+                Ver todas as transações →
+            </Link>
         </Card>
     );
 }

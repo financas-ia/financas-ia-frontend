@@ -79,22 +79,6 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 )}
             </div>
 
-            {user && (
-                <div
-                    className={`flex items-center gap-2 px-4 py-3 mb-3 border-b border-white/10 ${
-                        collapsed ? "justify-center px-2" : ""
-                    }`}
-                >
-                    <Avatar name={user.name} size="sm" />
-                    {!collapsed && (
-                        <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">{user.name}</p>
-                            <p className="text-xs text-(--color-light) truncate">{user.email}</p>
-                        </div>
-                    )}
-                </div>
-            )}
-
             <nav className="flex-1 flex flex-col gap-1 px-2 mt-2" aria-label="Navegação principal">
                 {regularItems.map(renderNavItem)}
 
@@ -106,6 +90,22 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
             </nav>
 
             <div className="px-2 pb-4 mt-2">
+                {user && (
+                    <div
+                        className={`flex items-center gap-2 px-2 py-3 mb-2 border-t border-white/10 ${
+                            collapsed ? "justify-center px-0" : ""
+                        }`}
+                    >
+                        <Avatar name={user.name} size="sm" />
+                        {!collapsed && (
+                            <div className="min-w-0">
+                                <p className="text-sm font-medium truncate">{user.name}</p>
+                                <p className="text-xs text-(--color-light) truncate">{user.email}</p>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 {collapsed ? (
                     <Tooltip label={collapsed ? "Expandir menu" : "Colapsar menu"}>
                         <button

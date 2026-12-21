@@ -65,7 +65,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >
-            <div className="flex items-center justify-center px-3 pt-6 pb-4">
+            <div className="flex items-center justify-center h-16 px-3 shrink-0">
                 {collapsed ? (
                     <div
                         className="flex items-center justify-center w-9 h-9 rounded-(--radius-full) bg-(--color-primary) text-(--color-background) text-base font-semibold"

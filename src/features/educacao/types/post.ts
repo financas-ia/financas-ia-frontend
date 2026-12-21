@@ -5,8 +5,8 @@ export interface PostCoverImage {
 }
 
 /**
- * Post de educação financeira. Espelha o shape que a integração real do
- * Prismic CMS terá (ver ADR-014) — por enquanto populado via mock, ver
+ * Post de educação financeira, mapeado a partir de um documento real do
+ * Prismic CMS (Custom Type `post`, ver ADR-014). O mapeamento fica em
  * `educacao.service.ts`.
  */
 export interface Post {
@@ -14,7 +14,7 @@ export interface Post {
     title: string;
     cover: PostCoverImage;
     summary: string;
-    /** Corpo completo do post. Não é consumido nesta tela (sem página de detalhe ainda). */
+    /** Corpo completo do post em HTML. Não é consumido nesta tela (sem página de detalhe ainda). */
     body?: string;
     readingTimeMinutes: number;
     /** Data de publicação no formato `yyyy-MM-dd`. */

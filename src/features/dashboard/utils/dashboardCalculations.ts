@@ -3,10 +3,9 @@ import type {
     CategorySlice,
     DashboardSummary,
     MonthlyRevenuePoint,
-    TransactionApiDTO,
-    TransactionalCategoryAmountDTO,
     WeekdayBudgetPoint,
 } from "@/features/dashboard/types/dashboard";
+import type { Transaction } from "@/features/transacoes/types/transaction";
 
 const MONTH_LABELS = [
     "jan", "fev", "mar", "abr", "mai", "jun",
@@ -15,14 +14,9 @@ const MONTH_LABELS = [
 
 const WEEKDAY_LABELS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
-/**
- * É receita quando o tipo vindo do backend é `"CREDIT"` (convenção herdada
- * da sincronização via Pluggy). Qualquer outro valor é tratado como
- * despesa — heurística conservadora, já que o backend expõe `type` como
- * string livre.
- */
-export function isCredit(transaction: TransactionApiDTO): boolean {
-    return transaction.type?.toUpperCase() === "CREDIT";
+/** É receita quando o tipo vindo do backend é exatamente `"CREDIT"`. */
+export function isCredit(transaction: Transaction): boolean {
+    return transaction.type === "CREDIT";
 }
 
 /** Chave `YYYY-MM` derivada de `date`, usada para agrupar por mês. */
@@ -37,9 +31,16 @@ export function currentMonthKey(): string {
     return monthKeyOf(new Date().toISOString());
 }
 
-/** Soma receitas/despesas do mês corrente e deriva o saldo líquido. */
+/**
+ * Soma receitas/despesas do mês corrente e deriva o saldo líquido.
+ *
+ * `amount` já vem com sinal (débito negativo), mas `receitas` e `despesas`
+ * são expostos como valores absolutos para exibição — por isso usa-se
+ * `Math.abs` ao acumular, mantendo `saldoAtual = receitas - despesas` como
+ * o saldo líquido do período.
+ */
 export function buildMonthSummaryFromTransactions(
-    transactions: TransactionApiDTO[]
+    transactions: Transaction[]
 ): Pick<DashboardSummary, "saldoAtual" | "receitas" | "despesas"> {
     const thisMonth = currentMonthKey();
     let receitas = 0;
@@ -48,9 +49,9 @@ export function buildMonthSummaryFromTransactions(
     for (const transaction of transactions) {
         if (monthKeyOf(transaction.date) !== thisMonth) continue;
         if (isCredit(transaction)) {
-            receitas += transaction.amount;
+            receitas += Math.abs(transaction.amount);
         } else {
-            despesas += transaction.amount;
+            despesas += Math.abs(transaction.amount);
         }
     }
 
@@ -81,7 +82,7 @@ export function economyFromBudget(budget: BudgetResponseDTO | null): number {
 
 /** Receita mensal agrupada pelos últimos `monthsCount` meses presentes nos dados. */
 export function buildMonthlyRevenue(
-    transactions: TransactionApiDTO[],
+    transactions: Transaction[],
     monthsCount = 6
 ): MonthlyRevenuePoint[] {
     const totalsByMonth = new Map<string, number>();
@@ -89,7 +90,7 @@ export function buildMonthlyRevenue(
     for (const transaction of transactions) {
         if (!isCredit(transaction)) continue;
         const key = monthKeyOf(transaction.date);
-        totalsByMonth.set(key, (totalsByMonth.get(key) ?? 0) + transaction.amount);
+        totalsByMonth.set(key, (totalsByMonth.get(key) ?? 0) + Math.abs(transaction.amount));
     }
 
     const sortedKeys = [...totalsByMonth.keys()].sort();
@@ -107,7 +108,7 @@ export function buildMonthlyRevenue(
 }
 
 /** Débito/crédito por dia da semana, considerando os últimos 7 dias corridos. */
-export function buildWeeklyBudget(transactions: TransactionApiDTO[]): WeekdayBudgetPoint[] {
+export function buildWeeklyBudget(transactions: Transaction[]): WeekdayBudgetPoint[] {
     const now = new Date();
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setDate(now.getDate() - 6);
@@ -122,9 +123,9 @@ export function buildWeeklyBudget(transactions: TransactionApiDTO[]): WeekdayBud
         const weekday = date.getDay();
         const entry = totalsByWeekday.get(weekday) ?? { debito: 0, credito: 0 };
         if (isCredit(transaction)) {
-            entry.credito += transaction.amount;
+            entry.credito += Math.abs(transaction.amount);
         } else {
-            entry.debito += transaction.amount;
+            entry.debito += Math.abs(transaction.amount);
         }
         totalsByWeekday.set(weekday, entry);
     }
@@ -141,13 +142,25 @@ export function buildWeeklyBudget(transactions: TransactionApiDTO[]): WeekdayBud
     return points;
 }
 
-/** Converte a resposta de `/transactional/calculate` em fatias do donut. */
-export function buildCategoryBreakdown(
-    results: TransactionalCategoryAmountDTO[]
-): CategorySlice[] {
-    return results
-        .filter((result) => result.SUM > 0)
-        .map((result) => ({ category: result.category, total: result.SUM }))
+/**
+ * Agrupa as transações de débito já carregadas por `categoryName`, somando
+ * o valor absoluto de cada lançamento — representa gastos por categoria no
+ * donut do dashboard. Substitui as antigas N chamadas a
+ * `/transactional/calculate` (uma por categoria), que deixaram de existir
+ * com a migração para `GET /transactions`.
+ */
+export function buildCategoryBreakdown(transactions: Transaction[]): CategorySlice[] {
+    const totalsByCategory = new Map<string, number>();
+
+    for (const transaction of transactions) {
+        if (isCredit(transaction)) continue;
+        const category = transaction.categoryName;
+        totalsByCategory.set(category, (totalsByCategory.get(category) ?? 0) + Math.abs(transaction.amount));
+    }
+
+    return [...totalsByCategory.entries()]
+        .filter(([, total]) => total > 0)
+        .map(([category, total]) => ({ category, total }))
         .sort((a, b) => b.total - a.total);
 }
 

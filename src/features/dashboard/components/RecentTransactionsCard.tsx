@@ -4,10 +4,10 @@ import Badge from "@/components/ui/Badge";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
 import { formatIsoDateBR, isCredit } from "@/features/dashboard/utils/dashboardCalculations";
 import { resolveCategoryIcon } from "@/features/dashboard/utils/categoryIcon";
-import type { TransactionApiDTO } from "@/features/dashboard/types/dashboard";
+import type { Transaction } from "@/features/transacoes/types/transaction";
 
 interface RecentTransactionsCardProps {
-    transactions: TransactionApiDTO[];
+    transactions: Transaction[];
 }
 
 export default function RecentTransactionsCard({ transactions }: RecentTransactionsCardProps) {
@@ -20,7 +20,7 @@ export default function RecentTransactionsCard({ transactions }: RecentTransacti
             ) : (
                 <ul className="flex flex-col gap-3">
                     {transactions.map((transaction) => {
-                        const CategoryIcon = resolveCategoryIcon(transaction.category);
+                        const CategoryIcon = resolveCategoryIcon(transaction.categoryName);
                         const credit = isCredit(transaction);
                         return (
                             <li key={transaction.id} className="flex items-center justify-between gap-3">
@@ -31,13 +31,13 @@ export default function RecentTransactionsCard({ transactions }: RecentTransacti
                                     <div className="flex flex-col min-w-0">
                                         <span className="text-sm font-medium text-(--color-dark) truncate">{transaction.description}</span>
                                         <span className="text-xs text-(--color-muted)">
-                                            {transaction.category} · {formatIsoDateBR(transaction.date)}
+                                            {transaction.categoryName} · {formatIsoDateBR(transaction.date)}
                                         </span>
                                     </div>
                                 </div>
                                 <Badge variant={credit ? "success" : "danger"} className="whitespace-nowrap shrink-0">
                                     {credit ? "+ " : "− "}
-                                    {formatCurrencyBRL(transaction.amount)}
+                                    {formatCurrencyBRL(Math.abs(transaction.amount))}
                                 </Badge>
                             </li>
                         );

@@ -6,7 +6,6 @@ import {
     buildMonthSummaryFromTransactions,
     buildMonthlyRevenue,
     buildWeeklyBudget,
-    currentMonthRange,
     economyFromBudget,
     pickCurrentOrLatestBudget,
 } from "@/features/dashboard/utils/dashboardCalculations";
@@ -30,16 +29,6 @@ export function useDashboard() {
             const budget = pickCurrentOrLatestBudget(budgets);
             const monthSummary = buildMonthSummaryFromTransactions(transactions);
 
-            const distinctCategories = [...new Set(transactions.map((transaction) => transaction.category))];
-            const { startDate, endDate } = currentMonthRange();
-            const categoryResults = await Promise.all(
-                distinctCategories.map((category) =>
-                    dashboardService
-                        .calculateByCategory(category, startDate, endDate)
-                        .catch(() => [])
-                )
-            );
-
             const budgetUsage = budget
                 ? {
                       monthBudget: budget.monthBudget,
@@ -56,7 +45,7 @@ export function useDashboard() {
                 recentTransactions: transactions.slice(0, RECENT_TRANSACTIONS_COUNT),
                 monthlyRevenue: buildMonthlyRevenue(transactions),
                 weeklyBudget: buildWeeklyBudget(transactions),
-                categoryBreakdown: buildCategoryBreakdown(categoryResults.flat()),
+                categoryBreakdown: buildCategoryBreakdown(transactions),
                 budgetUsage,
                 hasAnyData: transactions.length > 0 || budget !== null,
             });

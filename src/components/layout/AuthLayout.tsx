@@ -68,7 +68,11 @@ export default function AuthLayout( { children }: AuthLayoutProps ) {
       </div>
       <div className="hidden lg:flex lg:w-[40%] align-center justify-center mt-10">
         <div className="relative w-[63%] aspect-[3/5] flex items-center justify-center rounded-(--radius-lg) bg-gradient-to-br from-(--color-primary) to-(--color-secondary) shadow-(--shadow-lg)">
-          <img src={config.image} alt={`Imagem de ${config.label}`} className="relative"/>
+          <img
+            src={config.image}
+            alt={`Imagem de ${config.label}`}
+            className="relative animate-[float_6s_ease-in-out_infinite]"
+          />
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@ import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
-import { CATEGORIES } from "@/features/transacoes/services/transaction.service";
+import { CATEGORIES } from "@/features/orcamentos/constants/mockCategories";
 import { useCategoryLimitForm } from "@/features/orcamentos/hooks/useCategoryLimitForm";
 import type { CategoryLimitFormValues } from "@/features/orcamentos/hooks/useCategoryLimitForm";
 import type { CategoryLimit } from "@/features/orcamentos/types/categoryLimit";

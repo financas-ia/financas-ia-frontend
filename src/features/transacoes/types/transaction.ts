@@ -1,28 +1,59 @@
-export type TransactionType = "receita" | "despesa";
+/** Tipo do lançamento, conforme `TransactionType` do backend. */
+export type TransactionType = "DEBIT" | "CREDIT";
 
+/** Origem do lançamento: digitado manualmente ou importado via Pluggy. */
+export type TransactionSource = "MANUAL" | "PLUGGY";
+
+/** Classificação de uma categoria quanto ao tipo de lançamento que aceita. */
+export type CategoryKind = "INCOME" | "EXPENSE" | "BOTH";
+
+/** Labels em português para apresentação; uso restrito à camada de UI. */
+export const TRANSACTION_TYPE_LABEL: Record<TransactionType, string> = {
+    DEBIT: "Despesa",
+    CREDIT: "Receita",
+};
+
+/** Categoria retornada por `GET /categories` (`CategoryResponseDTO`). */
 export interface Category {
     id: string;
-    label: string;
+    name: string;
     /** Nome de ícone reconhecido por `getCategoryIcon` (`src/lib/icons.ts`). */
     icon: string;
+    kind: CategoryKind;
+    active: boolean;
+    defaultCategory: boolean;
 }
 
+/** Lançamento retornado pelo backend (`TransactionDetailDTO`). `amount` já vem com sinal. */
 export interface Transaction {
     id: string;
-    type: TransactionType;
-    amount: number;
     description: string;
-    categoryId: string;
-    /** Data de competência no formato `yyyy-MM-dd`. */
+    amount: number;
+    type: TransactionType;
+    /** Data/hora no formato `OffsetDateTime` ISO-8601 (ex. `2026-12-05T12:00:00-03:00`). */
     date: string;
+    monthYear: string;
+    source: TransactionSource;
+    categoryId: string;
+    categoryName: string;
+    categoryOverridden: boolean;
+    accountId: string | null;
 }
 
+/** Filtros aceitos por `GET /transactions`; todos opcionais. */
 export interface TransactionFilters {
-    type?: TransactionType;
+    /** `yyyy-MM-dd` */
+    startDate?: string;
+    /** `yyyy-MM-dd` */
+    endDate?: string;
     categoryId?: string;
-    dateFrom?: string;
-    dateTo?: string;
+    type?: TransactionType;
+    source?: TransactionSource;
+    accountId?: string;
+    minAmount?: number;
+    maxAmount?: number;
     search?: string;
+    /** Página 1-based (convertida para 0-based na chamada ao backend). */
     page?: number;
     pageSize?: number;
 }
@@ -34,4 +65,23 @@ export interface TransactionListResult {
     pageSize: number;
 }
 
-export type TransactionPayload = Omit<Transaction, "id">;
+/** Corpo de `POST /transactions` (`CreateTransactionDTO`); `amount` sempre positivo. */
+export interface CreateTransactionPayload {
+    description: string;
+    amount: number;
+    type: TransactionType;
+    date: string;
+    categoryId: string;
+}
+
+/** Corpo de `PATCH /transactions/{id}` (`UpdateTransactionDTO`); todos os campos opcionais. */
+export type UpdateTransactionPayload = Partial<CreateTransactionPayload>;
+
+/** Página no formato padrão do Spring Data (`Page<T>`). */
+export interface Page<T> {
+    content: T[];
+    totalElements: number;
+    totalPages: number;
+    number: number;
+    size: number;
+}

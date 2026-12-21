@@ -61,7 +61,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
 
     return (
         <aside
-            className={`flex flex-col shrink-0 h-screen sticky top-0 bg-(--color-secondary) text-(--color-background) transition-[width] duration-200 ease-in-out ${
+            className={`flex flex-col shrink-0 h-screen sticky top-0 bg-(--color-secondary) text-(--color-background) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >

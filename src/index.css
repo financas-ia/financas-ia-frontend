@@ -18,6 +18,11 @@
     --color-warning: #D97706;
     --color-warning-text: #B45309;
     --color-border: #E3DFEE;
+    /* Camada de superfície neutra intermediária, entre --color-background e
+       --color-surface — usada em blocos decorativos (ex. ícone de destaque
+       em card) que hoje recorriam a cores Tailwind cruas fora do sistema de
+       tokens. */
+    --color-surface-sunken: #ECEAF4;
     --font-sans: "Plus Jakarta Sans", sans-serif;
 
     /* Raio padrão usado em inputs, botões e cards de ilustração. */
@@ -26,7 +31,11 @@
     --radius-lg: 16px;
     --radius-full: 9999px;
 
-    /* Sombras padrão usadas em cards, modais e elementos elevados. */
+    /* Sombras padrão usadas em cards, modais e elementos elevados.
+       --shadow-flat é mais sutil que --shadow-sm, para cards lado a lado
+       (ex. resumo do dashboard) que não precisam de tanta elevação quanto
+       um card de conteúdo isolado. */
+    --shadow-flat: 0 1px 2px rgba(24,19,33,0.04);
     --shadow-sm: 0 1px 3px rgba(24,19,33,0.06), 0 1px 2px rgba(24,19,33,0.04);
     --shadow-md: 0 4px 12px rgba(24,19,33,0.10);
     --shadow-lg: 0 12px 32px rgba(24,19,33,0.18);
@@ -45,5 +54,39 @@
     font-family: var(--font-sans);
     background-color: var(--color-background);
     color: var(--color-dark);
+    /* Mantém dígitos com largura fixa (ex. valores monetários em listas e
+       tabelas), evitando que colunas de números "dancem" visualmente. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

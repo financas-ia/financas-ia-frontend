@@ -62,7 +62,7 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-(--color-dark)/60 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-(--color-dark)/60 p-4 animate-[fade-in_150ms_ease-out]"
             onClick={handleOverlayClick}
         >
             <Card
@@ -71,7 +71,7 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className="w-full max-w-md rounded-(--radius-lg) shadow-(--shadow-lg) outline-none"
+                className="w-full max-w-md rounded-(--radius-lg) shadow-(--shadow-lg) outline-none animate-[modal-in_180ms_ease-out]"
             >
                 {children}
             </Card>

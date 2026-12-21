@@ -40,6 +40,14 @@ export function useDashboard() {
                 )
             );
 
+            const budgetUsage = budget
+                ? {
+                      monthBudget: budget.monthBudget,
+                      monthExpenses: budget.monthExpenses,
+                      percent: budget.monthBudget > 0 ? (budget.monthExpenses / budget.monthBudget) * 100 : 0,
+                  }
+                : null;
+
             setData({
                 summary: {
                     ...monthSummary,
@@ -49,6 +57,7 @@ export function useDashboard() {
                 monthlyRevenue: buildMonthlyRevenue(transactions),
                 weeklyBudget: buildWeeklyBudget(transactions),
                 categoryBreakdown: buildCategoryBreakdown(categoryResults.flat()),
+                budgetUsage,
                 hasAnyData: transactions.length > 0 || budget !== null,
             });
         } catch {

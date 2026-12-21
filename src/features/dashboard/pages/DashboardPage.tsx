@@ -4,12 +4,18 @@ import RecentTransactionsCard from "@/features/dashboard/components/RecentTransa
 import MonthlyRevenueChart from "@/features/dashboard/components/MonthlyRevenueChart";
 import WeeklyBudgetChart from "@/features/dashboard/components/WeeklyBudgetChart";
 import CategoryDonutChart from "@/features/dashboard/components/CategoryDonutChart";
+import PrimaryAccountCard from "@/features/dashboard/components/PrimaryAccountCard";
+import BudgetUsageCard from "@/features/dashboard/components/BudgetUsageCard";
 import DashboardSkeleton from "@/features/dashboard/components/DashboardSkeleton";
 import DashboardErrorState from "@/features/dashboard/components/DashboardErrorState";
 import DashboardEmptyState from "@/features/dashboard/components/DashboardEmptyState";
+import { getCurrentUser } from "@/lib/auth";
+
+const TOP_CATEGORIES_COUNT = 3;
 
 export default function DashboardPage() {
     const { data, isLoading, error, refetch } = useDashboard();
+    const firstName = getCurrentUser()?.name.split(" ")[0] ?? "";
 
     const renderContent = () => {
         if (isLoading) return <DashboardSkeleton />;
@@ -19,19 +25,33 @@ export default function DashboardPage() {
         return (
             <>
                 <SummaryCards summary={data.summary} />
-                <RecentTransactionsCard transactions={data.recentTransactions} />
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <MonthlyRevenueChart data={data.monthlyRevenue} />
-                    <WeeklyBudgetChart data={data.weeklyBudget} />
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 flex flex-col gap-6">
+                        <RecentTransactionsCard transactions={data.recentTransactions} />
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <MonthlyRevenueChart data={data.monthlyRevenue} />
+                            <WeeklyBudgetChart data={data.weeklyBudget} />
+                        </div>
+                        <CategoryDonutChart data={data.categoryBreakdown} />
+                    </div>
+                    <div className="flex flex-col gap-6">
+                        <PrimaryAccountCard />
+                        <BudgetUsageCard
+                            budgetUsage={data.budgetUsage}
+                            topCategories={data.categoryBreakdown.slice(0, TOP_CATEGORIES_COUNT)}
+                        />
+                    </div>
                 </div>
-                <CategoryDonutChart data={data.categoryBreakdown} />
             </>
         );
     };
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
-            <h1 className="text-2xl font-medium text-(--color-dark)">Dashboard</h1>
+        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
+            <div className="flex flex-col gap-1">
+                <h1 className="text-2xl font-medium text-(--color-dark)">Olá, {firstName} 👋</h1>
+                <p className="text-sm text-(--color-muted)">Aqui está o resumo financeiro do seu mês.</p>
+            </div>
             {renderContent()}
         </div>
     );

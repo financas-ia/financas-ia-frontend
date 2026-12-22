@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { authService } from '@/services/auth.service';
+import { getApiErrorMessage } from '@/lib/apiError';
 import {toast} from 'react-toastify';
 
 export function useCadastro(){
@@ -16,7 +17,7 @@ export function useCadastro(){
         telefone: '',
         cpf: '',
         dataNascimento: '',
-        senha: '', 
+        senha: '',
         confirmarSenha: '',
         fotoPerfil: null as File | null
 
@@ -39,12 +40,34 @@ export function useCadastro(){
         event.preventDefault();
 
         if (step === 0){
+            const nextErrors: Record<string, string> = {};
+            if (!formData.nome) nextErrors.nome = 'Informe seu nome.';
+            if (!formData.email) nextErrors.email = 'Informe seu e-mail.';
+            if (!formData.telefone) nextErrors.telefone = 'Informe seu telefone.';
+            if (!formData.cpf) nextErrors.cpf = 'Informe seu CPF.';
+            if (Object.keys(nextErrors).length > 0) {
+                setErrors(nextErrors);
+                return;
+            }
+
             setStep(1);
             return;
         }
 
-        if (formData.senha !== formData.confirmarSenha){
-            setErrors(prev => ({...prev, confirmarSenha: 'As senhas não coincidem!'}));
+        const nextErrors: Record<string, string> = {};
+        if (!formData.dataNascimento) nextErrors.dataNascimento = 'Informe sua data de nascimento.';
+        if (!formData.senha) {
+            nextErrors.senha = 'Informe uma senha.';
+        } else if (formData.senha.length < 8) {
+            nextErrors.senha = 'A senha deve ter no mínimo 8 caracteres.';
+        }
+        if (!formData.confirmarSenha) {
+            nextErrors.confirmarSenha = 'Confirme sua senha.';
+        } else if (!nextErrors.senha && formData.senha !== formData.confirmarSenha) {
+            nextErrors.confirmarSenha = 'As senhas não coincidem!';
+        }
+        if (Object.keys(nextErrors).length > 0) {
+            setErrors(nextErrors);
             return;
         }
 
@@ -80,11 +103,10 @@ export function useCadastro(){
             }
 
             toast.success('Cadastro realizado com sucesso!');
-            
-        }catch (error: any){
+
+        }catch (error: unknown){
             console.error("Erro no cadastro: ", error);
-            const errorMessage = error.response?.data?.message || "Erro ao realizar cadastro";
-            toast.error(errorMessage);
+            toast.error(getApiErrorMessage(error, "Erro ao realizar cadastro"));
         }finally{
             setIsLoading(false);
         }

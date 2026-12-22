@@ -27,6 +27,14 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     wrapperClassName?: string;
 }
 
+/**
+ * Ícones de campo (`emailIcon`, `passwordIcon`, etc.) são SVGs estáticos com
+ * traço escuro fixo, pensados só para o tema claro. `dark:invert` inverte as
+ * cores no tema escuro (traço escuro -> claro), mantendo transparente o resto
+ * do SVG (fill="none"), sem precisar de uma variante de arquivo por tema.
+ */
+const FIELD_ICON_CLASSNAME = "dark:invert";
+
 export default function Input({ id, name, label, icon, onTogglePassword, showPassword, error, wrapperClassName, ...props }: InputProps) {
     const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
     const generatedId = React.useId();
@@ -57,7 +65,7 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
                     {previewUrl ? (
                         <img src={previewUrl} alt="Preview" className="absolute left-3 w-[25px] h-[25px] rounded-sm object-cover border border-(--color-border)" />
                     ) : icon && (
-                        <img src={icon} alt="Icone" className="absolute left-3 w-[20px] h-[20px] opacity-60" />
+                        <img src={icon} alt="Icone" className={`absolute left-3 w-[20px] h-[20px] opacity-60 ${FIELD_ICON_CLASSNAME}`} />
                     )}
 
                     <span id={fileHintId} className={`text-(--color-muted) text-sm truncate ${icon || previewUrl ? 'pl-10' : 'pl-3'}`}>
@@ -76,7 +84,7 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
                 </label>
             ) : (
             <div className="relative flex items-center">
-                {icon && <img src={icon} alt="Icone" className="absolute left-3 w-[20px] h-[20px]" />}
+                {icon && <img src={icon} alt="Icone" className={`absolute left-3 w-[20px] h-[20px] ${FIELD_ICON_CLASSNAME}`} />}
                 <input
                     id={inputId}
                     name={name}
@@ -92,7 +100,12 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
                         aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                         className="absolute right-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
                     >
-                        <img src={showPassword ? hidePassIcon : viewPassIcon} alt="" aria-hidden="true" className="w-[20px] h-[20px]" />
+                        <img
+                            src={showPassword ? hidePassIcon : viewPassIcon}
+                            alt=""
+                            aria-hidden="true"
+                            className={`w-[20px] h-[20px] ${FIELD_ICON_CLASSNAME}`}
+                        />
                     </button>
                 )}
             </div>

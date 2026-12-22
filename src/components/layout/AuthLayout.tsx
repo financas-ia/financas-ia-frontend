@@ -1,5 +1,6 @@
 // Funcionalidades
 import {useNavigate, useLocation} from 'react-router-dom'
+import { useTheme } from "@/hooks/useTheme";
 
 // Componentes
 import Chip from "../ui/Chip";
@@ -22,29 +23,36 @@ interface AuthLayoutProps {
 export default function AuthLayout( { children }: AuthLayoutProps ) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { theme } = useTheme();
   const currentPage = location.pathname.replace('/', '');
+  /**
+   * `icon` é sempre claro: é mostrado no chip ativo, cujo fundo (--color-primary)
+   * continua um roxo médio nos dois temas. `iconInactive` precisa trocar com o
+   * tema: o chip inativo usa --color-background como fundo, que vira escuro no
+   * tema escuro — nesse caso o ícone também precisa ser claro, senão some.
+   */
   const pageStates = {
     login: {
-      image: loginImage, 
-      icon: loginIcon, 
-      iconActive: loginIconDark, 
+      image: loginImage,
+      icon: loginIcon,
+      iconInactive: theme === "dark" ? loginIcon : loginIconDark,
       label: "Login",
       title: "Já faz parte do PredictIA?",
       subtitle: "Por favor, insira suas credenciais para fazer o login"
     },
     cadastro: {
-      image: cadastroImage, 
-      icon: cadastroIconLight, 
-      iconActive: cadastroIcon, 
+      image: cadastroImage,
+      icon: cadastroIconLight,
+      iconInactive: theme === "dark" ? cadastroIconLight : cadastroIcon,
       label: "Cadastre-se",
       title: "Faça parte do PredictIA ",
       subtitle: "Crie sua conta de maneira gratuita"
 
     },
     'recuperar-senha': {
-      image: forgotImage, 
-      icon: null, 
-      iconActive: null, 
+      image: forgotImage,
+      icon: null,
+      iconInactive: null,
       label: "Recuperar",
       title: "Esqueceu a senha?",
       subtitle: "Digite seu endereço de e-mail. Enviaremos um token para a recuperação de senha"
@@ -55,10 +63,10 @@ export default function AuthLayout( { children }: AuthLayoutProps ) {
   return (
     <div className="flex flex-row w-full p-10">
       <div className="flex flex-col items-center w-full lg:w-[60%] lg:mt-10">
-        <img src="/logoDark.svg" alt="Logo" className="w-[70%] md:w-[40%] lg:w-[30%] mb-8" />
+        <img src={theme === "dark" ? "/logoWhite.svg" : "/logoDark.svg"} alt="Logo" className="w-[70%] md:w-[40%] lg:w-[30%] mb-8" />
         <div className="flex md:flex-row flex-col  gap-3.5">
-          <Chip active={currentPage === 'login'} onClick={() => navigate("/login")} icon={currentPage === 'login' ? pageStates.login.icon : pageStates.login.iconActive}>Login</Chip>
-          <Chip active={currentPage === 'cadastro'} onClick={() => navigate("/cadastro")} icon={currentPage === 'cadastro' ? pageStates.cadastro.icon : pageStates.cadastro.iconActive}>Cadastre-se</Chip>
+          <Chip active={currentPage === 'login'} onClick={() => navigate("/login")} icon={currentPage === 'login' ? pageStates.login.icon : pageStates.login.iconInactive}>Login</Chip>
+          <Chip active={currentPage === 'cadastro'} onClick={() => navigate("/cadastro")} icon={currentPage === 'cadastro' ? pageStates.cadastro.icon : pageStates.cadastro.iconInactive}>Cadastre-se</Chip>
         </div>
         <h1 className="text-3xl lg:text-4xl font-semibold text-(--color-dark) mt-6">{config.title}</h1>
         <p className="text-base lg:text-lg text-(--color-muted) text-center lg:px-[30%] mt-2">{config.subtitle}</p>

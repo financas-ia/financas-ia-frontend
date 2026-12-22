@@ -10,7 +10,7 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 const variantClasses: Record<BadgeVariant, string> = {
     success: "bg-(--color-success)/15 text-(--color-success-text)",
     danger: "bg-(--color-danger)/15 text-(--color-danger-text)",
-    default: "bg-(--color-primary)/15 text-(--color-secondary)",
+    default: "bg-(--color-primary)/15 text-(--color-primary)",
 };
 
 export default function Badge({ variant = "default", children, className = "", ...props }: BadgeProps) {

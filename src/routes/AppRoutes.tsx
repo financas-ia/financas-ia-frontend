@@ -3,6 +3,7 @@ import LoginPage from '@/features/auth/pages/LoginPage'
 import CadastroPage from '@/features/auth/pages/CadastroPage'
 import ForgotPage from '@/features/auth/pages/ForgotPage'
 import ProtectedRoute from '@/routes/ProtectedRoute'
+import RequireAdmin from '@/routes/RequireAdmin'
 import AppLayout from '@/components/layout/AppLayout'
 import DashboardPage from '@/features/dashboard/pages/DashboardPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
@@ -32,7 +33,9 @@ export default function AppRoutes() {
           <Route path="/educacao" element={<EducacaoPage />} />
           <Route path="/educacao/:id" element={<ArtigoPage />} />
           <Route path="/chatbot" element={<ChatbotPage />} />
-          <Route path="/admin" element={<AdminPage />} />
+          <Route element={<RequireAdmin />}>
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
         </Route>
       </Route>
 

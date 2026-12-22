@@ -22,7 +22,7 @@ export default function ChatBubble({ message, onRetry }: ChatBubbleProps) {
                 role={hasError ? "alert" : undefined}
                 className={`rounded-(--radius-md) px-4 py-3 text-sm ${
                     isUser
-                        ? "bg-(--color-secondary) text-(--color-background)"
+                        ? "bg-(--color-secondary) text-(--color-on-dark-surface)"
                         : "bg-(--color-primary)/10 text-(--color-dark)"
                 } ${isPending ? "opacity-70" : ""} ${hasError ? "border border-(--color-danger)" : ""}`}
             >

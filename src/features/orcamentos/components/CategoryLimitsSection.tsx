@@ -61,6 +61,7 @@ export default function CategoryLimitsSection() {
             {renderContent()}
 
             <CategoryLimitModal
+                key={editingLimit?.id ?? "new"}
                 isOpen={isModalOpen}
                 limit={editingLimit}
                 presetCategoryId={editingLimit?.categoryId}

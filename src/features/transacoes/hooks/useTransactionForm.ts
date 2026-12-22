@@ -74,7 +74,7 @@ export function useTransactionForm(
             case "categoryId":
                 return vals.categoryId ? undefined : "Selecione uma categoria.";
             case "date":
-                if (!vals.date) return "A data não pode ser posterior ao mês atual.";
+                if (!vals.date) return "Informe a data do lançamento.";
                 if (vals.date > maxDate) return "A data não pode ser posterior ao mês atual.";
                 return undefined;
             default:

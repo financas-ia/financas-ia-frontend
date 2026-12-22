@@ -30,7 +30,7 @@ export default function RecentTransactionsCard({ transactions }: RecentTransacti
                                     </span>
                                     <div className="flex flex-col min-w-0">
                                         <span className="text-sm font-medium text-(--color-dark) truncate">{transaction.description}</span>
-                                        <span className="text-xs text-(--color-muted)">
+                                        <span className="block text-xs text-(--color-muted) truncate">
                                             {transaction.categoryName} · {formatIsoDateBR(transaction.date)}
                                         </span>
                                     </div>

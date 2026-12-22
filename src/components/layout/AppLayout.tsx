@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "@/components/layout/Sidebar";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,6 +12,16 @@ function isMobileViewport(): boolean {
 export default function AppLayout() {
     const { user, logout } = useAuth();
     const [collapsed, setCollapsed] = useState(isMobileViewport);
+
+    // Só o estado inicial seguia o breakpoint; sem este listener, girar um
+    // tablet ou redimensionar a janela depois do carregamento deixava a
+    // sidebar expandida espremendo o conteúdo em telas pequenas.
+    useEffect(() => {
+        const mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT_PX - 1}px)`);
+        const handleChange = (event: MediaQueryListEvent) => setCollapsed(event.matches);
+        mediaQuery.addEventListener("change", handleChange);
+        return () => mediaQuery.removeEventListener("change", handleChange);
+    }, []);
 
     return (
         <div className="flex min-h-screen bg-(--color-background)">

@@ -150,9 +150,11 @@ export function buildWeeklyBudget(transactions: Transaction[]): WeekdayBudgetPoi
  * com a migração para `GET /transactions`.
  */
 export function buildCategoryBreakdown(transactions: Transaction[]): CategorySlice[] {
+    const thisMonth = currentMonthKey();
     const totalsByCategory = new Map<string, number>();
 
     for (const transaction of transactions) {
+        if (monthKeyOf(transaction.date) !== thisMonth) continue;
         if (isCredit(transaction)) continue;
         const category = transaction.categoryName;
         totalsByCategory.set(category, (totalsByCategory.get(category) ?? 0) + Math.abs(transaction.amount));

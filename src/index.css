@@ -29,6 +29,10 @@
        (sidebar, Tooltip) — não varia entre claro/escuro, ao contrário de
        --color-background. */
     --color-on-dark-surface: #F5F3FA;
+    /* Overlay de modal: sempre escuro nos dois temas, ao contrário de
+       --color-dark (que é um token de texto/foreground e inverte no tema
+       escuro — usá-lo aqui deixava o overlay quase branco). */
+    --color-overlay: rgba(0, 0, 0, 0.6);
     --font-sans: "Plus Jakarta Sans", sans-serif;
 
     /* Raio padrão usado em inputs, botões e cards de ilustração. */

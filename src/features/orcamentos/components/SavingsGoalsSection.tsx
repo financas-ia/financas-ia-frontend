@@ -80,6 +80,7 @@ export default function SavingsGoalsSection() {
             {renderContent()}
 
             <SavingsGoalModal
+                key={editingGoal?.id ?? "new"}
                 isOpen={isModalOpen}
                 goal={editingGoal}
                 existingGoals={data}

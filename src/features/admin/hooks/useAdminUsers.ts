@@ -21,7 +21,7 @@ export function useAdminUsers() {
     const [page, setPage] = useState(1);
     const [allUsers, setAllUsers] = useState<AdminUser[]>([]);
     const [totalUsers, setTotalUsers] = useState(0);
-    const [stats, setStats] = useState<Pick<AdminStats, "activeUsersLast30Days" | "movedVolume"> | null>(null);
+    const [stats, setStats] = useState<Pick<AdminStats, "activeUsersLast30Days"> | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -73,7 +73,11 @@ export function useAdminUsers() {
     const toggleUserStatus = async (user: AdminUser) => {
         const nextActive = !user.active;
         await adminService.toggleUserStatus(user.id, nextActive);
-        setAllUsers((prev) => prev.map((item) => (item.id === user.id ? { ...item, active: nextActive } : item)));
+        setAllUsers((prev) =>
+            prev.map((item) =>
+                item.id === user.id ? { ...item, active: nextActive, status: nextActive ? "ACTIVE" : "BLOCKED" } : item
+            )
+        );
     };
 
     return {

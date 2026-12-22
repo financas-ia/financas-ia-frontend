@@ -1,11 +1,9 @@
-import { TrendingUp, UserCheck, Users } from "lucide-react";
+import { UserCheck, Users } from "lucide-react";
 import Card from "@/components/ui/Card";
-import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
 
 interface AdminStatsCardsProps {
     totalUsers: number;
     activeUsersLast30Days: number;
-    movedVolume: number;
 }
 
 interface StatCardConfig {
@@ -16,7 +14,7 @@ interface StatCardConfig {
     tone: "primary" | "success";
 }
 
-export default function AdminStatsCards({ totalUsers, activeUsersLast30Days, movedVolume }: AdminStatsCardsProps) {
+export default function AdminStatsCards({ totalUsers, activeUsersLast30Days }: AdminStatsCardsProps) {
     const cards: StatCardConfig[] = [
         {
             key: "total-users",
@@ -32,17 +30,10 @@ export default function AdminStatsCards({ totalUsers, activeUsersLast30Days, mov
             icon: UserCheck,
             tone: "success",
         },
-        {
-            key: "moved-volume",
-            label: "Volume Movimentado",
-            value: formatCurrencyBRL(movedVolume),
-            icon: TrendingUp,
-            tone: "primary",
-        },
     ];
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {cards.map(({ key, label, value, icon: Icon, tone }) => (
                 <Card key={key} className="flex items-center gap-4">
                     <div

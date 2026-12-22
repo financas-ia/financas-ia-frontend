@@ -62,7 +62,7 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-(--color-dark)/60 p-4 animate-[fade-in_150ms_ease-out]"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-(--color-overlay) p-4 animate-[fade-in_150ms_ease-out]"
             onClick={handleOverlayClick}
         >
             <Card

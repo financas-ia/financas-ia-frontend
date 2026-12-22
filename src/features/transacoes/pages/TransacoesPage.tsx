@@ -114,6 +114,7 @@ export default function TransacoesPage() {
             {renderContent()}
 
             <TransactionModal
+                key={editingTransaction?.id ?? "new"}
                 isOpen={isModalOpen}
                 transaction={editingTransaction}
                 onClose={closeModal}

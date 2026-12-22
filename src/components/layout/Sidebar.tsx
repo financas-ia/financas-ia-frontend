@@ -165,6 +165,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                         <button
                             type="button"
                             onClick={onLogout}
+                            aria-label="Logout"
                             className="flex items-center justify-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
                         >
                             <LogOut size={18} className="shrink-0" />

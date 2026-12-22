@@ -7,7 +7,6 @@ import emailIcon from "@/features/auth/assets/emailIcon.svg";
 import nameIcon from "@/features/auth/assets/nameIcon.svg";
 import telefoneIcon from "@/features/auth/assets/telefoneIcon.svg";
 import cpfIcon from "@/features/auth/assets/cpfIcon.svg";
-import googleIcon from "@/features/auth/assets/googleIcon.svg";
 import passwordIcon from "@/features/auth/assets/passwordIcon.svg";
 
 
@@ -45,17 +44,7 @@ export default function CadastroForm() {
                 </>
             )}
             {step === 0 ? (
-                <>
-                    <Button type='submit' size='md'>Continuar</Button>
-                    <div className="flex items-center justify-center gap-4 text-sm text-(--color-dark) mt-1">
-                        <div className="w-[100%] h-[1px] bg-(--color-dark)/60"></div>
-                        <span>ou</span>
-                        <div className="w-[100%] h-[1px] bg-(--color-dark)/60"></div>
-                    </div>
-                    <Button type="button" size='md' icon={googleIcon} onClick={() => alert("Cadastro com Google!")}>
-                        Cadastrar com o Google
-                    </Button>
-                </>
+                <Button type='submit' size='md'>Continuar</Button>
             ) : (
                 <>
                 <Button type="button" size='md' onClick={(e) => {

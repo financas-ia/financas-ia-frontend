@@ -8,11 +8,13 @@
 // `response.data.content` virar `undefined` e quebrar a tela.
 //
 // O contrato real de `GET /users` não expõe:
-//   1. Busca combinada "nome ou e-mail" — o filtro de nome do backend
-//      (`UserSpec.hasName`) existe mas não está plugado na especificação usada
-//      pelo `UserService.findAllUsers`, e o filtro de e-mail é por igualdade
-//      exata (`UserSpec.hasEmail`), não por substring. Por isso a busca desta
-//      tela é feita no cliente, sobre o lote retornado por `getUsers`.
+//   1. Busca combinada "nome ou e-mail" num único termo — `name` e `email` já
+//      aceitam substring, case-insensitive (issue #135), mas são filtros
+//      independentes combinados com AND, não uma busca OR por um termo em
+//      qualquer um dos dois campos (que é o que esta tela oferece numa única
+//      caixa "Nome ou e-mail"). Sem um endpoint que faça essa busca combinada,
+//      a busca desta tela continua sendo feita no cliente, sobre o lote
+//      retornado por `getUsers`.
 //   2. Estatísticas agregadas (usuários ativos, volume movimentado) e um
 //      campo/endpoint de bloqueio e ativação de usuário.
 // `getStats` (parcialmente) e `toggleUserStatus` são mocks temporários com a

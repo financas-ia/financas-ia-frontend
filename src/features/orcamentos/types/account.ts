@@ -1,11 +1,4 @@
-/**
- * Conta conectada via Pluggy, conforme `AccountResponseDTO` do backend.
- *
- * Gap de contrato conhecido: a API não expõe o nome do banco/instituição
- * (ex. "Inter", "Bradesco") — esse dado existe apenas na entidade `Item` do
- * backend, que não é retornada neste DTO. Até que o contrato seja ampliado,
- * usamos `name`/`type`/`subtype` como substituto na interface.
- */
+/** Conta conectada via Pluggy, conforme `AccountResponseDTO` do backend (ver issue #116). */
 export interface AccountResponseDTO {
     id: string;
     pluggyAcountId: string;
@@ -15,6 +8,8 @@ export interface AccountResponseDTO {
     balance: number;
     currencyCode: string;
     name: string;
+    institutionName: string;
+    institutionImageUrl: string | null;
 }
 
 /** Página no formato padrão do Spring Data (`Page<T>`). */

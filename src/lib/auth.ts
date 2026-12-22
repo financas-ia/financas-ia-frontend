@@ -1,13 +1,11 @@
 /**
  * Utilitário de sessão autenticada.
  *
- * O backend hoje (ADR-009) não expõe um endpoint de "me"/perfil, então o
- * papel (role) do usuário é obtido decodificando o payload do próprio JWT
- * salvo no login. Essa é uma suposição deliberada: assume-se que o token
- * emitido por `/auth/login` carrega uma claim de papel em um dos formatos
- * comuns (`role`, `roles`, `authorities` ou `scope`). Caso o backend não
- * inclua nenhuma dessas claims, `getUserRole` retorna `null` e qualquer
- * recurso restrito a ADMIN simplesmente permanece oculto.
+ * O papel (role) do usuário é obtido decodificando o payload do próprio JWT
+ * salvo no login: o backend inclui a claim `role` (string única, "ADMIN" ou
+ * "USER", sem prefixo ROLE_) desde a issue #117. A claim é só para a
+ * interface decidir o que exibir — nunca é usada pelo servidor para
+ * autorização.
  */
 
 const TOKEN_KEY = "@PredictIA:token";
@@ -26,9 +24,6 @@ export interface AuthUser extends StoredUser {
 interface DecodedTokenPayload {
     sub?: string;
     role?: string;
-    roles?: string[];
-    authorities?: Array<string | { authority: string }>;
-    scope?: string;
     [key: string]: unknown;
 }
 
@@ -61,31 +56,15 @@ export function getStoredUser(): StoredUser | null {
     }
 }
 
-/** Extrai o papel (role) do usuário a partir das claims do token salvo. */
+/** Extrai o papel (role) do usuário a partir da claim `role` do token salvo. */
 export function getUserRole(): string | null {
     const token = getToken();
     if (!token) return null;
 
     const payload = decodeToken(token);
-    if (!payload) return null;
+    if (!payload || typeof payload.role !== "string") return null;
 
-    if (typeof payload.role === "string") return payload.role.toUpperCase();
-
-    if (Array.isArray(payload.roles) && payload.roles.length > 0) {
-        return String(payload.roles[0]).toUpperCase();
-    }
-
-    if (Array.isArray(payload.authorities) && payload.authorities.length > 0) {
-        const first = payload.authorities[0];
-        const authority = typeof first === "string" ? first : first.authority;
-        return authority ? authority.replace(/^ROLE_/, "").toUpperCase() : null;
-    }
-
-    if (typeof payload.scope === "string") {
-        return payload.scope.split(" ")[0]?.toUpperCase() ?? null;
-    }
-
-    return null;
+    return payload.role.toUpperCase();
 }
 
 export function isAdmin(): boolean {

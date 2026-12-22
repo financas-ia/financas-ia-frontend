@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { authService } from '@/services/auth.service';
 import { getApiErrorMessage } from '@/lib/apiError';
+import { isValidCpf } from '@/lib/cpf';
 import {toast} from 'react-toastify';
 
 export function useCadastro(){
@@ -44,7 +45,11 @@ export function useCadastro(){
             if (!formData.nome) nextErrors.nome = 'Informe seu nome.';
             if (!formData.email) nextErrors.email = 'Informe seu e-mail.';
             if (!formData.telefone) nextErrors.telefone = 'Informe seu telefone.';
-            if (!formData.cpf) nextErrors.cpf = 'Informe seu CPF.';
+            if (!formData.cpf) {
+                nextErrors.cpf = 'Informe seu CPF.';
+            } else if (!isValidCpf(formData.cpf)) {
+                nextErrors.cpf = 'Informe um CPF válido.';
+            }
             if (Object.keys(nextErrors).length > 0) {
                 setErrors(nextErrors);
                 return;

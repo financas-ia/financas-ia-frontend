@@ -25,7 +25,7 @@ export default function ForgotForm(){
         <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap) mt-5">
             {step === 0 && (
                 <>
-                    <Input name="email" label="Endereço de e-mail" type="email" value={formData.email} onChange={handleChange} placeholder="Digite seu email" icon={emailIcon}/>
+                    <Input name="email" label="Endereço de e-mail" type="email" value={formData.email} onChange={handleChange} placeholder="Digite seu email" icon={emailIcon} error={errors.email}/>
                     <Input name="confirmarEmail" label="Confirmar endereço de e-mail" type="email" value={formData.confirmarEmail} onChange={handleChange} placeholder="Digite novamente seu email" icon={emailIcon} error={errors.confirmarEmail}/>
                     <Button type="submit" size='md' disabled={isLoading}>{isLoading ? "Enviando..." : "Enviar"}</Button>
                 </>

@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { saveSession } from '@/lib/auth';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'react-toastify';
 
 export function useLogin(){
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-    
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
     const [formData, setFormData] = useState({
         email: '',
         senha: ''
@@ -17,10 +19,26 @@ export function useLogin(){
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const {name, value} = e.target;
         setFormData(prev => ({...prev, [name]: value}));
+
+        if (errors[name]) {
+            setErrors(prev => {
+                const rest = { ...prev };
+                delete rest[name];
+                return rest;
+            });
+        }
     };
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
+
+        const nextErrors: Record<string, string> = {};
+        if (!formData.email) nextErrors.email = 'Informe seu e-mail.';
+        if (!formData.senha) nextErrors.senha = 'Informe sua senha.';
+        if (Object.keys(nextErrors).length > 0) {
+            setErrors(nextErrors);
+            return;
+        }
 
         try{
             setIsLoading(true);
@@ -34,10 +52,9 @@ export function useLogin(){
             toast.success('Login realizado com sucesso!')
             navigate('/dashboard');
 
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Erro no login:", error);
-            const errorMessage = error.response?.data?.message || "E-mail ou senha incorretos";
-            toast.error(errorMessage);
+            toast.error(getApiErrorMessage(error, "E-mail ou senha incorretos"));
         } finally {
             setIsLoading(false);
         }
@@ -48,6 +65,7 @@ export function useLogin(){
         showPassword,
         setShowPassword,
         formData,
+        errors,
         handleChange,
         handleSubmit
     }

@@ -1,15 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { authService } from '@/services/auth.service';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'react-toastify';
-
-function getApiErrorMessage(error: unknown, fallback: string): string {
-    if (axios.isAxiosError<{ message?: string }>(error)) {
-        return error.response?.data?.message ?? fallback;
-    }
-    return fallback;
-}
 
 export function useForgotPassword(){
     const navigate = useNavigate();
@@ -45,8 +38,15 @@ export function useForgotPassword(){
         event.preventDefault();
 
         if (step === 0) {
-            if (formData.email !== formData.confirmarEmail) {
-                setErrors(prev => ({...prev, confirmarEmail: 'Os e-mails não coincidem!'}));
+            const nextErrors: Record<string, string> = {};
+            if (!formData.email) nextErrors.email = 'Informe seu e-mail.';
+            if (!formData.confirmarEmail) {
+                nextErrors.confirmarEmail = 'Confirme seu e-mail.';
+            } else if (formData.email && formData.email !== formData.confirmarEmail) {
+                nextErrors.confirmarEmail = 'Os e-mails não coincidem!';
+            }
+            if (Object.keys(nextErrors).length > 0) {
+                setErrors(nextErrors);
                 return;
             }
 

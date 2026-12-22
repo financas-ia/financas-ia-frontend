@@ -31,7 +31,7 @@ export default function AccountCard({ account, holderName }: AccountCardProps) {
             <div className="flex items-end justify-between gap-2">
                 <div className="flex flex-col gap-1 min-w-0">
                     <p className="text-xs uppercase tracking-wide text-white/70">Banco</p>
-                    <p className="text-sm font-medium truncate">{account.name}</p>
+                    <p className="text-sm font-medium truncate">{account.institutionName}</p>
                 </div>
                 <p className="text-sm font-mono text-white/80 shrink-0">{maskAccountNumber(account.number)}</p>
             </div>

@@ -11,9 +11,11 @@ import AdminUsersFilteredEmptyState from "@/features/admin/components/AdminUsers
 import AdminUsersErrorState from "@/features/admin/components/AdminUsersErrorState";
 import AdminUsersPagination from "@/features/admin/components/AdminUsersPagination";
 import { useAdminUsers } from "@/features/admin/hooks/useAdminUsers";
+import { getCurrentUser } from "@/lib/auth";
 import type { AdminUser } from "@/features/admin/types/admin";
 
 export default function AdminPage() {
+    const currentUserId = getCurrentUser()?.id;
     const {
         filters,
         updateFilters,
@@ -70,7 +72,7 @@ export default function AdminPage() {
         }
         return (
             <>
-                <AdminUsersList users={data} onToggleStatus={openToggleModal} />
+                <AdminUsersList users={data} onToggleStatus={openToggleModal} currentUserId={currentUserId} />
                 <AdminUsersPagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
             </>
         );
@@ -89,7 +91,6 @@ export default function AdminPage() {
                 <AdminStatsCards
                     totalUsers={totalUsers}
                     activeUsersLast30Days={stats?.activeUsersLast30Days ?? 0}
-                    movedVolume={stats?.movedVolume ?? 0}
                 />
             )}
 

@@ -6,10 +6,16 @@ import type { AdminUser } from "@/features/admin/types/admin";
 interface AdminUsersListProps {
     users: AdminUser[];
     onToggleStatus: (user: AdminUser) => void;
+    currentUserId?: string;
 }
 
 function StatusBadge({ active }: { active: boolean }) {
     return <Badge variant={active ? "success" : "danger"}>{active ? "Ativo" : "Bloqueado"}</Badge>;
+}
+
+/** O backend recusa (403) bloquear a própria conta ou outro ADMIN — essas linhas não têm ação de moderação. */
+function canToggleStatus(user: AdminUser, currentUserId?: string): boolean {
+    return user.role !== "ADMIN" && user.id !== currentUserId;
 }
 
 /**
@@ -31,7 +37,7 @@ function ToggleStatusButton({ user, onToggleStatus, className = "" }: { user: Ad
     );
 }
 
-export default function AdminUsersList({ users, onToggleStatus }: AdminUsersListProps) {
+export default function AdminUsersList({ users, onToggleStatus, currentUserId }: AdminUsersListProps) {
     return (
         <>
             {/* Desktop: tabela semântica */}
@@ -54,7 +60,9 @@ export default function AdminUsersList({ users, onToggleStatus }: AdminUsersList
                                     <StatusBadge active={user.active} />
                                 </td>
                                 <td className="py-3 pr-4">
-                                    <ToggleStatusButton user={user} onToggleStatus={onToggleStatus} />
+                                    {canToggleStatus(user, currentUserId) && (
+                                        <ToggleStatusButton user={user} onToggleStatus={onToggleStatus} />
+                                    )}
                                 </td>
                             </tr>
                         ))}
@@ -71,7 +79,9 @@ export default function AdminUsersList({ users, onToggleStatus }: AdminUsersList
                             <StatusBadge active={user.active} />
                         </div>
                         <span className="text-sm text-(--color-muted)">{user.email}</span>
-                        <ToggleStatusButton user={user} onToggleStatus={onToggleStatus} className="w-full" />
+                        {canToggleStatus(user, currentUserId) && (
+                            <ToggleStatusButton user={user} onToggleStatus={onToggleStatus} className="w-full" />
+                        )}
                     </Card>
                 ))}
             </div>

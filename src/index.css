@@ -91,6 +91,14 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* O ícone do calendário nativo de <input type="date"> (Chromium) é um
+     traço escuro fixo, renderizado pelo navegador — não dá pra recolorir
+     via token. Inverte no tema escuro, mesma lógica do dark:invert usado
+     nos ícones de campo dos formulários de auth. */
+  [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+
   @keyframes modal-in {
     from {
       opacity: 0;

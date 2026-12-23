@@ -5,6 +5,7 @@ import ForgotPage from '@/features/auth/pages/ForgotPage'
 import ProtectedRoute from '@/routes/ProtectedRoute'
 import RequireAdmin from '@/routes/RequireAdmin'
 import AppLayout from '@/components/layout/AppLayout'
+import AuthLayout from '@/components/layout/AuthLayout'
 import DashboardPage from '@/features/dashboard/pages/DashboardPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
 import EducacaoPage from '@/features/educacao/pages/EducacaoPage'
@@ -20,9 +21,11 @@ export default function AppRoutes() {
       <Route path="/" element={<Navigate to="/login" />} />
 
       {/*Rotas Públicas*/}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/cadastro" element={<CadastroPage />} />
-      <Route path="/recuperar-senha" element={<ForgotPage />} />
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/cadastro" element={<CadastroPage />} />
+        <Route path="/recuperar-senha" element={<ForgotPage />} />
+      </Route>
 
       {/*Rotas Autenticadas (Marco A — Shell de Navegação, ADR-009)*/}
       <Route element={<ProtectedRoute />}>

@@ -1,12 +1,14 @@
-import Input from "@/components/ui/Input";
-import Button from '@/components/ui/Button';
+import { useEffect, useRef, useState } from "react";
+import { Mail, Lock, KeyRound, Check } from "lucide-react";
+
+import AuthHeader from "@/features/auth/components/ui/AuthHeader";
+import AuthStepper from "@/features/auth/components/ui/AuthStepper";
+import AuthField from "@/features/auth/components/ui/AuthField";
+import AuthButton from "@/features/auth/components/ui/AuthButton";
+import PasswordStrength from "@/features/auth/components/ui/PasswordStrength";
 import { useForgotPassword } from "@/hooks/useForgotPassword";
 
-// Icons
-import emailIcon from "@/features/auth/assets/emailIcon.svg";
-import passwordIcon from "@/features/auth/assets/passwordIcon.svg";
-
-export default function ForgotForm(){
+export default function ForgotForm() {
     const {
         step,
         setStep,
@@ -18,46 +20,168 @@ export default function ForgotForm(){
         formData,
         errors,
         handleChange,
-        handleSubmit
+        handleSubmit,
     } = useForgotPassword();
 
-    return(
-        <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap) mt-5">
-            {step === 0 && (
-                <>
-                    <Input name="email" label="Endereço de e-mail" type="email" value={formData.email} onChange={handleChange} placeholder="Digite seu email" icon={emailIcon} error={errors.email}/>
-                    <Input name="confirmarEmail" label="Confirmar endereço de e-mail" type="email" value={formData.confirmarEmail} onChange={handleChange} placeholder="Digite novamente seu email" icon={emailIcon} error={errors.confirmarEmail}/>
-                    <Button type="submit" size='md' disabled={isLoading}>{isLoading ? "Enviando..." : "Enviar"}</Button>
-                </>
-            )}
+    const firstFieldRef = useRef<HTMLInputElement | null>(null);
+    const [previousStep, setPreviousStep] = useState(step);
+    const [isForward, setIsForward] = useState(true);
 
-            {step === 1 && (
-                <>
-                    <Input name="token" label="Cole o código recebido por e-mail" type="text" value={formData.token} onChange={handleChange} placeholder="Cole aqui o código enviado para seu e-mail" error={errors.token}/>
-                    <Button type="button" size='md' onClick={(e) => {
-                        e.preventDefault();
-                        setStep(0);
-                    }}>
-                        Voltar
-                    </Button>
-                    <Button type="submit" size='md'>Continuar</Button>
-                </>
-            )}
+    if (step !== previousStep) {
+        setIsForward(step > previousStep);
+        setPreviousStep(step);
+    }
 
-            {step === 2 && (
+    const isFirstRenderRef = useRef(true);
+    useEffect(() => {
+        if (isFirstRenderRef.current) {
+            isFirstRenderRef.current = false;
+            return;
+        }
+        firstFieldRef.current?.focus();
+    }, [step]);
+
+    const senhasCoincidem = Boolean(formData.confirmarSenha) && formData.senha === formData.confirmarSenha;
+
+    const headerByStep = [
+        { title: "Esqueceu a senha?", subtitle: "Informe seu e-mail e enviaremos um código para redefinir sua senha." },
+        {
+            title: "Verifique seu e-mail",
+            subtitle: (
                 <>
-                    <Input name="senha" label="Senha" type={showPassword ? "text" : "password"} value={formData.senha} onChange={handleChange} placeholder="Digite sua nova senha" icon={passwordIcon} showPassword={showPassword} onTogglePassword={() => setShowPassword(!showPassword)} error={errors.senha} />
-                    <Input name="confirmarSenha" label="Repita sua senha" type={showConfirmPassword ? "text" : "password"} value={formData.confirmarSenha} onChange={handleChange} placeholder="Repita sua nova senha" icon={passwordIcon} showPassword={showConfirmPassword} onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)} error={errors.confirmarSenha} />
-                    <Button type="button" size='md' onClick={(e) => {
-                        e.preventDefault();
-                        setStep(1);
-                    }}>
-                        Voltar
-                    </Button>
-                    <Button type="submit" size='md' disabled={isLoading}>{isLoading ? "Redefinindo..." : "Redefinir senha"}</Button>
+                    Enviamos um código para <strong className="font-semibold text-(--color-dark)">{formData.email}</strong>. Cole-o abaixo para continuar.
                 </>
-            )}
-        </form>
+            ),
+        },
+        { title: "Crie uma nova senha", subtitle: "Use pelo menos 8 caracteres." },
+    ][step];
+
+    return (
+        <>
+            <div className="mt-8">
+                <AuthStepper steps={["E-mail", "Código", "Nova senha"]} current={step} label="Progresso da recuperação de senha" />
+            </div>
+            <div className="mt-5">
+                <AuthHeader title={headerByStep.title} subtitle={headerByStep.subtitle} stepKey={step} />
+            </div>
+            <form
+                key={step}
+                onSubmit={handleSubmit}
+                className={`mt-8 flex flex-col gap-5 ${
+                    isForward
+                        ? "animate-[step-in-forward_400ms_var(--ease-out-expo)_both]"
+                        : "animate-[step-in-back_400ms_var(--ease-out-expo)_both]"
+                }`}
+            >
+                {step === 0 && (
+                    <>
+                        <AuthField
+                            ref={firstFieldRef}
+                            name="email"
+                            label="Endereço de e-mail"
+                            type="email"
+                            icon={Mail}
+                            autoComplete="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="Digite seu email"
+                            error={errors.email}
+                        />
+                        <AuthField
+                            name="confirmarEmail"
+                            label="Confirmar endereço de e-mail"
+                            type="email"
+                            icon={Mail}
+                            autoComplete="email"
+                            value={formData.confirmarEmail}
+                            onChange={handleChange}
+                            placeholder="Digite novamente seu email"
+                            error={errors.confirmarEmail}
+                        />
+                        <AuthButton type="submit" variant="primary" loading={isLoading}>
+                            {isLoading ? "Enviando…" : "Enviar código"}
+                        </AuthButton>
+                    </>
+                )}
+
+                {step === 1 && (
+                    <>
+                        <AuthField
+                            ref={firstFieldRef}
+                            name="token"
+                            label="Cole o código recebido por e-mail"
+                            type="text"
+                            icon={KeyRound}
+                            autoComplete="one-time-code"
+                            spellCheck={false}
+                            className="font-mono tracking-wider"
+                            value={formData.token}
+                            onChange={handleChange}
+                            placeholder="Cole aqui o código enviado para seu e-mail"
+                            error={errors.token}
+                        />
+                        <div className="flex gap-3 pt-1">
+                            <AuthButton type="button" variant="ghost" onClick={() => setStep(0)}>
+                                Voltar
+                            </AuthButton>
+                            <AuthButton type="submit" variant="primary" className="flex-1">
+                                Continuar
+                            </AuthButton>
+                        </div>
+                    </>
+                )}
+
+                {step === 2 && (
+                    <>
+                        <div>
+                            <AuthField
+                                ref={firstFieldRef}
+                                name="senha"
+                                label="Nova senha"
+                                type={showPassword ? "text" : "password"}
+                                icon={Lock}
+                                autoComplete="new-password"
+                                value={formData.senha}
+                                onChange={handleChange}
+                                placeholder="Digite sua nova senha"
+                                showPassword={showPassword}
+                                onTogglePassword={() => setShowPassword(!showPassword)}
+                                error={errors.senha}
+                            />
+                            <PasswordStrength password={formData.senha} />
+                        </div>
+                        <AuthField
+                            name="confirmarSenha"
+                            label="Repita sua senha"
+                            type={showConfirmPassword ? "text" : "password"}
+                            icon={Lock}
+                            autoComplete="new-password"
+                            value={formData.confirmarSenha}
+                            onChange={handleChange}
+                            placeholder="Repita sua nova senha"
+                            showPassword={showConfirmPassword}
+                            onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)}
+                            error={errors.confirmarSenha}
+                            trailing={
+                                senhasCoincidem ? (
+                                    <>
+                                        <Check size={18} className="text-(--color-success-text)" aria-hidden />
+                                        <span className="sr-only">Senhas coincidem</span>
+                                    </>
+                                ) : undefined
+                            }
+                        />
+                        <div className="flex gap-3 pt-1">
+                            <AuthButton type="button" variant="ghost" onClick={() => setStep(1)}>
+                                Voltar
+                            </AuthButton>
+                            <AuthButton type="submit" variant="primary" className="flex-1" loading={isLoading}>
+                                {isLoading ? "Redefinindo…" : "Redefinir senha"}
+                            </AuthButton>
+                        </div>
+                    </>
+                )}
+            </form>
+        </>
     );
-
 }

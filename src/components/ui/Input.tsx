@@ -28,10 +28,10 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 /**
- * Ícones de campo (`emailIcon`, `passwordIcon`, etc.) são SVGs estáticos com
- * traço escuro fixo, pensados só para o tema claro. `dark:invert` inverte as
- * cores no tema escuro (traço escuro -> claro), mantendo transparente o resto
- * do SVG (fill="none"), sem precisar de uma variante de arquivo por tema.
+ * Ícones de campo passados via `icon` são SVGs estáticos com traço escuro
+ * fixo, pensados só para o tema claro. `dark:invert` inverte as cores no
+ * tema escuro (traço escuro -> claro), mantendo transparente o resto do SVG
+ * (fill="none"), sem precisar de uma variante de arquivo por tema.
  */
 const FIELD_ICON_CLASSNAME = "dark:invert";
 

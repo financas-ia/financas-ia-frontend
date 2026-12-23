@@ -1,89 +1,60 @@
-// Funcionalidades
-import {useNavigate, useLocation} from 'react-router-dom'
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { ShieldCheck } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
+import AuthTabs from "@/features/auth/components/ui/AuthTabs";
+import AuthHero from "@/features/auth/components/ui/AuthHero";
+import AuthThemeToggle from "@/features/auth/components/ui/AuthThemeToggle";
 
-// Componentes
-import Chip from "../ui/Chip";
+export default function AuthLayout() {
+    const location = useLocation();
+    const { theme } = useTheme();
+    const isForgotPassword = location.pathname === "/recuperar-senha";
 
-// Icons
-import loginIcon from "/loginIcon.svg";
-import cadastroIcon from "/cadastroIcon.svg";
-import loginIconDark from "/loginIconDark.svg";
-import cadastroIconLight from "/cadastroIconLight.svg";
+    return (
+        <div className="min-h-dvh w-full bg-(--color-surface) lg:grid lg:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3 lg:p-3">
+            <main className="relative flex min-h-dvh flex-col px-5 py-5 sm:px-10 lg:min-h-0 lg:px-12 lg:py-6 xl:px-16">
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-0 top-0 hidden h-[360px] dark:block bg-[radial-gradient(60%_60%_at_50%_0%,var(--color-primary-soft),transparent_70%)]"
+                />
 
-// Images
-import loginImage from "/loginImage.svg";
-import cadastroImage from "/cadastroImage.svg";
-import forgotImage from "/forgotImage.svg"
+                <header className="relative flex items-center justify-between">
+                    <Link to="/login" aria-label="PredictIA — início">
+                        <img src={theme === "dark" ? "/logoWhite.svg" : "/logoDark.svg"} alt="" className="h-7 sm:h-8 w-auto" />
+                    </Link>
+                    <AuthThemeToggle />
+                </header>
 
-interface AuthLayoutProps {
-    children: React.ReactNode;
+                <div className="relative flex flex-1 justify-center pt-10 sm:pt-16 lg:pt-[min(12vh,120px)] pb-10">
+                    <div className="w-full max-w-[400px]">
+                        <div style={{ animationDelay: "0ms" }} className="animate-[auth-rise_500ms_var(--ease-out-expo)_both]">
+                            {isForgotPassword ? (
+                                <Link
+                                    to="/login"
+                                    className="text-sm font-medium text-(--color-primary) hover:text-(--color-primary-hover) hover:underline underline-offset-4"
+                                >
+                                    Voltar para o login
+                                </Link>
+                            ) : (
+                                <AuthTabs />
+                            )}
+                        </div>
+                        <div style={{ animationDelay: "60ms" }} className="animate-[auth-rise_500ms_var(--ease-out-expo)_both]">
+                            <Outlet />
+                        </div>
+                    </div>
+                </div>
+
+                <footer className="relative mt-auto flex items-center justify-between text-xs text-(--color-muted)">
+                    <span>© 2026 PredictIA</span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <ShieldCheck size={14} aria-hidden />
+                        Conexão segura
+                    </span>
+                </footer>
+            </main>
+
+            <AuthHero />
+        </div>
+    );
 }
-
-export default function AuthLayout( { children }: AuthLayoutProps ) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { theme } = useTheme();
-  const currentPage = location.pathname.replace('/', '');
-  /**
-   * `icon` é sempre claro: é mostrado no chip ativo, cujo fundo (--color-primary)
-   * continua um roxo médio nos dois temas. `iconInactive` precisa trocar com o
-   * tema: o chip inativo usa --color-background como fundo, que vira escuro no
-   * tema escuro — nesse caso o ícone também precisa ser claro, senão some.
-   */
-  const pageStates = {
-    login: {
-      image: loginImage,
-      icon: loginIcon,
-      iconInactive: theme === "dark" ? loginIcon : loginIconDark,
-      label: "Login",
-      title: "Já faz parte do PredictIA?",
-      subtitle: "Por favor, insira suas credenciais para fazer o login"
-    },
-    cadastro: {
-      image: cadastroImage,
-      icon: cadastroIconLight,
-      iconInactive: theme === "dark" ? cadastroIconLight : cadastroIcon,
-      label: "Cadastre-se",
-      title: "Faça parte do PredictIA ",
-      subtitle: "Crie sua conta de maneira gratuita"
-
-    },
-    'recuperar-senha': {
-      image: forgotImage,
-      icon: null,
-      iconInactive: null,
-      label: "Recuperar",
-      title: "Esqueceu a senha?",
-      subtitle: "Digite seu endereço de e-mail. Enviaremos um token para a recuperação de senha"
-    }
-  }
-  const config = pageStates[currentPage as keyof typeof pageStates] || pageStates.login;
-
-  return (
-    <div className="flex flex-row w-full p-10">
-      <div className="flex flex-col items-center w-full lg:w-[60%] lg:mt-10">
-        <img src={theme === "dark" ? "/logoWhite.svg" : "/logoDark.svg"} alt="Logo" className="w-[70%] md:w-[40%] lg:w-[30%] mb-8" />
-        <div className="flex md:flex-row flex-col  gap-3.5">
-          <Chip active={currentPage === 'login'} onClick={() => navigate("/login")} icon={currentPage === 'login' ? pageStates.login.icon : pageStates.login.iconInactive}>Login</Chip>
-          <Chip active={currentPage === 'cadastro'} onClick={() => navigate("/cadastro")} icon={currentPage === 'cadastro' ? pageStates.cadastro.icon : pageStates.cadastro.iconInactive}>Cadastre-se</Chip>
-        </div>
-        <h1 className="text-3xl lg:text-4xl font-semibold text-(--color-dark) mt-6">{config.title}</h1>
-        <p className="text-base lg:text-lg text-(--color-muted) text-center lg:px-[30%] mt-2">{config.subtitle}</p>
-        <div className='w-full max-w-[400px] px-2'>
-          {children}
-        </div>
-      </div>
-      <div className="hidden lg:flex lg:w-[40%] align-center justify-center mt-10">
-        <div className="relative w-[63%] aspect-[3/5] flex items-center justify-center rounded-(--radius-lg) bg-gradient-to-br from-(--color-primary) to-(--color-secondary) shadow-(--shadow-lg)">
-          <img
-            src={config.image}
-            alt={`Imagem de ${config.label}`}
-            className="relative animate-[float_6s_ease-in-out_infinite]"
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-

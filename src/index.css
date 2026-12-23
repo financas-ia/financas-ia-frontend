@@ -52,12 +52,34 @@
 
     /* Gap padrão entre campos de formulários de autenticação. */
     --space-form-gap: 16px;
+
+    /* Tokens das telas de autenticação (login, cadastro, recuperar senha). */
+    --color-primary-hover: #42306F;
+    --color-primary-soft: rgb(79 58 133 / 0.12);
+    --color-on-primary: #FFFFFF;
+    --color-primary-glow: #8C7AE6;
+    --color-border-strong: #CBC3DD;
+    --color-field: #FFFFFF;
+    --color-danger-soft: rgb(239 68 68 / 0.14);
+    --radius-xl: 24px;
+    --shadow-input: 0 1px 2px rgba(24,19,33,0.05);
+    --shadow-focus-ring: 0 0 0 1px var(--color-primary), 0 0 0 5px var(--color-primary-soft);
+    --shadow-focus-danger: 0 0 0 1px var(--color-danger-text), 0 0 0 5px var(--color-danger-soft);
+    --shadow-button-primary: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 2px rgba(24,19,33,0.20), 0 6px 16px -4px rgba(79,58,133,0.45);
+    --shadow-segment: 0 1px 2px rgba(24,19,33,0.08), 0 1px 1px rgba(24,19,33,0.04);
+    --shadow-glass: 0 8px 32px rgba(0,0,0,0.35);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --gradient-auth-hero:
+      radial-gradient(80% 60% at 100% 0%, rgb(140 122 230 / 0.45) 0%, transparent 60%),
+      radial-gradient(70% 55% at 0% 100%, rgb(79 58 133 / 0.70) 0%, transparent 60%),
+      linear-gradient(160deg, #241B3A 0%, #181321 55%, #0C0910 100%);
   }
 
   /* Tema escuro: --color-secondary (sidebar) permanece igual em ambos os
      temas — já é a camada mais escura do sistema. --color-on-dark-surface
      também não muda (é sempre claro, por definição). */
   [data-theme="dark"] {
+    color-scheme: dark;
     --color-background: #1C1726;
     --color-primary: #8C7AE6;
     --color-dark: #F2F0F7;
@@ -74,6 +96,16 @@
     --shadow-sm: 0 0 0 1px rgba(255,255,255,0.06);
     --shadow-md: 0 4px 12px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05);
     --shadow-lg: 0 12px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.06);
+
+    --color-primary-hover: #9F8FEC;
+    --color-primary-soft: rgb(140 122 230 / 0.20);
+    --color-on-primary: #0C0910;
+    --color-border-strong: #4A4159;
+    --color-field: #1C1726;
+    --color-danger-soft: rgb(248 113 113 / 0.18);
+    --shadow-input: inset 0 1px 0 rgba(255,255,255,0.03);
+    --shadow-button-primary: inset 0 1px 0 rgba(255,255,255,0.30), 0 6px 20px -6px rgba(140,122,230,0.55);
+    --shadow-segment: 0 0 0 1px rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.4);
   }
 
   /*
@@ -89,14 +121,6 @@
     /* Mantém dígitos com largura fixa (ex. valores monetários em listas e
        tabelas), evitando que colunas de números "dancem" visualmente. */
     font-variant-numeric: tabular-nums;
-  }
-
-  /* O ícone do calendário nativo de <input type="date"> (Chromium) é um
-     traço escuro fixo, renderizado pelo navegador — não dá pra recolorir
-     via token. Inverte no tema escuro, mesma lógica do dark:invert usado
-     nos ícones de campo dos formulários de auth. */
-  [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
   }
 
   @keyframes modal-in {
@@ -127,6 +151,46 @@
     50% {
       transform: translateY(-14px);
     }
+  }
+
+  @keyframes auth-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes step-in-forward {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes step-in-back {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes step-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  @keyframes field-error-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes hero-swap {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { opacity: .35; scale: 1; }
+    50% { opacity: .55; scale: 1.08; }
+  }
+
+  @keyframes icon-swap {
+    from { opacity: 0; transform: rotate(-90deg) scale(.6); }
+    to { opacity: 1; transform: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {

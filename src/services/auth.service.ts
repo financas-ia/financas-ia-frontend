@@ -63,6 +63,16 @@ export const authService = {
 
     resetPassword: async(token: string, payload: { newPassword: string }): Promise<void> => {
         await api.post(`/auth/reset-password?token=${encodeURIComponent(token)}`, payload);
+    },
+
+    /** Confirma o token enviado por e-mail após o cadastro (issue #158, atrás da flag `EMAIL_VERIFICATION_ENABLED`). */
+    verifyEmail: async(token: string): Promise<void> => {
+        await api.post('/auth/verify-email', { token });
+    },
+
+    /** Pública, com limite de tentativas; resposta igual exista ou não a conta (não revela e-mails cadastrados). */
+    resendVerification: async(email: string): Promise<void> => {
+        await api.post('/auth/resend-verification', { email });
     }
 
 }

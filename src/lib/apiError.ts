@@ -23,3 +23,22 @@ export function getApiErrorMessage(
     }
     return fallback;
 }
+
+/**
+ * Mensagem para um 429 (limite de tentativas excedido), lendo o cabeçalho
+ * `Retry-After` (em segundos) que o backend expõe nesses endpoints. Retorna
+ * `null` quando o erro não é um 429, para o chamador cair no tratamento
+ * normal de `getApiErrorMessage`.
+ */
+export function getTooManyAttemptsMessage(error: unknown): string | null {
+    if (!axios.isAxiosError(error) || error.response?.status !== 429) return null;
+
+    const retryAfterSeconds = Number(error.response.headers?.["retry-after"]);
+    if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+        const minutes = Math.ceil(retryAfterSeconds / 60);
+        return minutes <= 1
+            ? "Muitas tentativas. Tente novamente em 1 minuto."
+            : `Muitas tentativas. Tente novamente em ${minutes} minutos.`;
+    }
+    return "Muitas tentativas. Tente novamente mais tarde.";
+}

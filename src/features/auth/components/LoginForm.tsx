@@ -13,8 +13,11 @@ export default function LoginForm() {
         setShowPassword,
         formData,
         errors,
+        needsVerification,
+        isResendingVerification,
         handleChange,
         handleSubmit,
+        handleResendVerification,
     } = useLogin();
 
     return (
@@ -65,6 +68,20 @@ export default function LoginForm() {
                 >
                     {isLoading ? "Entrando…" : "Entrar"}
                 </AuthButton>
+
+                {needsVerification && (
+                    <div className="rounded-(--radius-md) border border-(--color-border) bg-(--color-field) p-3 text-sm text-(--color-dark)">
+                        <p>Confirme seu e-mail antes de entrar.</p>
+                        <button
+                            type="button"
+                            onClick={handleResendVerification}
+                            disabled={isResendingVerification}
+                            className="mt-2 font-medium text-(--color-primary) hover:text-(--color-primary-hover) hover:underline underline-offset-4 disabled:opacity-60"
+                        >
+                            {isResendingVerification ? "Enviando…" : "Reenviar e-mail de confirmação"}
+                        </button>
+                    </div>
+                )}
             </form>
         </>
     );

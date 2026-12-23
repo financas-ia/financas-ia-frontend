@@ -1,16 +1,22 @@
 import { useState } from 'react';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { saveSession, saveTokens, getUserIdFromToken, clearSession } from '@/lib/auth';
-import { getApiErrorMessage } from '@/lib/apiError';
+import { getApiErrorMessage, getTooManyAttemptsMessage } from '@/lib/apiError';
 import { isValidEmail } from '@/lib/validators';
 import { toast } from 'react-toastify';
+
+/** Mensagem exata que o backend devolve (403) para uma conta com o e-mail ainda não confirmado (issue #158). */
+const EMAIL_NOT_VERIFIED_MESSAGE = 'Email not verified';
 
 export function useLogin(){
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [needsVerification, setNeedsVerification] = useState(false);
+    const [isResendingVerification, setIsResendingVerification] = useState(false);
 
     const [formData, setFormData] = useState({
         email: '',
@@ -27,6 +33,24 @@ export function useLogin(){
                 delete rest[name];
                 return rest;
             });
+        }
+        if (needsVerification) setNeedsVerification(false);
+    };
+
+    const handleResendVerification = async () => {
+        if (!formData.email || !isValidEmail(formData.email)) {
+            toast.error('Informe um e-mail válido para reenviar a confirmação.');
+            return;
+        }
+
+        setIsResendingVerification(true);
+        try {
+            await authService.resendVerification(formData.email);
+            toast.success('Se a conta existir e ainda não estiver verificada, enviamos um novo link.');
+        } catch (error: unknown) {
+            toast.error(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, 'Não foi possível reenviar o e-mail. Tente novamente.'));
+        } finally {
+            setIsResendingVerification(false);
         }
     };
 
@@ -47,6 +71,7 @@ export function useLogin(){
 
         try{
             setIsLoading(true);
+            setNeedsVerification(false);
 
             const response = await authService.login({
                 email: formData.email,
@@ -82,7 +107,14 @@ export function useLogin(){
 
         } catch (error: unknown) {
             console.error("Erro no login:", error);
-            toast.error(getApiErrorMessage(error, "E-mail ou senha incorretos"));
+
+            if (axios.isAxiosError<{ message?: string }>(error) && error.response?.status === 403
+                && error.response.data?.message === EMAIL_NOT_VERIFIED_MESSAGE) {
+                setNeedsVerification(true);
+                toast.error('Confirme seu e-mail antes de entrar.');
+            } else {
+                toast.error(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, "E-mail ou senha incorretos"));
+            }
         } finally {
             setIsLoading(false);
         }
@@ -94,8 +126,11 @@ export function useLogin(){
         setShowPassword,
         formData,
         errors,
+        needsVerification,
+        isResendingVerification,
         handleChange,
-        handleSubmit
+        handleSubmit,
+        handleResendVerification,
     }
 
 

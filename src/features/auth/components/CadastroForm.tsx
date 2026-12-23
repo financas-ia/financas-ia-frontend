@@ -82,6 +82,17 @@ export default function CadastroForm() {
                             error={errors.nome}
                         />
                         <AuthField
+                            name="cpf"
+                            label="CPF"
+                            type="text"
+                            icon={IdCard}
+                            inputMode="numeric"
+                            value={formData.cpf}
+                            onChange={handleChange}
+                            placeholder="Digite seu CPF"
+                            error={errors.cpf}
+                        />
+                        <AuthField
                             name="email"
                             label="Endereço de e-mail"
                             type="email"
@@ -104,17 +115,6 @@ export default function CadastroForm() {
                             placeholder="Digite seu telefone"
                             error={errors.telefone}
                         />
-                        <AuthField
-                            name="cpf"
-                            label="CPF"
-                            type="text"
-                            icon={IdCard}
-                            inputMode="numeric"
-                            value={formData.cpf}
-                            onChange={handleChange}
-                            placeholder="Digite seu CPF"
-                            error={errors.cpf}
-                        />
                         <AuthButton
                             type="submit"
                             variant="primary"
@@ -125,18 +125,9 @@ export default function CadastroForm() {
                     </>
                 ) : (
                     <>
-                        <AuthField
-                            ref={firstFieldRef}
-                            name="dataNascimento"
-                            label="Data de nascimento"
-                            type="date"
-                            icon={Calendar}
-                            value={formData.dataNascimento}
-                            onChange={handleChange}
-                            error={errors.dataNascimento}
-                        />
                         <div>
                             <AuthField
+                                ref={firstFieldRef}
                                 name="senha"
                                 label="Senha"
                                 type={showPassword ? "text" : "password"}
@@ -172,6 +163,15 @@ export default function CadastroForm() {
                                     </>
                                 ) : undefined
                             }
+                        />
+                        <AuthField
+                            name="dataNascimento"
+                            label="Data de nascimento"
+                            type="date"
+                            icon={Calendar}
+                            value={formData.dataNascimento}
+                            onChange={handleChange}
+                            error={errors.dataNascimento}
                         />
                         <ProfilePhotoField name="fotoPerfil" file={formData.fotoPerfil} onChange={handleChange} />
                         <div className="flex gap-3 pt-1">

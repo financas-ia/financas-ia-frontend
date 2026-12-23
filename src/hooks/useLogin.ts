@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { saveSession, saveTokens, getUserIdFromToken, clearSession } from '@/lib/auth';
 import { getApiErrorMessage } from '@/lib/apiError';
+import { isValidEmail } from '@/lib/validators';
 import { toast } from 'react-toastify';
 
 export function useLogin(){
@@ -33,7 +34,11 @@ export function useLogin(){
         event.preventDefault();
 
         const nextErrors: Record<string, string> = {};
-        if (!formData.email) nextErrors.email = 'Informe seu e-mail.';
+        if (!formData.email) {
+            nextErrors.email = 'Informe seu e-mail.';
+        } else if (!isValidEmail(formData.email)) {
+            nextErrors.email = 'Informe um e-mail válido.';
+        }
         if (!formData.senha) nextErrors.senha = 'Informe sua senha.';
         if (Object.keys(nextErrors).length > 0) {
             setErrors(nextErrors);

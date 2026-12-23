@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { isValidCpf } from '@/lib/cpf';
+import { isValidEmail, isValidPhone, isValidPassword, isValidBirthDate } from '@/lib/validators';
 import {toast} from 'react-toastify';
 
 /** Mensagens que o backend devolve em inglês para conflitos de cadastro, traduzidas. */
@@ -51,9 +52,21 @@ export function useCadastro(){
 
         if (step === 0){
             const nextErrors: Record<string, string> = {};
-            if (!formData.nome) nextErrors.nome = 'Informe seu nome.';
-            if (!formData.email) nextErrors.email = 'Informe seu e-mail.';
-            if (!formData.telefone) nextErrors.telefone = 'Informe seu telefone.';
+            if (!formData.nome.trim()) {
+                nextErrors.nome = 'Informe seu nome.';
+            } else if (formData.nome.trim().length > 120) {
+                nextErrors.nome = 'O nome deve ter no máximo 120 caracteres.';
+            }
+            if (!formData.email) {
+                nextErrors.email = 'Informe seu e-mail.';
+            } else if (!isValidEmail(formData.email)) {
+                nextErrors.email = 'Informe um e-mail válido.';
+            }
+            if (!formData.telefone) {
+                nextErrors.telefone = 'Informe seu telefone.';
+            } else if (!isValidPhone(formData.telefone)) {
+                nextErrors.telefone = 'Informe um telefone válido (DDD + número).';
+            }
             if (!formData.cpf) {
                 nextErrors.cpf = 'Informe seu CPF.';
             } else if (!isValidCpf(formData.cpf)) {
@@ -69,11 +82,15 @@ export function useCadastro(){
         }
 
         const nextErrors: Record<string, string> = {};
-        if (!formData.dataNascimento) nextErrors.dataNascimento = 'Informe sua data de nascimento.';
+        if (!formData.dataNascimento) {
+            nextErrors.dataNascimento = 'Informe sua data de nascimento.';
+        } else if (!isValidBirthDate(formData.dataNascimento)) {
+            nextErrors.dataNascimento = 'Informe uma data de nascimento válida.';
+        }
         if (!formData.senha) {
             nextErrors.senha = 'Informe uma senha.';
-        } else if (formData.senha.length < 8) {
-            nextErrors.senha = 'A senha deve ter no mínimo 8 caracteres.';
+        } else if (!isValidPassword(formData.senha)) {
+            nextErrors.senha = 'A senha deve ter de 8 a 72 caracteres, com letras e números.';
         }
         if (!formData.confirmarSenha) {
             nextErrors.confirmarSenha = 'Confirme sua senha.';

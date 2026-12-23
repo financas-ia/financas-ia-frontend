@@ -1,13 +1,11 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
-import { useTheme } from "@/hooks/useTheme";
 import AuthTabs from "@/features/auth/components/ui/AuthTabs";
 import AuthHero from "@/features/auth/components/ui/AuthHero";
 import AuthThemeToggle from "@/features/auth/components/ui/AuthThemeToggle";
 
 export default function AuthLayout() {
     const location = useLocation();
-    const { theme } = useTheme();
     const isForgotPassword = location.pathname === "/recuperar-senha";
 
     return (
@@ -19,8 +17,11 @@ export default function AuthLayout() {
                 />
 
                 <header className="relative flex items-center justify-between">
-                    <Link to="/login" aria-label="PredictIA — início">
-                        <img src={theme === "dark" ? "/logoWhite.svg" : "/logoDark.svg"} alt="" className="h-7 sm:h-8 w-auto" />
+                    <Link to="/login" aria-label="PredictIA — início" className="flex items-center gap-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-(--color-secondary) sm:h-8 sm:w-8">
+                            <img src="/icon.svg" alt="" className="h-5 w-5 sm:h-6 sm:w-6" />
+                        </span>
+                        <span className="text-lg font-semibold text-(--color-dark) sm:text-xl">PredictIA</span>
                     </Link>
                     <AuthThemeToggle />
                 </header>

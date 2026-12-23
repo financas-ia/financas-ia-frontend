@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { getApiErrorMessage } from '@/lib/apiError';
-import { isValidEmail, isValidPassword } from '@/lib/validators';
+import { isValidEmail, isValidPassword, PASSWORD_RULE_HINT } from '@/lib/validators';
 import { toast } from 'react-toastify';
 
 /** Mensagens que o backend devolve em inglês para a redefinição de senha, traduzidas. */
@@ -90,7 +90,7 @@ export function useForgotPassword(){
         }
 
         if (!isValidPassword(formData.senha)) {
-            setErrors(prev => ({...prev, senha: 'A senha deve ter de 8 a 72 caracteres, com letras e números.'}));
+            setErrors(prev => ({...prev, senha: PASSWORD_RULE_HINT}));
             return;
         }
 

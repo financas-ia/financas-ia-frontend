@@ -15,12 +15,17 @@ export function isValidPhone(value: string): boolean {
 }
 
 /**
- * Senha: 8 a 72 caracteres ASCII imprimíveis, com pelo menos uma letra e um
- * número, sem espaços — mesma regra exigida pelo backend.
+ * Senha: 8 a 72 caracteres ASCII imprimíveis, com pelo menos uma letra
+ * maiúscula, uma minúscula e um número, sem espaços — mesma regra única
+ * exigida pelo backend para cadastro, troca e redefinição de senha
+ * (`PasswordRules`, ajustada para também exigir maiúscula).
  */
 export function isValidPassword(value: string): boolean {
-    return /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,72}$/.test(value);
+    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[\x21-\x7E]{8,72}$/.test(value);
 }
+
+/** Texto padrão da regra de senha, para hints/mensagens de erro. */
+export const PASSWORD_RULE_HINT = "A senha deve ter de 8 a 72 caracteres, com maiúscula, minúscula e número.";
 
 /** Data de nascimento: precisa ser uma data válida e não pode estar no futuro. */
 export function isValidBirthDate(value: string): boolean {

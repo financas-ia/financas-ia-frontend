@@ -111,6 +111,25 @@ export function saveSession(token: string, refreshToken: string, user: StoredUse
     localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
+type UserChangeListener = () => void;
+const userChangeListeners = new Set<UserChangeListener>();
+
+/**
+ * Permite que componentes fora da árvore de quem editou o perfil (ex. o
+ * rodapé da sidebar) reajam quando o usuário salvo muda — sem isso, só
+ * recarregar a página pegaria o nome/e-mail atualizados.
+ */
+export function subscribeToUserChanges(listener: UserChangeListener): () => void {
+    userChangeListeners.add(listener);
+    return () => userChangeListeners.delete(listener);
+}
+
+/** Atualiza só os dados do usuário salvo (ex. após editar o perfil), sem mexer nos tokens. */
+export function updateStoredUser(user: StoredUser): void {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    userChangeListeners.forEach((listener) => listener());
+}
+
 /** Invalida a sessão local (tokens + usuário). */
 export function clearSession(): void {
     localStorage.removeItem(TOKEN_KEY);

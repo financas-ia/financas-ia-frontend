@@ -13,6 +13,7 @@ import ArtigoPage from '@/features/educacao/pages/ArtigoPage'
 import ChatbotPage from '@/features/chatbot/pages/ChatbotPage'
 import AdminPage from '@/features/admin/pages/AdminPage'
 import TransacoesPage from '@/features/transacoes/pages/TransacoesPage'
+import PerfilPage from '@/features/perfil/pages/PerfilPage'
 
 export default function AppRoutes() {
   return (
@@ -36,6 +37,7 @@ export default function AppRoutes() {
           <Route path="/educacao" element={<EducacaoPage />} />
           <Route path="/educacao/:id" element={<ArtigoPage />} />
           <Route path="/chatbot" element={<ChatbotPage />} />
+          <Route path="/perfil" element={<PerfilPage />} />
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminPage />} />
           </Route>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
-import { saveSession } from '@/lib/auth';
+import { saveSession, saveTokens, getUserIdFromToken, clearSession } from '@/lib/auth';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'react-toastify';
 
@@ -48,7 +48,30 @@ export function useLogin(){
                 password: formData.senha
             });
 
-            saveSession(response.token, response.user);
+            // O login não devolve dados do usuário — só os tokens. Salva-os
+            // primeiro para que a chamada seguinte (GET /users/{uid}) já
+            // saia autenticada com o token novo.
+            saveTokens(response.accessToken, response.refreshToken);
+
+            try {
+                const userId = getUserIdFromToken(response.accessToken);
+                if (!userId) {
+                    throw new Error('Token de acesso sem a claim uid.');
+                }
+                const userDetails = await authService.getUserById(userId);
+
+                saveSession(response.accessToken, response.refreshToken, {
+                    id: userDetails.id,
+                    name: userDetails.name,
+                    email: userDetails.email,
+                });
+            } catch (sessionError) {
+                // Tokens válidos, mas não deu pra montar a sessão completa — não deixa
+                // uma sessão pela metade (autenticado, sem dados de usuário).
+                clearSession();
+                throw sessionError;
+            }
+
             toast.success('Login realizado com sucesso!')
             navigate('/dashboard');
 

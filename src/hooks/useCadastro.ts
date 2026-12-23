@@ -107,7 +107,7 @@ export function useCadastro(){
                     password: formData.senha
                 });
 
-                const tokenJwt = responseLogin.token;
+                const tokenJwt = responseLogin.accessToken;
 
                 const fotoPayload = new FormData();
                 fotoPayload.append("photo", formData.fotoPerfil);

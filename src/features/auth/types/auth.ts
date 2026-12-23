@@ -12,11 +12,14 @@ export interface LoginPayload {
     password: string;
 }
 
+/**
+ * Resposta real de `POST /auth/login` e `POST /auth/refresh-token`. O
+ * backend não devolve dados do usuário aqui — só os dois tokens (o campo
+ * JSON do token de acesso é `acessToken`, com esse erro de grafia mesmo,
+ * por compatibilidade histórica com o front). O id do usuário vem da claim
+ * `uid` do JWT; o restante dos dados vem de `GET /users/{uid}`.
+ */
 export interface AuthResponse {
-    token: string;
-    user: {
-        id: string;
-        name: string;
-        email: string;
-    };
+    accessToken: string;
+    refreshToken: string;
 }

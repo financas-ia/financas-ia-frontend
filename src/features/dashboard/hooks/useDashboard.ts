@@ -29,7 +29,10 @@ export function useDashboard() {
             const budget = pickCurrentOrLatestBudget(budgets);
             const monthSummary = buildMonthSummaryFromTransactions(transactions);
 
-            const budgetUsage = budget
+            // Um orçamento existe (criado automaticamente todo mês), mas monthBudget
+            // fica nulo até o usuário de fato definir um valor — nesse caso trata-se
+            // igual a "sem orçamento", em vez de tentar exibir um alvo inexistente.
+            const budgetUsage = budget && budget.monthBudget != null
                 ? {
                       monthBudget: budget.monthBudget,
                       monthExpenses: budget.monthExpenses,

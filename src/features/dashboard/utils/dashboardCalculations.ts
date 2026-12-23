@@ -58,25 +58,33 @@ export function buildMonthSummaryFromTransactions(
     return { saldoAtual: receitas - despesas, receitas, despesas };
 }
 
+/** Converte o `monthYear` do backend (`MM/yyyy`) para a chave `yyyy-MM` usada em `currentMonthKey()`. */
+function toIsoMonthKey(monthYear: string): string {
+    const [month, year] = monthYear.split("/");
+    return `${year}-${month}`;
+}
+
 /** Orçamento do mês corrente; se não houver, usa o mais recente disponível. */
 export function pickCurrentOrLatestBudget(budgets: BudgetResponseDTO[]): BudgetResponseDTO | null {
     if (budgets.length === 0) return null;
     const thisMonth = currentMonthKey();
-    const current = budgets.find((budget) => budget.monthYear === thisMonth);
+    const current = budgets.find((budget) => toIsoMonthKey(budget.monthYear) === thisMonth);
     if (current) return current;
 
-    return [...budgets].sort((a, b) => (a.monthYear < b.monthYear ? 1 : -1))[0];
+    return [...budgets].sort((a, b) => (toIsoMonthKey(a.monthYear) < toIsoMonthKey(b.monthYear) ? 1 : -1))[0];
 }
 
 /**
  * "Economia" do mês: usa `expectedReturn` quando informado pelo backend;
- * caso contrário, deriva de `monthBudget - monthExpenses`.
+ * caso contrário, deriva de `monthBudget - monthExpenses`. Sem um
+ * `monthBudget` definido pelo usuário ainda, não há o que derivar.
  */
 export function economyFromBudget(budget: BudgetResponseDTO | null): number {
     if (!budget) return 0;
     if (typeof budget.expectedReturn === "number" && !Number.isNaN(budget.expectedReturn)) {
         return budget.expectedReturn;
     }
+    if (budget.monthBudget == null) return 0;
     return budget.monthBudget - budget.monthExpenses;
 }
 

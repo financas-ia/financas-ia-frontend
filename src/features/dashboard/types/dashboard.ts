@@ -22,11 +22,12 @@ export interface SpringPage<T> {
 
 export interface BudgetResponseDTO {
     id: string;
-    monthBudget: number;
+    /** Nulo até o usuário definir um orçamento para o mês (o registro já existe, criado automaticamente). */
+    monthBudget: number | null;
     monthForecast: number;
     monthExpenses: number;
     expectedReturn: number;
-    /** Assumido no formato `YYYY-MM`. */
+    /** Formato `MM/yyyy` (ex. `"12/2026"`), não `YYYY-MM`. */
     monthYear: string;
     createdAt: string;
     updatedAt: string;

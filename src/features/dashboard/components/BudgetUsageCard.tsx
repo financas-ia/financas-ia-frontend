@@ -25,7 +25,7 @@ export default function BudgetUsageCard({ budgetUsage, topCategories }: BudgetUs
                     type="button"
                     variant="secondary"
                     className="self-start"
-                    onClick={() => navigate("/orcamentos?tab=economia")}
+                    onClick={() => navigate("/orcamentos")}
                 >
                     Cadastrar orçamento
                 </Button>
@@ -72,9 +72,9 @@ export default function BudgetUsageCard({ budgetUsage, topCategories }: BudgetUs
                 type="button"
                 variant="secondary"
                 className="mt-1 self-start"
-                onClick={() => navigate("/orcamentos?tab=economia")}
+                onClick={() => navigate("/transacoes")}
             >
-                Ver limites por categoria
+                Ver transações
             </Button>
         </Card>
     );

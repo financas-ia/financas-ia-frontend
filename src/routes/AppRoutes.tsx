@@ -2,6 +2,7 @@ import {Routes, Route, Navigate} from 'react-router-dom'
 import LoginPage from '@/features/auth/pages/LoginPage'
 import CadastroPage from '@/features/auth/pages/CadastroPage'
 import ForgotPage from '@/features/auth/pages/ForgotPage'
+import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage'
 import ProtectedRoute from '@/routes/ProtectedRoute'
 import RequireAdmin from '@/routes/RequireAdmin'
 import AppLayout from '@/components/layout/AppLayout'
@@ -26,6 +27,7 @@ export default function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/cadastro" element={<CadastroPage />} />
         <Route path="/recuperar-senha" element={<ForgotPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
       </Route>
 
       {/*Rotas Autenticadas (Marco A — Shell de Navegação, ADR-009)*/}

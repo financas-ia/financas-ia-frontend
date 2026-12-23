@@ -6,7 +6,7 @@ import AuthThemeToggle from "@/features/auth/components/ui/AuthThemeToggle";
 
 export default function AuthLayout() {
     const location = useLocation();
-    const isForgotPassword = location.pathname === "/recuperar-senha";
+    const hideTabs = location.pathname === "/recuperar-senha" || location.pathname === "/verify-email";
 
     return (
         <div className="min-h-dvh w-full bg-(--color-surface) lg:grid lg:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3 lg:p-3">
@@ -29,7 +29,7 @@ export default function AuthLayout() {
                 <div className="relative flex flex-1 justify-center pt-10 sm:pt-16 lg:pt-[min(12vh,120px)] pb-10">
                     <div className="w-full max-w-[400px]">
                         <div style={{ animationDelay: "0ms" }} className="animate-[auth-rise_500ms_var(--ease-out-expo)_both]">
-                            {isForgotPassword ? (
+                            {hideTabs ? (
                                 <Link
                                     to="/login"
                                     className="text-sm font-medium text-(--color-primary) hover:text-(--color-primary-hover) hover:underline underline-offset-4"

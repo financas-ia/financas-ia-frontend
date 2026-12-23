@@ -1,9 +1,8 @@
 import { useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { profileService } from "@/features/perfil/services/profile.service";
-import { getApiErrorMessage } from "@/lib/apiError";
+import { getApiErrorMessage, getTooManyAttemptsMessage } from "@/lib/apiError";
 import { clearSession } from "@/lib/auth";
 import { isValidEmail } from "@/lib/validators";
 
@@ -22,20 +21,6 @@ const CHANGE_EMAIL_KNOWN_ERRORS: Record<string, string> = {
     "Email already used": "Este e-mail já está em uso.",
     "Invalid or expired code": "Código inválido ou expirado. Solicite um novo.",
 };
-
-/** Limite de tentativas (429): o backend manda quanto falta em `Retry-After` (segundos). */
-function getTooManyAttemptsMessage(error: unknown): string | null {
-    if (!axios.isAxiosError(error) || error.response?.status !== 429) return null;
-
-    const retryAfterSeconds = Number(error.response.headers?.["retry-after"]);
-    if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
-        const minutes = Math.ceil(retryAfterSeconds / 60);
-        return minutes <= 1
-            ? "Muitas tentativas. Tente novamente em 1 minuto."
-            : `Muitas tentativas. Tente novamente em ${minutes} minutos.`;
-    }
-    return "Muitas tentativas. Tente novamente mais tarde.";
-}
 
 /**
  * Troca de e-mail em duas etapas: pede senha atual + novo e-mail, depois confirma com o código enviado por e-mail.

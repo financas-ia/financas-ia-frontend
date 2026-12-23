@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import { useCategories } from "@/features/transacoes/hooks/useCategories";
 import { getCategoryIcon } from "@/lib/icons";
 import { useTransactionForm } from "@/features/transacoes/hooks/useTransactionForm";
+import { maskCurrencyInput, formatCurrencyInputDisplay } from "@/lib/currencyMask";
 import type { Transaction } from "@/features/transacoes/types/transaction";
 import type { TransactionFormValues } from "@/features/transacoes/hooks/useTransactionForm";
 
@@ -113,12 +114,11 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     id={FIELD_ID.amount}
                     name="amount"
                     label="Valor"
-                    type="number"
-                    inputMode="decimal"
-                    step="0.01"
-                    min="0"
-                    value={values.amount}
-                    onChange={(e) => handleChange("amount", e.target.value)}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="R$ 0,00"
+                    value={formatCurrencyInputDisplay(values.amount)}
+                    onChange={(e) => handleChange("amount", maskCurrencyInput(e.target.value))}
                     onBlur={() => handleBlur("amount")}
                     error={errors.amount}
                     disabled={otherFieldsDisabled}

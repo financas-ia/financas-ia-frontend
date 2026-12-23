@@ -4,6 +4,12 @@ import { authService } from '@/services/auth.service';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { toast } from 'react-toastify';
 
+/** Mensagens que o backend devolve em inglês para a redefinição de senha, traduzidas. */
+const RESET_PASSWORD_KNOWN_ERRORS: Record<string, string> = {
+    'Invalid or expired password recovery token': 'Código inválido ou expirado. Solicite uma nova recuperação.',
+    'Token has expired': 'Código expirado. Solicite uma nova recuperação.',
+};
+
 export function useForgotPassword(){
     const navigate = useNavigate();
 
@@ -98,7 +104,7 @@ export function useForgotPassword(){
 
         } catch (error: unknown) {
             console.error("Erro ao redefinir senha:", error);
-            toast.error(getApiErrorMessage(error, "Erro ao redefinir senha"));
+            toast.error(getApiErrorMessage(error, "Erro ao redefinir senha", RESET_PASSWORD_KNOWN_ERRORS));
         } finally {
             setIsLoading(false);
         }

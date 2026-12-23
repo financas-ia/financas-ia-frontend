@@ -9,6 +9,7 @@
  */
 
 const TOKEN_KEY = "@PredictIA:token";
+const REFRESH_TOKEN_KEY = "@PredictIA:refreshToken";
 const USER_KEY = "@PredictIA:user";
 
 export interface StoredUser {
@@ -23,6 +24,7 @@ export interface AuthUser extends StoredUser {
 
 interface DecodedTokenPayload {
     sub?: string;
+    uid?: string;
     role?: string;
     [key: string]: unknown;
 }
@@ -41,8 +43,18 @@ function decodeToken(token: string): DecodedTokenPayload | null {
     }
 }
 
+/** Extrai o id do usuário (claim `uid`) de um token de acesso recém-emitido. */
+export function getUserIdFromToken(token: string): string | null {
+    const payload = decodeToken(token);
+    return typeof payload?.uid === "string" ? payload.uid : null;
+}
+
 export function getToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
+}
+
+export function getRefreshToken(): string | null {
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
 export function getStoredUser(): StoredUser | null {
@@ -82,14 +94,26 @@ export function getCurrentUser(): AuthUser | null {
     return { ...stored, role: getUserRole() };
 }
 
-/** Persiste a sessão após um login bem-sucedido. */
-export function saveSession(token: string, user: StoredUser): void {
+/**
+ * Persiste só os tokens, sem alterar o usuário salvo — usado ao renovar o
+ * token de acesso (interceptor de 401 em `services/api.ts`) e também logo
+ * após o login, antes de `GET /users/{uid}` poder ser chamado com o token
+ * novo.
+ */
+export function saveTokens(token: string, refreshToken: string): void {
     localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+}
+
+/** Persiste a sessão completa após um login/cadastro bem-sucedido. */
+export function saveSession(token: string, refreshToken: string, user: StoredUser): void {
+    saveTokens(token, refreshToken);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
-/** Invalida a sessão local (token + usuário). */
+/** Invalida a sessão local (tokens + usuário). */
 export function clearSession(): void {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
 }

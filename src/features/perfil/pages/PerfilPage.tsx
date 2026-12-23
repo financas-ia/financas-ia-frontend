@@ -34,7 +34,7 @@ export default function PerfilPage() {
                     </div>
 
                     <ProfileInfoForm profile={profile} onSaved={applyUpdate} />
-                    <ChangeEmailForm onConfirmed={() => void refetch()} />
+                    <ChangeEmailForm currentEmail={profile.email} />
                     <ChangePasswordForm />
                 </>
             )}

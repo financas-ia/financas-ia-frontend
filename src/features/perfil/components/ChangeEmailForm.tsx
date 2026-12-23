@@ -4,12 +4,12 @@ import Button from "@/components/ui/Button";
 import { useChangeEmailForm } from "@/features/perfil/hooks/useChangeEmailForm";
 
 interface ChangeEmailFormProps {
-    onConfirmed: () => void;
+    currentEmail: string;
 }
 
-export default function ChangeEmailForm({ onConfirmed }: ChangeEmailFormProps) {
+export default function ChangeEmailForm({ currentEmail }: ChangeEmailFormProps) {
     const { step, values, errors, isSubmitting, handleChange, handleRequestCode, handleConfirmCode, cancel } =
-        useChangeEmailForm(onConfirmed);
+        useChangeEmailForm(currentEmail);
 
     return (
         <Card className="flex flex-col gap-(--space-form-gap)">
@@ -47,6 +47,7 @@ export default function ChangeEmailForm({ onConfirmed }: ChangeEmailFormProps) {
                 <form onSubmit={handleConfirmCode} className="flex flex-col gap-(--space-form-gap)">
                     <p className="text-sm text-(--color-muted)">
                         Enviamos um código para <strong>{values.newEmail}</strong>. Informe-o abaixo para confirmar a troca.
+                        Ao confirmar, você precisará entrar novamente com o novo e-mail.
                     </p>
 
                     <Input

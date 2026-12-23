@@ -1,9 +1,10 @@
 import { useState } from "react";
+import axios from "axios";
 import { toast } from "react-toastify";
 import { profileService } from "@/features/perfil/services/profile.service";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { getRefreshToken } from "@/lib/auth";
-import { isValidPassword } from "@/lib/validators";
+import { isValidPassword, PASSWORD_RULE_HINT } from "@/lib/validators";
 
 export interface ChangePasswordFormValues {
     currentPassword: string;
@@ -13,10 +14,25 @@ export interface ChangePasswordFormValues {
 
 const INITIAL_VALUES: ChangePasswordFormValues = { currentPassword: "", newPassword: "", confirmNewPassword: "" };
 
-/** Mensagem que o backend devolve em inglês quando a senha atual está incorreta, traduzida. */
+/** Mensagens que o backend devolve em inglês nesse fluxo, traduzidas. */
 const CHANGE_PASSWORD_KNOWN_ERRORS: Record<string, string> = {
-    "Invalid current password": "Senha atual incorreta.",
+    "Current password is incorrect": "Senha atual incorreta.",
+    "New password must be different from the current password": "A nova senha deve ser diferente da senha atual.",
 };
+
+/** Limite de tentativas (429): o backend manda quanto falta em `Retry-After` (segundos). */
+function getTooManyAttemptsMessage(error: unknown): string | null {
+    if (!axios.isAxiosError(error) || error.response?.status !== 429) return null;
+
+    const retryAfterSeconds = Number(error.response.headers?.["retry-after"]);
+    if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+        const minutes = Math.ceil(retryAfterSeconds / 60);
+        return minutes <= 1
+            ? "Muitas tentativas. Tente novamente em 1 minuto."
+            : `Muitas tentativas. Tente novamente em ${minutes} minutos.`;
+    }
+    return "Muitas tentativas. Tente novamente mais tarde.";
+}
 
 export function useChangePasswordForm() {
     const [values, setValues] = useState<ChangePasswordFormValues>(INITIAL_VALUES);
@@ -42,7 +58,9 @@ export function useChangePasswordForm() {
         if (!values.newPassword) {
             nextErrors.newPassword = "Informe a nova senha.";
         } else if (!isValidPassword(values.newPassword)) {
-            nextErrors.newPassword = "A senha deve ter de 8 a 72 caracteres, com letras e números.";
+            nextErrors.newPassword = PASSWORD_RULE_HINT;
+        } else if (values.currentPassword && values.newPassword === values.currentPassword) {
+            nextErrors.newPassword = "A nova senha deve ser diferente da senha atual.";
         }
         if (!values.confirmNewPassword) {
             nextErrors.confirmNewPassword = "Confirme a nova senha.";
@@ -62,7 +80,11 @@ export function useChangePasswordForm() {
             toast.success("Senha alterada com sucesso!");
             setValues(INITIAL_VALUES);
         } catch (error: unknown) {
-            toast.error(getApiErrorMessage(error, "Não foi possível alterar a senha. Tente novamente.", CHANGE_PASSWORD_KNOWN_ERRORS));
+            const tooManyAttempts = getTooManyAttemptsMessage(error);
+            toast.error(
+                tooManyAttempts ??
+                    getApiErrorMessage(error, "Não foi possível alterar a senha. Tente novamente.", CHANGE_PASSWORD_KNOWN_ERRORS)
+            );
         } finally {
             setIsSubmitting(false);
         }

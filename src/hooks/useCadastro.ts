@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { isValidCpf } from '@/lib/cpf';
-import { isValidEmail, isValidPhone, isValidPassword, isValidBirthDate } from '@/lib/validators';
+import { isValidEmail, isValidPhone, isValidPassword, isValidBirthDate, PASSWORD_RULE_HINT } from '@/lib/validators';
 import {toast} from 'react-toastify';
 
 /** Mensagens que o backend devolve em inglês para conflitos de cadastro, traduzidas. */
@@ -90,7 +90,7 @@ export function useCadastro(){
         if (!formData.senha) {
             nextErrors.senha = 'Informe uma senha.';
         } else if (!isValidPassword(formData.senha)) {
-            nextErrors.senha = 'A senha deve ter de 8 a 72 caracteres, com letras e números.';
+            nextErrors.senha = PASSWORD_RULE_HINT;
         }
         if (!formData.confirmarSenha) {
             nextErrors.confirmarSenha = 'Confirme sua senha.';

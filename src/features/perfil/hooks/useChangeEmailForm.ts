@@ -1,7 +1,10 @@
 import { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { profileService } from "@/features/perfil/services/profile.service";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { clearSession } from "@/lib/auth";
 import { isValidEmail } from "@/lib/validators";
 
 export interface ChangeEmailFormValues {
@@ -14,13 +17,36 @@ const INITIAL_VALUES: ChangeEmailFormValues = { currentPassword: "", newEmail: "
 
 /** Mensagens que o backend devolve em inglês nesse fluxo, traduzidas. */
 const CHANGE_EMAIL_KNOWN_ERRORS: Record<string, string> = {
-    "Invalid current password": "Senha atual incorreta.",
+    "Current password is incorrect": "Senha atual incorreta.",
+    "New email must be different from the current email": "Informe um e-mail diferente do atual.",
     "Email already used": "Este e-mail já está em uso.",
     "Invalid or expired code": "Código inválido ou expirado. Solicite um novo.",
 };
 
-/** Troca de e-mail em duas etapas: pede senha atual + novo e-mail, depois confirma com o código enviado por e-mail. */
-export function useChangeEmailForm(onConfirmed: () => void) {
+/** Limite de tentativas (429): o backend manda quanto falta em `Retry-After` (segundos). */
+function getTooManyAttemptsMessage(error: unknown): string | null {
+    if (!axios.isAxiosError(error) || error.response?.status !== 429) return null;
+
+    const retryAfterSeconds = Number(error.response.headers?.["retry-after"]);
+    if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+        const minutes = Math.ceil(retryAfterSeconds / 60);
+        return minutes <= 1
+            ? "Muitas tentativas. Tente novamente em 1 minuto."
+            : `Muitas tentativas. Tente novamente em ${minutes} minutos.`;
+    }
+    return "Muitas tentativas. Tente novamente mais tarde.";
+}
+
+/**
+ * Troca de e-mail em duas etapas: pede senha atual + novo e-mail, depois confirma com o código enviado por e-mail.
+ *
+ * Confirmar o código revoga todas as sessões no backend (o token usa o
+ * e-mail como subject) — inclusive a atual. Por isso, ao confirmar, a sessão
+ * local é limpa e o usuário é mandado para o login, em vez de tentar
+ * recarregar o perfil com um token que já não vale mais.
+ */
+export function useChangeEmailForm(currentEmail: string) {
+    const navigate = useNavigate();
     const [step, setStep] = useState<0 | 1>(0);
     const [values, setValues] = useState<ChangeEmailFormValues>(INITIAL_VALUES);
     const [errors, setErrors] = useState<Partial<Record<keyof ChangeEmailFormValues, string>>>({});
@@ -46,6 +72,8 @@ export function useChangeEmailForm(onConfirmed: () => void) {
             nextErrors.newEmail = "Informe o novo e-mail.";
         } else if (!isValidEmail(values.newEmail)) {
             nextErrors.newEmail = "Informe um e-mail válido.";
+        } else if (values.newEmail.trim().toLowerCase() === currentEmail.trim().toLowerCase()) {
+            nextErrors.newEmail = "Informe um e-mail diferente do atual.";
         }
         setErrors(nextErrors);
         if (Object.keys(nextErrors).length > 0) return;
@@ -56,7 +84,11 @@ export function useChangeEmailForm(onConfirmed: () => void) {
             toast.success("Enviamos um código de confirmação para o novo e-mail.");
             setStep(1);
         } catch (error: unknown) {
-            toast.error(getApiErrorMessage(error, "Não foi possível solicitar a troca de e-mail.", CHANGE_EMAIL_KNOWN_ERRORS));
+            const tooManyAttempts = getTooManyAttemptsMessage(error);
+            toast.error(
+                tooManyAttempts ??
+                    getApiErrorMessage(error, "Não foi possível solicitar a troca de e-mail.", CHANGE_EMAIL_KNOWN_ERRORS)
+            );
         } finally {
             setIsSubmitting(false);
         }
@@ -73,12 +105,14 @@ export function useChangeEmailForm(onConfirmed: () => void) {
         setIsSubmitting(true);
         try {
             await profileService.confirmEmailChange(values.code.trim());
-            toast.success("E-mail atualizado com sucesso!");
-            setStep(0);
-            setValues(INITIAL_VALUES);
-            onConfirmed();
+            clearSession();
+            toast.success("E-mail atualizado! Faça login novamente com o novo e-mail.");
+            navigate("/login", { replace: true });
         } catch (error: unknown) {
-            toast.error(getApiErrorMessage(error, "Não foi possível confirmar o código.", CHANGE_EMAIL_KNOWN_ERRORS));
+            const tooManyAttempts = getTooManyAttemptsMessage(error);
+            toast.error(
+                tooManyAttempts ?? getApiErrorMessage(error, "Não foi possível confirmar o código.", CHANGE_EMAIL_KNOWN_ERRORS)
+            );
         } finally {
             setIsSubmitting(false);
         }

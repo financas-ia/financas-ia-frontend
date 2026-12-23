@@ -1,15 +1,18 @@
-import Input from "@/components/ui/Input";
-import Button from '@/components/ui/Button';
+import { useEffect, useRef, useState } from "react";
+import { User, Mail, Phone, IdCard, Calendar, Lock, ArrowRight, Check } from "lucide-react";
+
+import AuthHeader from "@/features/auth/components/ui/AuthHeader";
+import AuthStepper from "@/features/auth/components/ui/AuthStepper";
+import AuthField from "@/features/auth/components/ui/AuthField";
+import AuthButton from "@/features/auth/components/ui/AuthButton";
+import PasswordStrength from "@/features/auth/components/ui/PasswordStrength";
+import ProfilePhotoField from "@/features/auth/components/ui/ProfilePhotoField";
 import { useCadastro } from "@/hooks/useCadastro";
 
-// Icons
-import emailIcon from "@/features/auth/assets/emailIcon.svg";
-import nameIcon from "@/features/auth/assets/nameIcon.svg";
-import telefoneIcon from "@/features/auth/assets/telefoneIcon.svg";
-import cpfIcon from "@/features/auth/assets/cpfIcon.svg";
-import passwordIcon from "@/features/auth/assets/passwordIcon.svg";
-
-
+const STEP_HEADERS = [
+    { title: "Crie sua conta", subtitle: "É gratuito e leva poucos minutos." },
+    { title: "Proteja sua conta", subtitle: "Defina sua senha e complete seu perfil." },
+];
 
 export default function CadastroForm() {
     const {
@@ -23,39 +26,174 @@ export default function CadastroForm() {
         formData,
         errors,
         handleChange,
-        handleSubmit
+        handleSubmit,
     } = useCadastro();
 
+    const firstFieldRef = useRef<HTMLInputElement | null>(null);
+    const [previousStep, setPreviousStep] = useState(step);
+    const [isForward, setIsForward] = useState(true);
+
+    if (step !== previousStep) {
+        setIsForward(step > previousStep);
+        setPreviousStep(step);
+    }
+
+    const isFirstRenderRef = useRef(true);
+    useEffect(() => {
+        if (isFirstRenderRef.current) {
+            isFirstRenderRef.current = false;
+            return;
+        }
+        firstFieldRef.current?.focus();
+    }, [step]);
+
+    const header = STEP_HEADERS[step];
+    const senhasCoincidem = Boolean(formData.confirmarSenha) && formData.senha === formData.confirmarSenha;
+
     return (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap) mt-5">
-            {step === 0 ? (
-                <>
-                    <Input name="nome" label="Nome" type="text" value={formData.nome} onChange={handleChange} placeholder="Digite seu nome" icon={nameIcon} error={errors.nome} />
-                    <Input name="email" label="Endereço de e-mail" value={formData.email} onChange={handleChange} type="email" placeholder="Digite seu email" icon={emailIcon} error={errors.email}/>
-                    <Input name="telefone" label="Telefone" type="text" value={formData.telefone} onChange={handleChange} placeholder="Digite seu telefone" icon={telefoneIcon} error={errors.telefone} />
-                    <Input name="cpf" label="CPF" type="text" value={formData.cpf} onChange={handleChange} placeholder="Digite seu CPF" icon={cpfIcon} error={errors.cpf} />
-                </>
-            ) : (
-                <>
-                    <Input name="dataNascimento" label="Data de Nascimento" type="date" value={formData.dataNascimento} onChange={handleChange} placeholder="Digite sua data de nascimento" error={errors.dataNascimento} />
-                    <Input name="senha" label="Senha" type={showPassword ? "text" : "password"} value={formData.senha} onChange={handleChange} placeholder="Digite sua senha" icon={passwordIcon} showPassword={showPassword} onTogglePassword={() => setShowPassword(!showPassword)} error={errors.senha} />
-                    <Input name="confirmarSenha" label="Confirmar Senha" type={showConfirmPassword ? "text" : "password"} value={formData.confirmarSenha} onChange={handleChange} placeholder="Confirme sua senha" icon={passwordIcon} showPassword={showConfirmPassword} onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)} error={errors.confirmarSenha} />
-                    <Input name="fotoPerfil" label="Foto de Perfil" type="file" accept="image/*" onChange={handleChange} placeholder="Escolha uma foto de perfil" />
-                </>
-            )}
-            {step === 0 ? (
-                <Button type='submit' size='md'>Continuar</Button>
-            ) : (
-                <>
-                <Button type="button" size='md' onClick={(e) => {
-                    e.preventDefault();
-                    setStep(0);
-                }}>
-                    Voltar
-                </Button>
-                <Button type="submit" size='md' disabled={isLoading}>{isLoading ? "Cadastrando..." : "Cadastrar"}</Button>
-                </>
-            )}
-        </form>
+        <>
+            <div className="mt-8">
+                <AuthStepper steps={["Dados pessoais", "Segurança"]} current={step} label="Progresso do cadastro" />
+            </div>
+            <div className="mt-5">
+                <AuthHeader title={header.title} subtitle={header.subtitle} stepKey={step} />
+            </div>
+            <form
+                key={step}
+                onSubmit={handleSubmit}
+                className={`mt-8 flex flex-col gap-5 ${
+                    isForward
+                        ? "animate-[step-in-forward_400ms_var(--ease-out-expo)_both]"
+                        : "animate-[step-in-back_400ms_var(--ease-out-expo)_both]"
+                }`}
+            >
+                {step === 0 ? (
+                    <>
+                        <AuthField
+                            ref={firstFieldRef}
+                            name="nome"
+                            label="Nome"
+                            type="text"
+                            icon={User}
+                            autoComplete="name"
+                            value={formData.nome}
+                            onChange={handleChange}
+                            placeholder="Digite seu nome"
+                            error={errors.nome}
+                        />
+                        <AuthField
+                            name="email"
+                            label="Endereço de e-mail"
+                            type="email"
+                            icon={Mail}
+                            autoComplete="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="Digite seu email"
+                            error={errors.email}
+                        />
+                        <AuthField
+                            name="telefone"
+                            label="Telefone"
+                            type="text"
+                            icon={Phone}
+                            autoComplete="tel"
+                            inputMode="tel"
+                            value={formData.telefone}
+                            onChange={handleChange}
+                            placeholder="Digite seu telefone"
+                            error={errors.telefone}
+                        />
+                        <AuthField
+                            name="cpf"
+                            label="CPF"
+                            type="text"
+                            icon={IdCard}
+                            inputMode="numeric"
+                            value={formData.cpf}
+                            onChange={handleChange}
+                            placeholder="Digite seu CPF"
+                            error={errors.cpf}
+                        />
+                        <AuthButton
+                            type="submit"
+                            variant="primary"
+                            icon={<ArrowRight size={18} className="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />}
+                        >
+                            Continuar
+                        </AuthButton>
+                    </>
+                ) : (
+                    <>
+                        <AuthField
+                            ref={firstFieldRef}
+                            name="dataNascimento"
+                            label="Data de nascimento"
+                            type="date"
+                            icon={Calendar}
+                            value={formData.dataNascimento}
+                            onChange={handleChange}
+                            error={errors.dataNascimento}
+                        />
+                        <div>
+                            <AuthField
+                                name="senha"
+                                label="Senha"
+                                type={showPassword ? "text" : "password"}
+                                icon={Lock}
+                                autoComplete="new-password"
+                                value={formData.senha}
+                                onChange={handleChange}
+                                placeholder="Digite sua senha"
+                                showPassword={showPassword}
+                                onTogglePassword={() => setShowPassword(!showPassword)}
+                                error={errors.senha}
+                                hint={errors.senha ? undefined : "Mínimo de 8 caracteres"}
+                            />
+                            <PasswordStrength password={formData.senha} />
+                        </div>
+                        <AuthField
+                            name="confirmarSenha"
+                            label="Confirmar senha"
+                            type={showConfirmPassword ? "text" : "password"}
+                            icon={Lock}
+                            autoComplete="new-password"
+                            value={formData.confirmarSenha}
+                            onChange={handleChange}
+                            placeholder="Confirme sua senha"
+                            showPassword={showConfirmPassword}
+                            onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)}
+                            error={errors.confirmarSenha}
+                            trailing={
+                                senhasCoincidem ? (
+                                    <>
+                                        <Check size={18} className="text-(--color-success-text)" aria-hidden />
+                                        <span className="sr-only">Senhas coincidem</span>
+                                    </>
+                                ) : undefined
+                            }
+                        />
+                        <ProfilePhotoField name="fotoPerfil" file={formData.fotoPerfil} onChange={handleChange} />
+                        <div className="flex gap-3 pt-1">
+                            <AuthButton
+                                type="button"
+                                variant="ghost"
+                                onClick={() => setStep(0)}
+                            >
+                                Voltar
+                            </AuthButton>
+                            <AuthButton
+                                type="submit"
+                                variant="primary"
+                                className="flex-1"
+                                loading={isLoading}
+                            >
+                                {isLoading ? "Cadastrando…" : "Criar conta"}
+                            </AuthButton>
+                        </div>
+                    </>
+                )}
+            </form>
+        </>
     );
 }

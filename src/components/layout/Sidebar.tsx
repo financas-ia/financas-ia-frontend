@@ -91,8 +91,9 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
 
             <div className="px-2 pb-4 mt-2">
                 {user && (
-                    <div
-                        className={`flex items-center gap-2 px-2 py-3 mb-2 border-t border-white/10 ${
+                    <NavLink
+                        to="/perfil"
+                        className={`flex items-center gap-2 px-2 py-3 mb-2 border-t border-white/10 rounded-(--radius-lg) hover:bg-(--color-light)/15 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) ${
                             collapsed ? "justify-center px-0" : ""
                         }`}
                     >
@@ -103,7 +104,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                                 <p className="text-xs text-(--color-light) truncate">{user.email}</p>
                             </div>
                         )}
-                    </div>
+                    </NavLink>
                 )}
 
                 {collapsed ? (

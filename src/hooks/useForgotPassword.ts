@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { getApiErrorMessage } from '@/lib/apiError';
+import { isValidEmail, isValidPassword } from '@/lib/validators';
 import { toast } from 'react-toastify';
 
 /** Mensagens que o backend devolve em inglês para a redefinição de senha, traduzidas. */
@@ -45,10 +46,14 @@ export function useForgotPassword(){
 
         if (step === 0) {
             const nextErrors: Record<string, string> = {};
-            if (!formData.email) nextErrors.email = 'Informe seu e-mail.';
+            if (!formData.email) {
+                nextErrors.email = 'Informe seu e-mail.';
+            } else if (!isValidEmail(formData.email)) {
+                nextErrors.email = 'Informe um e-mail válido.';
+            }
             if (!formData.confirmarEmail) {
                 nextErrors.confirmarEmail = 'Confirme seu e-mail.';
-            } else if (formData.email && formData.email !== formData.confirmarEmail) {
+            } else if (!nextErrors.email && formData.email !== formData.confirmarEmail) {
                 nextErrors.confirmarEmail = 'Os e-mails não coincidem!';
             }
             if (Object.keys(nextErrors).length > 0) {
@@ -84,8 +89,8 @@ export function useForgotPassword(){
             return;
         }
 
-        if (formData.senha.length < 8) {
-            setErrors(prev => ({...prev, senha: 'A senha deve ter no mínimo 8 caracteres.'}));
+        if (!isValidPassword(formData.senha)) {
+            setErrors(prev => ({...prev, senha: 'A senha deve ter de 8 a 72 caracteres, com letras e números.'}));
             return;
         }
 

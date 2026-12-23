@@ -139,7 +139,7 @@ export default function CadastroForm() {
                                 showPassword={showPassword}
                                 onTogglePassword={() => setShowPassword(!showPassword)}
                                 error={errors.senha}
-                                hint={errors.senha ? undefined : "Mínimo de 8 caracteres"}
+                                hint={errors.senha ? undefined : "Mínimo de 8 caracteres, com letras e números"}
                             />
                             <PasswordStrength password={formData.senha} />
                         </div>

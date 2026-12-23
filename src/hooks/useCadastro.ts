@@ -1,10 +1,19 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { isValidCpf } from '@/lib/cpf';
 import {toast} from 'react-toastify';
 
+/** Mensagens que o backend devolve em inglês para conflitos de cadastro, traduzidas. */
+const CADASTRO_KNOWN_ERRORS: Record<string, string> = {
+    'CPF already used': 'Este CPF já está cadastrado.',
+    'Email already used': 'Este e-mail já está cadastrado.',
+    'CPF or email already used': 'CPF ou e-mail já cadastrado.',
+};
+
 export function useCadastro(){
+    const navigate = useNavigate();
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -107,11 +116,12 @@ export function useCadastro(){
 
             }
 
-            toast.success('Cadastro realizado com sucesso!');
+            toast.success('Cadastro realizado com sucesso! Faça login para continuar.');
+            navigate('/login');
 
         }catch (error: unknown){
             console.error("Erro no cadastro: ", error);
-            toast.error(getApiErrorMessage(error, "Erro ao realizar cadastro"));
+            toast.error(getApiErrorMessage(error, "Não foi possível concluir o cadastro. Tente novamente.", CADASTRO_KNOWN_ERRORS));
         }finally{
             setIsLoading(false);
         }

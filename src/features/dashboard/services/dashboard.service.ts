@@ -2,28 +2,30 @@ import { api } from "@/services/api";
 import type { BudgetResponseDTO, SpringPage } from "@/features/dashboard/types/dashboard";
 import type { Transaction } from "@/features/transacoes/types/transaction";
 
-/**
- * Tamanho de página usado para buscar transações o suficiente para montar
- * todos os indicadores do dashboard (resumo do mês, últimos lançamentos,
- * orçamento preditivo dos últimos 7 dias, receita mensal e breakdown por
- * categoria) em uma única requisição, já ordenada pela data mais recente.
- *
- * `GET /transactions` limita a página a, no máximo, 100 itens
- * (`spring.data.web.pageable.max-page-size`) — por isso o Dashboard só
- * considera os 100 lançamentos mais recentes do usuário. Isso é suficiente
- * para os indicadores atuais (mês corrente e últimos 7 dias), mas pode
- * sub-representar a receita mensal dos últimos 6 meses em contas com volume
- * muito alto de lançamentos; paginação múltipla não foi implementada agora.
- */
+// Máximo aceito pelo backend por página (`spring.data.web.pageable.max-page-size`).
 const TRANSACTIONS_PAGE_SIZE = 100;
+/** Meses exibidos no gráfico de receita, incluindo o atual. */
+const HISTORY_MONTHS = 6;
 const BUDGET_PAGE_SIZE = 24;
 
 export const dashboardService = {
+    /** Os lançamentos mais recentes, buscando páginas até cobrir todo o período dos indicadores. */
     listTransactions: async (): Promise<Transaction[]> => {
-        const response = await api.get<SpringPage<Transaction>>("/transactions", {
-            params: { page: 0, size: TRANSACTIONS_PAGE_SIZE, sort: "date,desc" },
-        });
-        return response.data?.content ?? [];
+        const now = new Date();
+        const periodStart = new Date(now.getFullYear(), now.getMonth() - (HISTORY_MONTHS - 1), 1);
+        const transactions: Transaction[] = [];
+
+        for (let page = 0; ; page += 1) {
+            const response = await api.get<SpringPage<Transaction>>("/transactions", {
+                params: { page, size: TRANSACTIONS_PAGE_SIZE, sort: "date,desc" },
+            });
+            const content = response.data?.content ?? [];
+            transactions.push(...content);
+
+            const oldest = content.at(-1);
+            const isLastPage = page + 1 >= (response.data?.totalPages ?? 1);
+            if (!oldest || isLastPage || new Date(oldest.date) < periodStart) return transactions;
+        }
     },
 
     listBudgets: async (): Promise<BudgetResponseDTO[]> => {

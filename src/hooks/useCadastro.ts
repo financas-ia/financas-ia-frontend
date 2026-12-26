@@ -4,7 +4,7 @@ import axios from 'axios';
 import { authService } from '@/services/auth.service';
 import { getApiErrorMessage, getTooManyAttemptsMessage } from '@/lib/apiError';
 import { isValidCpf } from '@/lib/cpf';
-import { isValidEmail, isValidPhone, isValidPassword, isValidBirthDate, PASSWORD_RULE_HINT } from '@/lib/validators';
+import { isValidEmail, isValidPhone, normalizePhone, isValidPassword, isValidBirthDate, PASSWORD_RULE_HINT } from '@/lib/validators';
 import {toast} from 'react-toastify';
 import { notifyError } from '@/lib/notify';
 import { EMAIL_NOT_VERIFIED_MESSAGE } from '@/lib/apiError';
@@ -146,7 +146,7 @@ export function useCadastro(){
             const responseCadastro = await authService.cadastro({
                 name: formData.nome,
                 email: formData.email,
-                phoneNumber: formData.telefone,
+                phoneNumber: normalizePhone(formData.telefone),
                 cpf: formData.cpf,
                 dateOfBirth: formData.dataNascimento,
                 password: formData.senha,

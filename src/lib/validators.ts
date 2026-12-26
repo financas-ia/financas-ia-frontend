@@ -14,6 +14,12 @@ export function isValidPhone(value: string): boolean {
     return digits.length >= 10 && digits.length <= 15;
 }
 
+/** Remove a máscara antes de enviar: o backend só aceita dígitos, com `+` opcional no início. */
+export function normalizePhone(value: string): string {
+    const digits = value.replace(/\D/g, "");
+    return value.trim().startsWith("+") ? `+${digits}` : digits;
+}
+
 /**
  * Senha: 8 a 72 caracteres ASCII imprimíveis, com pelo menos uma letra
  * maiúscula, uma minúscula e um número, sem espaços — mesma regra única

@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { ChevronLeft, LogOut, Moon, Sun } from "lucide-react";
-import { NAV_ITEMS } from "@/components/layout/navItems";
+import { ChevronLeft, LogOut, Moon, Settings, Sun } from "lucide-react";
+import { NAV_ITEMS, type NavItem } from "@/components/layout/navItems";
 import Avatar from "@/components/ui/Avatar";
 import Tooltip from "@/components/ui/Tooltip";
 import { useTheme } from "@/hooks/useTheme";
@@ -20,7 +20,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
     const regularItems = visibleItems.filter((item) => !item.adminOnly);
     const adminItems = visibleItems.filter((item) => item.adminOnly);
 
-    const renderNavItem = ({ to, label, icon: Icon }: (typeof visibleItems)[number]) => {
+    const renderNavItem = ({ to, label, icon: Icon }: NavItem) => {
         const link = (
             <NavLink
                 key={to}
@@ -90,6 +90,8 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
             </nav>
 
             <div className="px-2 pb-4 mt-2">
+                <div className="mb-2">{renderNavItem({ to: "/configuracoes", label: "Configurações", icon: Settings })}</div>
+
                 {user && (
                     <NavLink
                         to="/perfil"

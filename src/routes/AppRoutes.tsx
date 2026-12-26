@@ -16,6 +16,9 @@ import ChatbotPage from '@/features/chatbot/pages/ChatbotPage'
 import AdminPage from '@/features/admin/pages/AdminPage'
 import TransacoesPage from '@/features/transacoes/pages/TransacoesPage'
 import PerfilPage from '@/features/perfil/pages/PerfilPage'
+import ConfiguracoesPage from '@/features/configuracoes/pages/ConfiguracoesPage'
+import SegurancaPage from '@/features/configuracoes/pages/SegurancaPage'
+import AparenciaPage from '@/features/configuracoes/pages/AparenciaPage'
 
 export default function AppRoutes() {
   return (
@@ -42,6 +45,11 @@ export default function AppRoutes() {
           <Route path="/educacao/:id" element={<ArtigoPage />} />
           <Route path="/chatbot" element={<ChatbotPage />} />
           <Route path="/perfil" element={<PerfilPage />} />
+          <Route path="/configuracoes" element={<ConfiguracoesPage />}>
+            <Route index element={<Navigate to="seguranca" replace />} />
+            <Route path="seguranca" element={<SegurancaPage />} />
+            <Route path="aparencia" element={<AparenciaPage />} />
+          </Route>
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminPage />} />
           </Route>

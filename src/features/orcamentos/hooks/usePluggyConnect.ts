@@ -1,11 +1,27 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { toast } from "react-toastify";
 import { notifyError } from "@/lib/notify";
 import type { PluggyConnectProps } from "react-pluggy-connect";
-import { pluggyService } from "@/features/orcamentos/services/pluggy.service";
+import { isImportStillRunning, pluggyService } from "@/features/orcamentos/services/pluggy.service";
 
 type OnSuccessData = Parameters<NonNullable<PluggyConnectProps["onSuccess"]>>[0];
 type OnErrorData = Parameters<NonNullable<PluggyConnectProps["onError"]>>[0];
+
+// Fica fora do componente: a importação continua mesmo que a pessoa troque de tela.
+let importing = false;
+const listeners = new Set<() => void>();
+
+function setImporting(value: boolean) {
+    importing = value;
+    listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+}
 
 /**
  * Orquestra o fluxo de conexão de uma nova conta via Pluggy Connect: busca o
@@ -18,6 +34,7 @@ type OnErrorData = Parameters<NonNullable<PluggyConnectProps["onError"]>>[0];
 export function usePluggyConnect(onConnected: () => void) {
     const [connectToken, setConnectToken] = useState<string | null>(null);
     const [isFetchingToken, setIsFetchingToken] = useState(false);
+    const isImporting = useSyncExternalStore(subscribe, () => importing);
 
     const startConnect = useCallback(async () => {
         setIsFetchingToken(true);
@@ -37,33 +54,52 @@ export function usePluggyConnect(onConnected: () => void) {
 
     const handleSuccess = useCallback(
         async (data: OnSuccessData) => {
+            closeWidget();
+            setImporting(true);
+            const progress = toast.loading("Importando suas contas e lançamentos...");
             try {
                 await pluggyService.saveItem(data.item.id);
                 toast.success("Conta conectada com sucesso!");
                 onConnected();
-            } catch {
-                notifyError("A conta foi conectada, mas não foi possível salvá-la. Tente novamente.");
+            } catch (error) {
+                if (isImportStillRunning(error)) {
+                    toast.info("A importação está demorando e pode continuar em andamento. Confira suas contas em instantes.");
+                    onConnected();
+                } else {
+                    notifyError("A conta foi conectada, mas não foi possível salvá-la. Tente novamente.");
+                }
             } finally {
-                closeWidget();
+                toast.dismiss(progress);
+                setImporting(false);
             }
         },
         [closeWidget, onConnected]
     );
 
+    // Numa falha de conexão o widget continua aberto e permite tentar de novo;
+    // `code` só vem quando ele não consegue nem iniciar, e aí é fechado.
     const handleError = useCallback(
         (error: OnErrorData) => {
             notifyError(error.message || "Não foi possível conectar sua conta. Tente novamente.");
-            closeWidget();
+            if (error.code) closeWidget();
         },
         [closeWidget]
     );
 
+    /** O widget nem chegou a abrir. */
+    const handleLoadError = useCallback(() => {
+        notifyError("Não foi possível abrir a conexão com seu banco. Tente novamente.");
+        closeWidget();
+    }, [closeWidget]);
+
     return {
         connectToken,
         isFetchingToken,
+        isImporting,
         startConnect,
         handleSuccess,
         handleError,
+        handleLoadError,
         handleClose: closeWidget,
     };
 }

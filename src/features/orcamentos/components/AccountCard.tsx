@@ -9,6 +9,8 @@ interface AccountCardProps {
 }
 
 export default function AccountCard({ account, holderName }: AccountCardProps) {
+    // Em cartão, o valor informado é o da fatura, não um saldo disponível.
+    const isCreditCard = account.type === "CREDIT";
     const gradient = getAccountGradient(account.id || account.pluggyAcountId || account.name);
 
     return (
@@ -17,7 +19,7 @@ export default function AccountCard({ account, holderName }: AccountCardProps) {
         >
             <div className="flex items-start justify-between">
                 <div>
-                    <p className="text-xs uppercase tracking-wide text-white/70">Saldo</p>
+                    <p className="text-xs uppercase tracking-wide text-white/70">{isCreditCard ? "Fatura atual" : "Saldo"}</p>
                     <p className="text-2xl font-medium">{formatCurrencyBRL(account.balance)}</p>
                 </div>
                 <CreditCard className="w-8 h-8 text-white/80" aria-hidden="true" />
@@ -30,7 +32,7 @@ export default function AccountCard({ account, holderName }: AccountCardProps) {
 
             <div className="flex items-end justify-between gap-2">
                 <div className="flex flex-col gap-1 min-w-0">
-                    <p className="text-xs uppercase tracking-wide text-white/70">Banco</p>
+                    <p className="text-xs uppercase tracking-wide text-white/70">{isCreditCard ? "Cartão de crédito" : "Banco"}</p>
                     <p className="text-sm font-medium truncate">{account.institutionName}</p>
                 </div>
                 <p className="text-sm font-mono text-white/80 shrink-0">{maskAccountNumber(account.number)}</p>

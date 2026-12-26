@@ -49,18 +49,21 @@ interface SummaryCardsProps {
 
 export default function SummaryCards({ summary }: SummaryCardsProps) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {CARDS.map(({ key, label, icon: Icon, iconWrapperClass, iconClass }) => (
-                <Card key={key} className="flex items-center gap-4 shadow-(--shadow-flat)">
-                    <span className={`flex items-center justify-center w-11 h-11 rounded-(--radius-md) shrink-0 ${iconWrapperClass}`}>
-                        <Icon className={`w-5 h-5 ${iconClass}`} aria-hidden="true" />
-                    </span>
-                    <div className="flex flex-col">
-                        <span className="text-sm text-(--color-muted)">{label}</span>
-                        <span className="text-xl font-bold text-(--color-dark)">{formatCurrencyBRL(summary[key])}</span>
-                    </div>
-                </Card>
-            ))}
+        // As colunas seguem a largura da área de conteúdo, não a da janela: o menu lateral ocupa parte dela.
+        <div className="@container">
+            <div className="grid grid-cols-1 @lg:grid-cols-2 @5xl:grid-cols-4 gap-4">
+                {CARDS.map(({ key, label, icon: Icon, iconWrapperClass, iconClass }) => (
+                    <Card key={key} className="flex flex-wrap items-center gap-4 shadow-(--shadow-flat)">
+                        <span className={`flex items-center justify-center w-11 h-11 rounded-(--radius-md) shrink-0 ${iconWrapperClass}`}>
+                            <Icon className={`w-5 h-5 ${iconClass}`} aria-hidden="true" />
+                        </span>
+                        <div className="flex min-w-0 flex-col">
+                            <span className="text-sm text-(--color-muted)">{label}</span>
+                            <span className="text-xl font-bold text-(--color-dark) wrap-anywhere">{formatCurrencyBRL(summary[key])}</span>
+                        </div>
+                    </Card>
+                ))}
+            </div>
         </div>
     );
 }

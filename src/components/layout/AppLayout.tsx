@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "@/components/layout/Sidebar";
+import TwoFactorInvite from "@/features/perfil/components/TwoFactorInvite";
 import { useAuth } from "@/hooks/useAuth";
 
 const MOBILE_BREAKPOINT_PX = 768;
@@ -36,6 +37,7 @@ export default function AppLayout() {
                     <Outlet />
                 </main>
             </div>
+            {user && <TwoFactorInvite userId={user.id} />}
         </div>
     );
 }

@@ -1,5 +1,8 @@
 import axios from "axios";
 
+/** Mensagem exata do 403 de login para uma conta com o e-mail ainda não confirmado. */
+export const EMAIL_NOT_VERIFIED_MESSAGE = "Email not verified";
+
 /**
  * Extrai a mensagem de erro de uma resposta da API.
  *

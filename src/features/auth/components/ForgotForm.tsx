@@ -49,7 +49,8 @@ export default function ForgotForm() {
             title: "Verifique seu e-mail",
             subtitle: (
                 <>
-                    Enviamos um código para <strong className="font-semibold text-(--color-dark)">{formData.email}</strong>. Cole-o abaixo para continuar.
+                    Se houver uma conta para <strong className="font-semibold text-(--color-dark)">{formData.email}</strong>,
+                    você receberá um código de 6 dígitos, válido por 10 minutos.
                 </>
             ),
         },
@@ -109,15 +110,17 @@ export default function ForgotForm() {
                         <AuthField
                             ref={firstFieldRef}
                             name="token"
-                            label="Cole o código recebido por e-mail"
+                            label="Código recebido por e-mail"
                             type="text"
                             icon={KeyRound}
+                            inputMode="numeric"
+                            maxLength={6}
                             autoComplete="one-time-code"
                             spellCheck={false}
                             className="font-mono tracking-wider"
                             value={formData.token}
                             onChange={handleChange}
-                            placeholder="Cole aqui o código enviado para seu e-mail"
+                            placeholder="000000"
                             error={errors.token}
                         />
                         <div className="flex gap-3 pt-1">

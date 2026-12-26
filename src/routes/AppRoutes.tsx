@@ -3,6 +3,7 @@ import LoginPage from '@/features/auth/pages/LoginPage'
 import CadastroPage from '@/features/auth/pages/CadastroPage'
 import ForgotPage from '@/features/auth/pages/ForgotPage'
 import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage'
+import CheckEmailPage from '@/features/auth/pages/CheckEmailPage'
 import ProtectedRoute from '@/routes/ProtectedRoute'
 import RequireAdmin from '@/routes/RequireAdmin'
 import AppLayout from '@/components/layout/AppLayout'
@@ -28,6 +29,7 @@ export default function AppRoutes() {
         <Route path="/cadastro" element={<CadastroPage />} />
         <Route path="/recuperar-senha" element={<ForgotPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/confirme-email" element={<CheckEmailPage />} />
       </Route>
 
       {/*Rotas Autenticadas (Marco A — Shell de Navegação, ADR-009)*/}

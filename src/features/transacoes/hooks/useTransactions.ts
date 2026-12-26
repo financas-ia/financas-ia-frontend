@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { notifyError } from "@/lib/notify";
 import { transactionService } from "@/features/transacoes/services/transaction.service";
 import type { Transaction, TransactionFilters, TransactionType } from "@/features/transacoes/types/transaction";
 
@@ -83,7 +84,7 @@ export function useTransactions() {
             toast.success("Lançamento excluído com sucesso!");
             await fetchList();
         } catch {
-            toast.error("Não foi possível excluir o lançamento.");
+            notifyError("Não foi possível excluir o lançamento.");
         }
     };
 

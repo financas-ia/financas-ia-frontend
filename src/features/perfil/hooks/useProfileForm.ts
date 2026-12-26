@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { notifyError } from "@/lib/notify";
 import { profileService } from "@/features/perfil/services/profile.service";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { updateStoredUser } from "@/lib/auth";
@@ -99,7 +100,7 @@ export function useProfileForm(profile: ProfileUser, onSaved: (profile: ProfileU
             toast.success("Perfil atualizado com sucesso!");
             onSaved(updated);
         } catch (error: unknown) {
-            toast.error(getApiErrorMessage(error, "Não foi possível atualizar o perfil. Tente novamente."));
+            notifyError(getApiErrorMessage(error, "Não foi possível atualizar o perfil. Tente novamente."));
         } finally {
             setIsSubmitting(false);
         }

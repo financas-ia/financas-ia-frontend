@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { notifyError } from "@/lib/notify";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import AdminStatsCards from "@/features/admin/components/AdminStatsCards";
 import AdminStatsSkeleton from "@/features/admin/components/AdminStatsSkeleton";
@@ -55,7 +56,7 @@ export default function AdminPage() {
             toast.success(togglingUser.active ? "Usuário bloqueado com sucesso!" : "Usuário ativado com sucesso!");
             setTogglingUser(null);
         } catch {
-            toast.error("Não foi possível atualizar o status do usuário.");
+            notifyError("Não foi possível atualizar o status do usuário.");
         } finally {
             setIsConfirming(false);
         }

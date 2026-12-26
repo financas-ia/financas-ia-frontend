@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Mail, Lock, ArrowRight } from "lucide-react";
+import { Mail, Lock, ArrowRight, KeyRound } from "lucide-react";
 
 import AuthHeader from "@/features/auth/components/ui/AuthHeader";
 import AuthField from "@/features/auth/components/ui/AuthField";
@@ -18,7 +18,47 @@ export default function LoginForm() {
         handleChange,
         handleSubmit,
         handleResendVerification,
+        isAwaitingCode,
+        code,
+        handleCodeChange,
+        handleCodeSubmit,
+        cancelTwoFactor,
     } = useLogin();
+
+    if (isAwaitingCode) {
+        return (
+            <>
+                <AuthHeader
+                    title="Confirme que é você"
+                    subtitle={`Enviamos um código de 6 dígitos para ${formData.email}. Ele vale por 10 minutos.`}
+                />
+                <form onSubmit={handleCodeSubmit} className="mt-8 flex flex-col gap-5">
+                    <AuthField
+                        name="code"
+                        label="Código de verificação"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        autoFocus
+                        icon={KeyRound}
+                        className="font-mono tracking-wider"
+                        value={code}
+                        onChange={handleCodeChange}
+                        placeholder="000000"
+                        error={errors.code}
+                    />
+                    <div className="flex gap-3">
+                        <AuthButton type="button" variant="ghost" onClick={cancelTwoFactor}>
+                            Voltar
+                        </AuthButton>
+                        <AuthButton type="submit" variant="primary" className="flex-1" loading={isLoading}>
+                            {isLoading ? "Confirmando…" : "Confirmar"}
+                        </AuthButton>
+                    </div>
+                </form>
+            </>
+        );
+    }
 
     return (
         <>

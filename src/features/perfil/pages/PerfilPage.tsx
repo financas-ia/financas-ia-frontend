@@ -3,6 +3,7 @@ import Button from "@/components/ui/Button";
 import { useProfile } from "@/features/perfil/hooks/useProfile";
 import ProfileInfoForm from "@/features/perfil/components/ProfileInfoForm";
 import ChangePasswordForm from "@/features/perfil/components/ChangePasswordForm";
+import SecurityCard from "@/features/perfil/components/SecurityCard";
 import ChangeEmailForm from "@/features/perfil/components/ChangeEmailForm";
 
 export default function PerfilPage() {
@@ -36,6 +37,7 @@ export default function PerfilPage() {
                     <ProfileInfoForm profile={profile} onSaved={applyUpdate} />
                     <ChangeEmailForm currentEmail={profile.email} />
                     <ChangePasswordForm />
+                    <SecurityCard userId={profile.id} />
                 </>
             )}
         </div>

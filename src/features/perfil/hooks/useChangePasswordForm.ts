@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { notifyError } from "@/lib/notify";
 import { profileService } from "@/features/perfil/services/profile.service";
 import { getApiErrorMessage, getTooManyAttemptsMessage } from "@/lib/apiError";
 import { getRefreshToken } from "@/lib/auth";
@@ -66,7 +67,7 @@ export function useChangePasswordForm() {
             setValues(INITIAL_VALUES);
         } catch (error: unknown) {
             const tooManyAttempts = getTooManyAttemptsMessage(error);
-            toast.error(
+            notifyError(
                 tooManyAttempts ??
                     getApiErrorMessage(error, "Não foi possível alterar a senha. Tente novamente.", CHANGE_PASSWORD_KNOWN_ERRORS)
             );

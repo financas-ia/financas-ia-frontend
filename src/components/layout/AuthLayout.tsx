@@ -6,7 +6,7 @@ import AuthThemeToggle from "@/features/auth/components/ui/AuthThemeToggle";
 
 export default function AuthLayout() {
     const location = useLocation();
-    const hideTabs = location.pathname === "/recuperar-senha" || location.pathname === "/verify-email";
+    const hideTabs = ["/recuperar-senha", "/verify-email", "/confirme-email"].includes(location.pathname);
 
     return (
         <div className="min-h-dvh w-full bg-(--color-surface) lg:grid lg:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3 lg:p-3">

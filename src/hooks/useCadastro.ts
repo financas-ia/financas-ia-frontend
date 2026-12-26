@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { authService } from '@/services/auth.service';
-import { getApiErrorMessage } from '@/lib/apiError';
+import { getApiErrorMessage, getTooManyAttemptsMessage } from '@/lib/apiError';
 import { isValidCpf } from '@/lib/cpf';
 import { isValidEmail, isValidPhone, isValidPassword, isValidBirthDate, PASSWORD_RULE_HINT } from '@/lib/validators';
 import {toast} from 'react-toastify';
+import { notifyError } from '@/lib/notify';
+import { EMAIL_NOT_VERIFIED_MESSAGE } from '@/lib/apiError';
 
 /** Mensagens que o backend devolve em inglês para conflitos de cadastro, traduzidas. */
 const CADASTRO_KNOWN_ERRORS: Record<string, string> = {
@@ -12,6 +15,41 @@ const CADASTRO_KNOWN_ERRORS: Record<string, string> = {
     'Email already used': 'Este e-mail já está cadastrado.',
     'CPF or email already used': 'CPF ou e-mail já cadastrado.',
 };
+
+interface SignupFollowUp {
+    needsVerification: boolean;
+    photoFailed: boolean;
+}
+
+/**
+ * Passos seguintes à criação da conta. A conta já existe neste ponto, então
+ * nenhuma falha aqui vira erro de cadastro. O login serve para saber se o
+ * backend exige a confirmação do e-mail (403) e para enviar a foto.
+ */
+async function followUpSignup(userId: string, email: string, password: string, photo: File | null): Promise<SignupFollowUp> {
+    const result: SignupFollowUp = { needsVerification: false, photoFailed: Boolean(photo) };
+    try {
+        const session = await authService.login({ email, password });
+        if (session.kind !== 'session') return result;
+
+        try {
+            if (photo) {
+                const payload = new FormData();
+                payload.append('photo', photo);
+                await authService.uploadFoto(userId, payload, session.accessToken);
+                result.photoFailed = false;
+            }
+        } finally {
+            // Sessão usada só aqui: o usuário ainda vai entrar pela tela de login.
+            void authService.logout(session.refreshToken, session.accessToken).catch(() => {});
+        }
+    } catch (error: unknown) {
+        result.needsVerification = axios.isAxiosError<{ message?: string }>(error)
+            && error.response?.status === 403
+            && error.response.data?.message === EMAIL_NOT_VERIFIED_MESSAGE;
+    }
+    return result;
+}
 
 export function useCadastro(){
     const navigate = useNavigate();
@@ -115,30 +153,23 @@ export function useCadastro(){
 
             });
 
-            const idUsuario = responseCadastro.id;
+            const { needsVerification, photoFailed } = await followUpSignup(
+                responseCadastro.id, formData.email, formData.senha, formData.fotoPerfil,
+            );
 
-            if(formData.fotoPerfil && idUsuario){
-
-                const responseLogin = await authService.login({
-                    email: formData.email,
-                    password: formData.senha
-                });
-
-                const tokenJwt = responseLogin.accessToken;
-
-                const fotoPayload = new FormData();
-                fotoPayload.append("photo", formData.fotoPerfil);
-
-                await authService.uploadFoto(idUsuario, fotoPayload, tokenJwt);
-
+            if (photoFailed) {
+                toast.info('A foto não foi enviada. Você pode adicioná-la depois, na página Perfil.', { autoClose: 8000 });
             }
-
-            toast.success('Cadastro realizado com sucesso! Faça login para continuar.');
-            navigate('/login');
+            if (needsVerification) {
+                navigate('/confirme-email', { replace: true, state: { email: formData.email } });
+            } else {
+                toast.success('Cadastro realizado com sucesso! Faça login para continuar.');
+                navigate('/login');
+            }
 
         }catch (error: unknown){
             console.error("Erro no cadastro: ", error);
-            toast.error(getApiErrorMessage(error, "Não foi possível concluir o cadastro. Tente novamente.", CADASTRO_KNOWN_ERRORS));
+            notifyError(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, "Não foi possível concluir o cadastro. Tente novamente.", CADASTRO_KNOWN_ERRORS));
         }finally{
             setIsLoading(false);
         }

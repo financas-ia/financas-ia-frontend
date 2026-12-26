@@ -1,5 +1,5 @@
 import { api } from "@/services/api";
-import type {CadastroPayload, LoginPayload, AuthResponse} from "@/features/auth/types/auth";
+import type {CadastroPayload, LoginPayload, AuthResponse, LoginResult} from "@/features/auth/types/auth";
 
 export interface UserResponse {
     id: string;
@@ -24,8 +24,19 @@ export const authService = {
         return response.data;
     },
 
-    login: async(payload: LoginPayload): Promise<AuthResponse> => {
-        const response = await api.post<RawAuthResponse>('/auth/login', payload);
+    login: async(payload: LoginPayload): Promise<LoginResult> => {
+        // Com 2FA ativo a resposta é `{ code }`: um token de pré-autenticação, não o código do e-mail.
+        const response = await api.post<RawAuthResponse | { code: string }>('/auth/login', payload);
+        const data = response.data;
+        if ('code' in data) return { kind: 'twoFactor', preAuthToken: data.code };
+        return { kind: 'session', ...mapAuthResponse(data) };
+    },
+
+    /** Segundo passo do login com 2FA: o código recebido por e-mail, autenticado pelo token de pré-autenticação. */
+    verifyTwoFactor: async(code: string, preAuthToken: string): Promise<AuthResponse> => {
+        const response = await api.post<RawAuthResponse>('/auth/verify-2fa', { code }, {
+            headers: { Authorization: `Bearer ${preAuthToken}` },
+        });
         return mapAuthResponse(response.data);
     },
 
@@ -36,8 +47,10 @@ export const authService = {
     },
 
     /** Revoga a sessão (refresh token) deste dispositivo no servidor. */
-    logout: async(refreshToken: string): Promise<void> => {
-        await api.post('/auth/logout', { refreshToken });
+    logout: async(refreshToken: string, accessToken?: string): Promise<void> => {
+        await api.post('/auth/logout', { refreshToken }, accessToken
+            ? { headers: { Authorization: `Bearer ${accessToken}` } }
+            : undefined);
     },
 
     /** Dados completos do usuário autenticado (nome, e-mail, etc.) — o login não os devolve. */
@@ -61,8 +74,9 @@ export const authService = {
         await api.post('/auth/request-password-recovery', payload);
     },
 
-    resetPassword: async(token: string, payload: { newPassword: string }): Promise<void> => {
-        await api.post(`/auth/reset-password?token=${encodeURIComponent(token)}`, payload);
+    /** Redefine a senha com o código de 6 dígitos recebido por e-mail. */
+    resetPassword: async(payload: { email: string; code: string; newPassword: string }): Promise<void> => {
+        await api.post('/auth/reset-password', payload);
     },
 
     /** Confirma o token enviado por e-mail após o cadastro (issue #158, atrás da flag `EMAIL_VERIFICATION_ENABLED`). */

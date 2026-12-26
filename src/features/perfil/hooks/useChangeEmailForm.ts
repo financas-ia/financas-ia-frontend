@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { notifyError } from "@/lib/notify";
 import { profileService } from "@/features/perfil/services/profile.service";
 import { getApiErrorMessage, getTooManyAttemptsMessage } from "@/lib/apiError";
 import { clearSession } from "@/lib/auth";
@@ -70,7 +71,7 @@ export function useChangeEmailForm(currentEmail: string) {
             setStep(1);
         } catch (error: unknown) {
             const tooManyAttempts = getTooManyAttemptsMessage(error);
-            toast.error(
+            notifyError(
                 tooManyAttempts ??
                     getApiErrorMessage(error, "Não foi possível solicitar a troca de e-mail.", CHANGE_EMAIL_KNOWN_ERRORS)
             );
@@ -95,7 +96,7 @@ export function useChangeEmailForm(currentEmail: string) {
             navigate("/login", { replace: true });
         } catch (error: unknown) {
             const tooManyAttempts = getTooManyAttemptsMessage(error);
-            toast.error(
+            notifyError(
                 tooManyAttempts ?? getApiErrorMessage(error, "Não foi possível confirmar o código.", CHANGE_EMAIL_KNOWN_ERRORS)
             );
         } finally {

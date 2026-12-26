@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { dashboardService } from "@/features/dashboard/services/dashboard.service";
+import { budgetService, currentMonthYear } from "@/features/orcamentos/services/budget.service";
 import type { DashboardData } from "@/features/dashboard/types/dashboard";
 import {
     buildCategoryBreakdown,
@@ -29,16 +30,18 @@ export function useDashboard() {
             const budget = pickCurrentOrLatestBudget(budgets);
             const monthSummary = buildMonthSummaryFromTransactions(transactions);
 
-            // Um orçamento existe (criado automaticamente todo mês), mas monthBudget
-            // fica nulo até o usuário de fato definir um valor — nesse caso trata-se
-            // igual a "sem orçamento", em vez de tentar exibir um alvo inexistente.
-            const budgetUsage = budget && budget.monthBudget != null
-                ? {
-                      monthBudget: budget.monthBudget,
-                      monthExpenses: budget.monthExpenses,
-                      percent: budget.monthBudget > 0 ? (budget.monthExpenses / budget.monthBudget) * 100 : 0,
-                  }
-                : null;
+            // O registro do mês é criado automaticamente, mas monthBudget fica nulo
+            // até o usuário definir um valor — nesse caso vale como "sem orçamento".
+            // Um orçamento de outro mês não é comparado com os gastos deste.
+            let budgetUsage = null;
+            if (budget?.monthBudget != null && budget.monthYear === currentMonthYear()) {
+                const monthExpenses = await budgetService.getMonthExpenses();
+                budgetUsage = {
+                    monthBudget: budget.monthBudget,
+                    monthExpenses,
+                    percent: budget.monthBudget > 0 ? (monthExpenses / budget.monthBudget) * 100 : 0,
+                };
+            }
 
             setData({
                 summary: {

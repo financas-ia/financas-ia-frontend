@@ -31,20 +31,24 @@ export interface GetUsersResult {
     total: number;
 }
 
-/** Tamanho de página grande o suficiente para trazer a base inteira de usuários
- * numa única chamada, viabilizando a busca/paginação client-side descrita acima.
- * Para uma base de usuários maior que isso, o ideal é o backend expor uma busca
- * combinada "nome ou e-mail" de fato usada pelo front. */
-const USERS_FETCH_SIZE = 1000;
+/** Máximo aceito pelo backend por página; todas são percorridas para a busca local
+ * cobrir a base inteira. Numa base grande, o ideal é o backend expor a busca
+ * combinada "nome ou e-mail". */
+const USERS_PAGE_SIZE = 100;
 
 export const adminService = {
     getUsers: async (): Promise<GetUsersResult> => {
-        const response = await api.get<UsersPageResponse>("/users", {
-            params: { page: 0, size: USERS_FETCH_SIZE },
-        });
-
-        const content = response.data?.content ?? [];
-        const total = response.data?.totalElements ?? content.length;
+        const content: UserResponseDTO[] = [];
+        let total: number;
+        for (let page = 0; ; page += 1) {
+            const response = await api.get<UsersPageResponse>("/users", {
+                params: { page, size: USERS_PAGE_SIZE },
+            });
+            const batch = response.data?.content ?? [];
+            content.push(...batch);
+            total = response.data?.totalElements ?? content.length;
+            if (batch.length === 0 || content.length >= total) break;
+        }
 
         const users: AdminUser[] = content.map((user) => ({
             ...user,

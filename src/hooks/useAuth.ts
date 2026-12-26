@@ -10,6 +10,22 @@ import {
 } from "@/lib/auth";
 import { authService } from "@/services/auth.service";
 
+const REVOKE_TIMEOUT_MS = 5000;
+
+/**
+ * Revoga a sessão no servidor antes de apagá-la aqui: o token é anexado (e, se
+ * preciso, renovado) enquanto a sessão ainda existe. Sem rede ou com o servidor
+ * lento, o logout local acontece assim mesmo.
+ */
+async function revokeSession(): Promise<void> {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) return;
+    await Promise.race([
+        authService.logout(refreshToken).catch(() => {}),
+        new Promise<void>((resolve) => setTimeout(resolve, REVOKE_TIMEOUT_MS)),
+    ]);
+}
+
 interface UseAuthResult {
     user: AuthUser | null;
     isAuthenticated: boolean;
@@ -24,15 +40,11 @@ export function useAuth(): UseAuthResult {
     useEffect(() => subscribeToUserChanges(() => setUser(getCurrentUser())), []);
 
     const logout = () => {
-        // Revoga a sessão no servidor (melhor esforço — não bloqueia o
-        // logout local se a chamada falhar, ex. sem rede).
-        const refreshToken = getRefreshToken();
-        if (refreshToken) {
-            void authService.logout(refreshToken).catch(() => {});
-        }
-
-        clearSession();
-        navigate("/login", { replace: true });
+        void (async () => {
+            await revokeSession();
+            clearSession();
+            navigate("/login", { replace: true });
+        })();
     };
 
     return {

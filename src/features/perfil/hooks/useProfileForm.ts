@@ -4,7 +4,7 @@ import { notifyError } from "@/lib/notify";
 import { profileService } from "@/features/perfil/services/profile.service";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { updateStoredUser } from "@/lib/auth";
-import { isValidPhone, isValidBirthDate } from "@/lib/validators";
+import { isValidPhone, isValidBirthDate, normalizePhone } from "@/lib/validators";
 import type { ProfileUser } from "@/features/perfil/types/profile";
 
 export interface ProfileFormValues {
@@ -87,7 +87,7 @@ export function useProfileForm(profile: ProfileUser, onSaved: (profile: ProfileU
         try {
             const updated = await profileService.update(profile.id, {
                 name: values.name.trim(),
-                phoneNumber: values.phoneNumber,
+                phoneNumber: normalizePhone(values.phoneNumber),
                 dateOfBirth: values.dateOfBirth,
             });
 

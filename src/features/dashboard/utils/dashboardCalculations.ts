@@ -1,5 +1,6 @@
 import type {
     BudgetResponseDTO,
+    BudgetUsage,
     CategorySlice,
     DashboardSummary,
     MonthlyRevenuePoint,
@@ -75,17 +76,12 @@ export function pickCurrentOrLatestBudget(budgets: BudgetResponseDTO[]): BudgetR
 }
 
 /**
- * "Economia" do mês: usa `expectedReturn` quando informado pelo backend;
- * caso contrário, deriva de `monthBudget - monthExpenses`. Sem um
- * `monthBudget` definido pelo usuário ainda, não há o que derivar.
+ * "Economia" do mês: o que sobra do orçamento definido; sem orçamento, o que
+ * sobra das receitas. Negativo quando os gastos passam do limite.
+ * (`expectedReturn` do backend é a média de receitas, não a sobra.)
  */
-export function economyFromBudget(budget: BudgetResponseDTO | null): number {
-    if (!budget) return 0;
-    if (typeof budget.expectedReturn === "number" && !Number.isNaN(budget.expectedReturn)) {
-        return budget.expectedReturn;
-    }
-    if (budget.monthBudget == null) return 0;
-    return budget.monthBudget - budget.monthExpenses;
+export function calculateEconomy(budget: BudgetUsage | null, balance: number): number {
+    return budget ? budget.monthBudget - budget.monthExpenses : balance;
 }
 
 /** Receita mensal agrupada pelos últimos `monthsCount` meses presentes nos dados. */

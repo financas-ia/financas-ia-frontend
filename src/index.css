@@ -194,7 +194,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
+    /* A barra de tempo do toast fica de fora: o fechamento automático depende
+       do fim da animação dela. */
+    *:not(.Toastify__progress-bar),
     *::before,
     *::after {
       animation-duration: 0.01ms !important;

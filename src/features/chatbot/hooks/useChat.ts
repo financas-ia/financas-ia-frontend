@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { toast } from "react-toastify";
+import { notifyError } from "@/lib/notify";
 import { chatService } from "@/features/chatbot/services/chat.service";
 import type { ChatMessage } from "@/features/chatbot/types/chat";
 
@@ -33,7 +33,7 @@ export function useChat() {
                 reply,
             ]);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Falha ao enviar mensagem para o assistente.");
+            notifyError(error instanceof Error ? error.message : "Falha ao enviar mensagem para o assistente.");
             setMessages((prev) =>
                 prev.map((message) =>
                     message.id === userMessageId ? { ...message, status: "error" as const } : message

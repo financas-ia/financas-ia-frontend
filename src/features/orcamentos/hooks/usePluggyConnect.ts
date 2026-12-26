@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { toast } from "react-toastify";
+import { notifyError } from "@/lib/notify";
 import type { PluggyConnectProps } from "react-pluggy-connect";
 import { pluggyService } from "@/features/orcamentos/services/pluggy.service";
 
@@ -24,7 +25,7 @@ export function usePluggyConnect(onConnected: () => void) {
             const token = await pluggyService.getConnectToken();
             setConnectToken(token);
         } catch {
-            toast.error("Não foi possível iniciar a conexão com seu banco. Tente novamente.");
+            notifyError("Não foi possível iniciar a conexão com seu banco. Tente novamente.");
         } finally {
             setIsFetchingToken(false);
         }
@@ -41,7 +42,7 @@ export function usePluggyConnect(onConnected: () => void) {
                 toast.success("Conta conectada com sucesso!");
                 onConnected();
             } catch {
-                toast.error("A conta foi conectada, mas não foi possível salvá-la. Tente novamente.");
+                notifyError("A conta foi conectada, mas não foi possível salvá-la. Tente novamente.");
             } finally {
                 closeWidget();
             }
@@ -51,7 +52,7 @@ export function usePluggyConnect(onConnected: () => void) {
 
     const handleError = useCallback(
         (error: OnErrorData) => {
-            toast.error(error.message || "Não foi possível conectar sua conta. Tente novamente.");
+            notifyError(error.message || "Não foi possível conectar sua conta. Tente novamente.");
             closeWidget();
         },
         [closeWidget]

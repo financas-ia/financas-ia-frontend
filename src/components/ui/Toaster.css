@@ -1,0 +1,99 @@
+/*
+ * A biblioteca injeta o próprio <style> em tempo de execução, depois deste
+ * arquivo: os seletores começam por `body` para ter especificidade maior.
+ */
+body .Toastify__toast-container {
+    --toastify-toast-width: 360px;
+    --toastify-toast-min-height: 56px;
+    --toastify-font-family: var(--font-sans);
+    --toastify-color-light: var(--color-surface);
+    --toastify-text-color-light: var(--color-dark);
+    padding: 0;
+}
+
+body .Toastify__toast {
+    --toast-accent: var(--color-primary);
+    align-items: center;
+    gap: 4px;
+    padding: 12px 8px 12px 14px;
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--toast-accent);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-dark);
+    box-shadow: var(--shadow-lg);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+body .Toastify__toast--success { --toast-accent: var(--color-success-text); }
+body .Toastify__toast--error { --toast-accent: var(--color-danger-text); }
+body .Toastify__toast--warning { --toast-accent: var(--color-warning-text); }
+
+body .Toastify__toast-icon {
+    color: var(--toast-accent);
+}
+
+body .Toastify__progress-bar {
+    background: var(--toast-accent);
+    opacity: 1;
+    height: 3px;
+}
+
+body .Toastify__progress-bar--bg {
+    background: transparent;
+}
+
+body .toast-close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    border-radius: var(--radius-sm);
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+body .toast-close:hover {
+    background: var(--color-surface-sunken);
+    color: var(--color-dark);
+}
+
+body .toast-close:focus-visible,
+body .Toastify__toast:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+@media only screen and (max-width: 480px) {
+    body .Toastify__toast-container {
+        width: auto;
+        padding: 8px 8px 0;
+        left: 0;
+        right: 0;
+    }
+
+    body .Toastify__toast {
+        margin-bottom: 8px;
+        border-radius: var(--radius-md);
+    }
+}
+
+/* Área de toque: telas estreitas e também toque em paisagem ou tablet. */
+@media (max-width: 480px), (pointer: coarse) {
+    body .toast-close {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* A barra continua animando (é ela que fecha o toast), só não é exibida. */
+    body .Toastify__progress-bar--wrp {
+        opacity: 0;
+    }
+}

@@ -17,7 +17,8 @@ export const api = axios.create({
 // evitando repetir esse cabeçalho manualmente em cada service.
 api.interceptors.request.use((config) => {
     const token = getToken();
-    if (token) {
+    // Um Authorization definido pela chamada (token de pré-autenticação do 2FA) tem prioridade.
+    if (token && !config.headers.Authorization) {
         config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -29,7 +30,7 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
 
 /** Endpoints de autenticação não devem disparar uma tentativa de renovação (evita loop). */
 function isAuthEndpoint(url?: string): boolean {
-    return !!url && (url.includes('/auth/login') || url.includes('/auth/refresh-token'));
+    return !!url && (url.includes('/auth/login') || url.includes('/auth/verify-2fa') || url.includes('/auth/refresh-token'));
 }
 
 // Só uma renovação por vez: requisições que chegam 401 enquanto uma renovação

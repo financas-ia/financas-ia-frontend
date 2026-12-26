@@ -3,12 +3,13 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { saveSession, saveTokens, getUserIdFromToken, clearSession } from '@/lib/auth';
-import { getApiErrorMessage, getTooManyAttemptsMessage } from '@/lib/apiError';
+import { EMAIL_NOT_VERIFIED_MESSAGE, getApiErrorMessage, getTooManyAttemptsMessage } from '@/lib/apiError';
 import { isValidEmail } from '@/lib/validators';
+import { setTwoFactorStatus } from '@/lib/twoFactor';
+import type { AuthResponse } from '@/features/auth/types/auth';
 import { toast } from 'react-toastify';
+import { notifyError } from '@/lib/notify';
 
-/** Mensagem exata que o backend devolve (403) para uma conta com o e-mail ainda não confirmado (issue #158). */
-const EMAIL_NOT_VERIFIED_MESSAGE = 'Email not verified';
 
 export function useLogin(){
     const navigate = useNavigate();
@@ -17,6 +18,9 @@ export function useLogin(){
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [needsVerification, setNeedsVerification] = useState(false);
     const [isResendingVerification, setIsResendingVerification] = useState(false);
+
+    const [preAuthToken, setPreAuthToken] = useState<string | null>(null);
+    const [code, setCode] = useState('');
 
     const [formData, setFormData] = useState({
         email: '',
@@ -39,7 +43,7 @@ export function useLogin(){
 
     const handleResendVerification = async () => {
         if (!formData.email || !isValidEmail(formData.email)) {
-            toast.error('Informe um e-mail válido para reenviar a confirmação.');
+            notifyError('Informe um e-mail válido para reenviar a confirmação.');
             return;
         }
 
@@ -48,9 +52,70 @@ export function useLogin(){
             await authService.resendVerification(formData.email);
             toast.success('Se a conta existir e ainda não estiver verificada, enviamos um novo link.');
         } catch (error: unknown) {
-            toast.error(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, 'Não foi possível reenviar o e-mail. Tente novamente.'));
+            notifyError(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, 'Não foi possível reenviar o e-mail. Tente novamente.'));
         } finally {
             setIsResendingVerification(false);
+        }
+    };
+
+    /** O login não devolve dados do usuário: salva os tokens e busca o restante com eles. */
+    const startSession = async ({ accessToken, refreshToken }: AuthResponse, usedTwoFactor: boolean) => {
+        saveTokens(accessToken, refreshToken);
+
+        try {
+            const userId = getUserIdFromToken(accessToken);
+            if (!userId) {
+                throw new Error('Token de acesso sem a claim uid.');
+            }
+            const userDetails = await authService.getUserById(userId);
+            setTwoFactorStatus(userDetails.id, usedTwoFactor);
+
+            saveSession(accessToken, refreshToken, {
+                id: userDetails.id,
+                name: userDetails.name,
+                email: userDetails.email,
+            });
+        } catch (sessionError) {
+            // Tokens válidos, mas não deu pra montar a sessão completa — não deixa
+            // uma sessão pela metade (autenticado, sem dados de usuário).
+            clearSession();
+            throw sessionError;
+        }
+
+        toast.success('Login realizado com sucesso!');
+        navigate('/dashboard');
+    };
+
+    const handleCodeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setCode(event.target.value.replace(/\D/g, '').slice(0, 6));
+        setErrors({});
+    };
+
+    const cancelTwoFactor = () => {
+        setPreAuthToken(null);
+        setCode('');
+        setErrors({});
+    };
+
+    const handleCodeSubmit = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!preAuthToken) return;
+        if (code.length !== 6) {
+            setErrors({ code: 'Informe os 6 dígitos do código.' });
+            return;
+        }
+
+        try {
+            setIsLoading(true);
+            await startSession(await authService.verifyTwoFactor(code, preAuthToken), true);
+        } catch (error: unknown) {
+            if (axios.isAxiosError(error) && error.response?.status === 401) {
+                setErrors({ code: 'Código inválido ou expirado. Volte e entre novamente para receber outro.' });
+            } else {
+                notifyError(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, 'Não foi possível confirmar o código.'));
+            }
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -78,32 +143,14 @@ export function useLogin(){
                 password: formData.senha
             });
 
-            // O login não devolve dados do usuário — só os tokens. Salva-os
-            // primeiro para que a chamada seguinte (GET /users/{uid}) já
-            // saia autenticada com o token novo.
-            saveTokens(response.accessToken, response.refreshToken);
-
-            try {
-                const userId = getUserIdFromToken(response.accessToken);
-                if (!userId) {
-                    throw new Error('Token de acesso sem a claim uid.');
-                }
-                const userDetails = await authService.getUserById(userId);
-
-                saveSession(response.accessToken, response.refreshToken, {
-                    id: userDetails.id,
-                    name: userDetails.name,
-                    email: userDetails.email,
-                });
-            } catch (sessionError) {
-                // Tokens válidos, mas não deu pra montar a sessão completa — não deixa
-                // uma sessão pela metade (autenticado, sem dados de usuário).
-                clearSession();
-                throw sessionError;
+            if (response.kind === 'twoFactor') {
+                setPreAuthToken(response.preAuthToken);
+                setCode('');
+                setErrors({});
+                return;
             }
 
-            toast.success('Login realizado com sucesso!')
-            navigate('/dashboard');
+            await startSession(response, false);
 
         } catch (error: unknown) {
             console.error("Erro no login:", error);
@@ -111,9 +158,9 @@ export function useLogin(){
             if (axios.isAxiosError<{ message?: string }>(error) && error.response?.status === 403
                 && error.response.data?.message === EMAIL_NOT_VERIFIED_MESSAGE) {
                 setNeedsVerification(true);
-                toast.error('Confirme seu e-mail antes de entrar.');
+                notifyError('Confirme seu e-mail antes de entrar.');
             } else {
-                toast.error(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, "E-mail ou senha incorretos"));
+                notifyError(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, "E-mail ou senha incorretos"));
             }
         } finally {
             setIsLoading(false);
@@ -131,6 +178,11 @@ export function useLogin(){
         handleChange,
         handleSubmit,
         handleResendVerification,
+        isAwaitingCode: preAuthToken !== null,
+        code,
+        handleCodeChange,
+        handleCodeSubmit,
+        cancelTwoFactor,
     }
 
 

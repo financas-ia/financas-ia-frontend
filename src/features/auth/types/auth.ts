@@ -23,3 +23,7 @@ export interface AuthResponse {
     accessToken: string;
     refreshToken: string;
 }
+/** Resultado do login: sessão pronta ou, com 2FA ativo, o token que só serve para confirmar o código. */
+export type LoginResult =
+    | ({ kind: "session" } & AuthResponse)
+    | { kind: "twoFactor"; preAuthToken: string };

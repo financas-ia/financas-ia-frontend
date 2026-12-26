@@ -30,6 +30,22 @@ export function isValidPassword(value: string): boolean {
     return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[\x21-\x7E]{8,72}$/.test(value);
 }
 
+/** A mesma regra de `isValidPassword`, separada por critério para mostrar ao usuário. */
+export const PASSWORD_CRITERIA = [
+    { id: "length", label: "De 8 a 72 caracteres", test: (value: string) => value.length >= 8 && value.length <= 72 },
+    { id: "uppercase", label: "Uma letra maiúscula", test: (value: string) => /[A-Z]/.test(value) },
+    { id: "lowercase", label: "Uma letra minúscula", test: (value: string) => /[a-z]/.test(value) },
+    { id: "number", label: "Um número", test: (value: string) => /\d/.test(value) },
+    { id: "characters", label: "Sem espaços nem acentos", test: (value: string) => /^[\x21-\x7E]+$/.test(value) },
+];
+
+/** Força de 0 a 4: uma senha recusada não passa de 2; símbolo leva a válida ao máximo. */
+export function passwordScore(value: string): number {
+    if (isValidPassword(value)) return /[^A-Za-z0-9]/.test(value) ? 4 : 3;
+    const met = PASSWORD_CRITERIA.filter((criterion) => criterion.test(value)).length;
+    return Math.min(2, Math.max(0, met - 2));
+}
+
 /** Texto padrão da regra de senha, para hints/mensagens de erro. */
 export const PASSWORD_RULE_HINT = "A senha deve ter de 8 a 72 caracteres, com maiúscula, minúscula e número.";
 

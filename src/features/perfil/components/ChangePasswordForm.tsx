@@ -1,4 +1,5 @@
 import Card from "@/components/ui/Card";
+import PasswordStrength from "@/features/auth/components/ui/PasswordStrength";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { useChangePasswordForm } from "@/features/perfil/hooks/useChangePasswordForm";
@@ -32,6 +33,7 @@ export default function ChangePasswordForm() {
                     error={errors.newPassword}
                     wrapperClassName="flex flex-col gap-[5px] w-full max-w-none"
                 />
+                <PasswordStrength password={values.newPassword} />
 
                 <Input
                     name="confirmNewPassword"

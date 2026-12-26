@@ -54,7 +54,7 @@ export default function ForgotForm() {
                 </>
             ),
         },
-        { title: "Crie uma nova senha", subtitle: "Use pelo menos 8 caracteres." },
+        { title: "Crie uma nova senha", subtitle: "Atenda a todos os critérios abaixo do campo." },
     ][step];
 
     return (

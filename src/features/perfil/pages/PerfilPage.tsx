@@ -1,10 +1,8 @@
+import { Link } from "react-router-dom";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import { useProfile } from "@/features/perfil/hooks/useProfile";
 import ProfileInfoForm from "@/features/perfil/components/ProfileInfoForm";
-import ChangePasswordForm from "@/features/perfil/components/ChangePasswordForm";
-import SecurityCard from "@/features/perfil/components/SecurityCard";
-import ChangeEmailForm from "@/features/perfil/components/ChangeEmailForm";
 
 export default function PerfilPage() {
     const { profile, isLoading, error, refetch, applyUpdate } = useProfile();
@@ -35,9 +33,13 @@ export default function PerfilPage() {
                     </div>
 
                     <ProfileInfoForm profile={profile} onSaved={applyUpdate} />
-                    <ChangeEmailForm currentEmail={profile.email} />
-                    <ChangePasswordForm />
-                    <SecurityCard userId={profile.id} />
+                    <p className="text-sm text-(--color-muted)">
+                        E-mail, senha e verificação em duas etapas ficam em{" "}
+                        <Link to="/configuracoes/seguranca" className="text-(--color-primary) underline underline-offset-4">
+                            Configurações
+                        </Link>
+                        .
+                    </p>
                 </>
             )}
         </div>

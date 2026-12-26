@@ -18,7 +18,7 @@ export default function TwoFactorInvite({ userId }: { userId: string }) {
         setIsOpen(false);
     }, [userId]);
 
-    // Ao ativar (aqui ou no Perfil), o convite deixa de fazer sentido.
+    // Ao ativar (aqui ou em Configurações), o convite deixa de fazer sentido.
     if (!isOpen || form.enabled !== false) return null;
 
     return (
@@ -30,7 +30,7 @@ export default function TwoFactorInvite({ userId }: { userId: string }) {
                 </h2>
                 <p className="text-sm text-(--color-muted)">
                     Ative a verificação em duas etapas: além da senha, o login pede um código enviado para o seu e-mail.
-                    Você pode mudar isso depois no Perfil.
+                    Você pode mudar isso depois em Configurações.
                 </p>
                 <TwoFactorForm form={form} mode="enable" onCancel={close} cancelLabel="Agora não" />
             </div>

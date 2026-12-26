@@ -11,6 +11,7 @@ import { useTransactionForm } from "@/features/transacoes/hooks/useTransactionFo
 import { maskCurrencyInput, formatCurrencyInputDisplay } from "@/lib/currencyMask";
 import type { Transaction } from "@/features/transacoes/types/transaction";
 import type { TransactionFormValues } from "@/features/transacoes/hooks/useTransactionForm";
+import { isCategoryCompatible, selectableCategories } from "@/features/transacoes/utils/categories";
 
 const TITLE_ID = "transaction-modal-title";
 
@@ -36,6 +37,12 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
 
     const selectedCategory = categories.find((category) => category.id === values.categoryId);
     const otherFieldsDisabled = isPluggy || isSubmitting;
+
+    const handleTypeChange = (type: "CREDIT" | "DEBIT") => {
+        if (otherFieldsDisabled) return;
+        handleChange("type", type);
+        if (selectedCategory && !isCategoryCompatible(selectedCategory, type)) handleChange("categoryId", "");
+    };
 
     const handleFormSubmit = async (event: FormEvent) => {
         event.preventDefault();
@@ -88,7 +95,7 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                             aria-disabled={otherFieldsDisabled || undefined}
                             active={values.type === "CREDIT"}
                             tone="success"
-                            onClick={() => !otherFieldsDisabled && handleChange("type", "CREDIT")}
+                            onClick={() => handleTypeChange("CREDIT")}
                         >
                             Receita
                         </Chip>
@@ -98,7 +105,7 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                             aria-disabled={otherFieldsDisabled || undefined}
                             active={values.type === "DEBIT"}
                             tone="danger"
-                            onClick={() => !otherFieldsDisabled && handleChange("type", "DEBIT")}
+                            onClick={() => handleTypeChange("DEBIT")}
                         >
                             Despesa
                         </Chip>
@@ -152,7 +159,10 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                             wrapperClassName="w-full"
                             options={[
                                 { value: "", label: "Selecione uma categoria" },
-                                ...categories.map((category) => ({ value: category.id, label: category.name })),
+                                ...selectableCategories(categories, values.type, transaction).map((category) => ({
+                                    value: category.id,
+                                    label: category.name,
+                                })),
                             ]}
                         />
                     </div>

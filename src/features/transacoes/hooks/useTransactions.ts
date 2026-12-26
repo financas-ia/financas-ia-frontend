@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { notifyError } from "@/lib/notify";
 import { transactionService } from "@/features/transacoes/services/transaction.service";
 import type { Transaction, TransactionFilters, TransactionType } from "@/features/transacoes/types/transaction";
 
 const PAGE_SIZE = 5;
+const SEARCH_DEBOUNCE_MS = 300;
 
 export interface TransactionFiltersState {
     type: TransactionType | "todos";
@@ -30,28 +31,48 @@ export function useTransactions() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    // A busca só é enviada quando a digitação para.
+    const [search, setSearch] = useState(filters.search);
+    useEffect(() => {
+        const timer = setTimeout(() => setSearch(filters.search), SEARCH_DEBOUNCE_MS);
+        return () => clearTimeout(timer);
+    }, [filters.search]);
+
+    /** Só a resposta do pedido mais recente vale. */
+    const latestRequest = useRef(0);
+    const { type, categoryId, dateFrom, dateTo } = filters;
+
     const fetchList = useCallback(async () => {
+        const request = ++latestRequest.current;
         setIsLoading(true);
         setError(null);
         try {
             const apiFilters: TransactionFilters = {
-                type: filters.type === "todos" ? undefined : filters.type,
-                categoryId: filters.categoryId || undefined,
-                startDate: filters.dateFrom || undefined,
-                endDate: filters.dateTo || undefined,
-                search: filters.search || undefined,
+                type: type === "todos" ? undefined : type,
+                categoryId: categoryId || undefined,
+                startDate: dateFrom || undefined,
+                endDate: dateTo || undefined,
+                search: search || undefined,
                 page,
                 pageSize: PAGE_SIZE,
             };
             const result = await transactionService.list(apiFilters);
+            if (request !== latestRequest.current) return;
+            // A página deixou de existir (ex. excluiu o único item dela): volta para a última.
+            const lastPage = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
+            if (page > lastPage) {
+                setPage(lastPage);
+                return;
+            }
             setData(result.data);
             setTotal(result.total);
         } catch {
+            if (request !== latestRequest.current) return;
             setError("Não foi possível carregar os lançamentos.");
         } finally {
-            setIsLoading(false);
+            if (request === latestRequest.current) setIsLoading(false);
         }
-    }, [filters, page]);
+    }, [type, categoryId, dateFrom, dateTo, search, page]);
 
     useEffect(() => {
         // Efeito de busca de dados ao montar/mudar filtros e página; o

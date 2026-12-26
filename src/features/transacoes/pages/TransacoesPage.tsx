@@ -113,13 +113,16 @@ export default function TransacoesPage() {
 
             {renderContent()}
 
-            <TransactionModal
-                key={editingTransaction?.id ?? "new"}
-                isOpen={isModalOpen}
-                transaction={editingTransaction}
-                onClose={closeModal}
-                onSaved={handleSaved}
-            />
+            {/* Montado só quando aberto: cada abertura começa com o formulário limpo. */}
+            {isModalOpen && (
+                <TransactionModal
+                    key={editingTransaction?.id ?? "new"}
+                    isOpen
+                    transaction={editingTransaction}
+                    onClose={closeModal}
+                    onSaved={handleSaved}
+                />
+            )}
 
             <ConfirmModal
                 isOpen={deletingTransaction !== null}

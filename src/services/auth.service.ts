@@ -61,8 +61,9 @@ export const authService = {
         await api.post('/auth/request-password-recovery', payload);
     },
 
-    resetPassword: async(token: string, payload: { newPassword: string }): Promise<void> => {
-        await api.post(`/auth/reset-password?token=${encodeURIComponent(token)}`, payload);
+    /** Redefine a senha com o código de 6 dígitos recebido por e-mail. */
+    resetPassword: async(payload: { email: string; code: string; newPassword: string }): Promise<void> => {
+        await api.post('/auth/reset-password', payload);
     },
 
     /** Confirma o token enviado por e-mail após o cadastro (issue #158, atrás da flag `EMAIL_VERIFICATION_ENABLED`). */

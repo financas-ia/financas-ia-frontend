@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
-import { getApiErrorMessage } from '@/lib/apiError';
+import axios from 'axios';
+import { getApiErrorMessage, getTooManyAttemptsMessage } from '@/lib/apiError';
+import { clearSession } from '@/lib/auth';
 import { isValidEmail, isValidPassword, PASSWORD_RULE_HINT } from '@/lib/validators';
 import { toast } from 'react-toastify';
+import { notifyError } from '@/lib/notify';
 
-/** Mensagens que o backend devolve em inglês para a redefinição de senha, traduzidas. */
-const RESET_PASSWORD_KNOWN_ERRORS: Record<string, string> = {
-    'Invalid or expired password recovery token': 'Código inválido ou expirado. Solicite uma nova recuperação.',
-    'Token has expired': 'Código expirado. Solicite uma nova recuperação.',
-};
+/** Mensagem que o backend devolve para código errado, vencido ou esgotado. */
+const INVALID_CODE_MESSAGE = 'Invalid or expired password recovery code';
+const CODE_LENGTH = 6;
 
 export function useForgotPassword(){
     const navigate = useNavigate();
@@ -29,7 +30,10 @@ export function useForgotPassword(){
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {name, value} = e.target;
+        const {name} = e.target;
+        const value = name === 'token'
+            ? e.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH)
+            : e.target.value;
         setFormData(prev => ({...prev, [name]: value}));
 
         if (errors[name]) {
@@ -66,12 +70,15 @@ export function useForgotPassword(){
 
                 await authService.requestPasswordRecovery({ email: formData.email });
 
-                toast.success('Enviamos um e-mail com as instruções de recuperação!');
+                // Um pedido novo invalida o código anterior.
+                setFormData(prev => ({...prev, token: ''}));
+                setErrors({});
+                toast.success('Se a conta existir, enviamos um código para o e-mail informado.');
                 setStep(1);
 
             } catch (error: unknown) {
                 console.error("Erro ao solicitar recuperação de senha:", error);
-                toast.error(getApiErrorMessage(error, "Erro ao solicitar recuperação de senha"));
+                notifyError(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, "Erro ao solicitar recuperação de senha"));
             } finally {
                 setIsLoading(false);
             }
@@ -80,8 +87,8 @@ export function useForgotPassword(){
         }
 
         if (step === 1) {
-            if (!formData.token) {
-                setErrors(prev => ({...prev, token: 'Informe o código recebido por e-mail.'}));
+            if (formData.token.length !== CODE_LENGTH) {
+                setErrors(prev => ({...prev, token: 'Informe os 6 dígitos do código.'}));
                 return;
             }
 
@@ -102,14 +109,27 @@ export function useForgotPassword(){
         try {
             setIsLoading(true);
 
-            await authService.resetPassword(formData.token, { newPassword: formData.senha });
+            await authService.resetPassword({
+                email: formData.email,
+                code: formData.token,
+                newPassword: formData.senha,
+            });
+            clearSession();
 
             toast.success('Senha redefinida com sucesso!');
             navigate('/login');
 
         } catch (error: unknown) {
             console.error("Erro ao redefinir senha:", error);
-            toast.error(getApiErrorMessage(error, "Erro ao redefinir senha", RESET_PASSWORD_KNOWN_ERRORS));
+            if (axios.isAxiosError<{ message?: string }>(error) && error.response?.data?.message === INVALID_CODE_MESSAGE) {
+                // O código só é conferido no envio final: volta para a etapa dele.
+                setErrors({ token: 'Código inválido ou expirado. Confira o e-mail ou volte e peça outro.' });
+                setStep(1);
+            } else if (axios.isAxiosError(error) && error.response?.status === 429) {
+                notifyError('Muitas tentativas, tente novamente mais tarde.');
+            } else {
+                notifyError(getApiErrorMessage(error, "Erro ao redefinir senha"));
+            }
         } finally {
             setIsLoading(false);
         }

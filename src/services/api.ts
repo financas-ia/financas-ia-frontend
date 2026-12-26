@@ -1,8 +1,9 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 import { getToken, getRefreshToken, saveTokens, clearSession } from '@/lib/auth';
+import { WAKE_TIMEOUT_MS, markServerAwake, mightBeAsleep, watchRequest } from '@/services/serverWake';
 
-// 30s: o servidor gratuito (Render) hiberna sem uso e demora a acordar na
-// primeira requisição, e o chat pode levar até ~20s para responder.
+// 30s cobre o chat, que pode levar ~20s. Com o servidor adormecido o limite é
+// ampliado (ver `serverWake`).
 const REQUEST_TIMEOUT_MS = 30000;
 
 export const api = axios.create({
@@ -22,6 +23,10 @@ api.interceptors.request.use((config) => {
         config.headers.Authorization = `Bearer ${token}`;
     }
     (config as RetryableConfig)._sessionRefreshToken = getRefreshToken();
+    if (mightBeAsleep()) {
+        config.timeout = Math.max(config.timeout ?? 0, WAKE_TIMEOUT_MS);
+    }
+    (config as RetryableConfig)._stopWatching = watchRequest();
     return config;
 });
 
@@ -29,6 +34,14 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
     _retried?: boolean;
     /** Refresh token da sessão no momento do envio. */
     _sessionRefreshToken?: string | null;
+    _stopWatching?: () => void;
+}
+
+/** Encerra o acompanhamento da requisição e registra se o servidor respondeu. */
+function settleRequest(config: RetryableConfig | undefined, status?: number) {
+    // 502 a 504 vêm do intermediário enquanto o servidor ainda não subiu.
+    if (status && ![502, 503, 504].includes(status)) markServerAwake();
+    config?._stopWatching?.();
 }
 
 /** Endpoints de autenticação não devem disparar uma tentativa de renovação (evita loop). */
@@ -94,9 +107,13 @@ function withCurrentRefreshToken(data: unknown, sentRefreshToken: string | null 
 }
 
 api.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        settleRequest(response.config as RetryableConfig, response.status);
+        return response;
+    },
     async (error) => {
         const originalRequest = error.config as RetryableConfig | undefined;
+        settleRequest(originalRequest, error.response?.status);
 
         if (
             error.response?.status === 401 &&

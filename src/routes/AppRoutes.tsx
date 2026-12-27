@@ -19,6 +19,7 @@ import PerfilPage from '@/features/perfil/pages/PerfilPage'
 import ConfiguracoesPage from '@/features/configuracoes/pages/ConfiguracoesPage'
 import SegurancaPage from '@/features/configuracoes/pages/SegurancaPage'
 import AparenciaPage from '@/features/configuracoes/pages/AparenciaPage'
+import PrivacidadePage from '@/features/configuracoes/pages/PrivacidadePage'
 
 export default function AppRoutes() {
   return (
@@ -49,6 +50,7 @@ export default function AppRoutes() {
             <Route index element={<Navigate to="seguranca" replace />} />
             <Route path="seguranca" element={<SegurancaPage />} />
             <Route path="aparencia" element={<AparenciaPage />} />
+            <Route path="privacidade" element={<PrivacidadePage />} />
           </Route>
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminPage />} />

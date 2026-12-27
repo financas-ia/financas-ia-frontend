@@ -1,4 +1,5 @@
 import Button from "@/components/ui/Button";
+import SessionsCard from "@/features/configuracoes/components/SessionsCard";
 import ChangeEmailForm from "@/features/perfil/components/ChangeEmailForm";
 import ChangePasswordForm from "@/features/perfil/components/ChangePasswordForm";
 import SecurityCard from "@/features/perfil/components/SecurityCard";
@@ -25,6 +26,7 @@ export default function SegurancaPage() {
             <ChangeEmailForm currentEmail={profile.email} />
             <ChangePasswordForm />
             <SecurityCard userId={profile.id} />
+            <SessionsCard />
         </>
     );
 }

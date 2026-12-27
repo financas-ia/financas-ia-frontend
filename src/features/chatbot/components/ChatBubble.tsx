@@ -1,4 +1,6 @@
-import Button from "@/components/ui/Button";
+import { CircleAlert, RotateCw } from "lucide-react";
+import AssistantAvatar from "@/features/chatbot/components/AssistantAvatar";
+import ReplyText from "@/features/chatbot/components/ReplyText";
 import type { ChatMessage } from "@/features/chatbot/types/chat";
 
 interface ChatBubbleProps {
@@ -17,43 +19,37 @@ export default function ChatBubble({ message, onRetry }: ChatBubbleProps) {
     const isPending = status === "pending";
 
     return (
-        <div className={`flex flex-col gap-1 max-w-[85%] md:max-w-[75%] ${isUser ? "ml-auto items-end" : "items-start"}`}>
-            <div
-                role={hasError ? "alert" : undefined}
-                className={`rounded-(--radius-md) px-4 py-3 text-sm ${
-                    isUser
-                        ? "bg-(--color-secondary) text-(--color-on-dark-surface)"
-                        : "bg-(--color-primary)/10 text-(--color-dark)"
-                } ${isPending ? "opacity-70" : ""} ${hasError ? "border border-(--color-danger)" : ""}`}
-            >
-                <p className="whitespace-pre-wrap break-words">{content}</p>
-
-                {isPending && (
-                    <span className="mt-1 flex items-center gap-1.5 text-xs">
-                        <span
-                            aria-hidden="true"
-                            className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin"
-                        />
-                        Enviando...
-                    </span>
-                )}
-
-                {hasError && (
-                    <div className="mt-2 flex flex-col gap-2">
-                        <span className="text-xs">Falha ao enviar</span>
-                        <Button
+        <div className={`animate-rise flex gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
+            {!isUser && <AssistantAvatar />}
+            <div className={`flex min-w-0 max-w-[85%] flex-col gap-1 md:max-w-[75%] ${isUser ? "items-end" : "items-start"}`}>
+                <div
+                    className={`rounded-(--radius-lg) px-4 py-3 text-sm ${
+                        isUser
+                            ? "rounded-br-[4px] bg-(--color-primary) text-(--color-on-primary)"
+                            : "rounded-tl-[4px] bg-(--color-surface-sunken) text-(--color-dark)"
+                    } ${isPending ? "opacity-70" : ""}`}
+                >
+                    {isUser ? <p className="whitespace-pre-wrap break-words">{content}</p> : <ReplyText content={content} />}
+                </div>
+                {hasError ? (
+                    <p role="alert" className="flex flex-wrap items-center justify-end gap-2 text-xs text-(--color-danger-text)">
+                        <span className="flex items-center gap-1">
+                            <CircleAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                            Não enviada
+                        </span>
+                        <button
                             type="button"
-                            variant="secondary"
-                            tone="danger"
-                            size="sm"
                             onClick={() => onRetry?.(id)}
+                            className="flex items-center gap-1 font-semibold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
                         >
+                            <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
                             Tentar novamente
-                        </Button>
-                    </div>
+                        </button>
+                    </p>
+                ) : (
+                    <span className="text-xs text-(--color-muted)">{isPending ? "Enviando..." : formatTimestamp(timestamp)}</span>
                 )}
             </div>
-            <span className="text-xs text-(--color-muted)">{formatTimestamp(timestamp)}</span>
         </div>
     );
 }

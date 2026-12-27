@@ -26,27 +26,17 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                    `relative flex items-center gap-3 rounded-(--radius-lg) px-3 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) ${
+                    `flex items-center gap-3 rounded-(--radius-lg) px-3 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) ${
                         collapsed ? "justify-center" : ""
                     } ${
                         isActive
-                            ? "bg-(--color-primary) text-(--color-on-dark-surface)"
-                            : "text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/15"
+                            ? "bg-(--color-primary-glow)/25 text-(--color-on-dark-surface) font-medium"
+                            : "text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/10"
                     }`
                 }
             >
-                {({ isActive }) => (
-                    <>
-                        {isActive && (
-                            <span
-                                aria-hidden="true"
-                                className="absolute left-0 top-0 h-full w-1 rounded-(--radius-full) bg-(--color-on-dark-surface)"
-                            />
-                        )}
-                        <Icon size={18} className="shrink-0" />
-                        {!collapsed && <span className="truncate text-sm">{label}</span>}
-                    </>
-                )}
+                <Icon size={18} className="shrink-0" />
+                {!collapsed && <span className="truncate text-sm">{label}</span>}
             </NavLink>
         );
 

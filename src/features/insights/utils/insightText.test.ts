@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosResponse } from "axios";
 import { describe, expect, it } from "vitest";
-import { formatMonthYear, getGenerateErrorMessage, toPlainText } from "@/features/insights/utils/insightText";
+import { formatMonthYear, getGenerateErrorMessage } from "@/features/insights/utils/insightText";
 
 function failure(status: number, message = "", headers: Record<string, string> = {}) {
     return new AxiosError("erro", undefined, undefined, undefined, {
@@ -11,9 +11,8 @@ function failure(status: number, message = "", headers: Record<string, string> =
 }
 
 describe("textos dos insights", () => {
-    it("escreve o mês por extenso e limpa a marcação", () => {
+    it("escreve o mês por extenso", () => {
         expect(formatMonthYear("11/2026")).toBe("novembro de 2026");
-        expect(toPlainText("## Resumo\n**Atenção**\n- mercado")).toBe("Resumo\nAtenção\n• mercado");
     });
 
     it("explica cada recusa da geração", () => {

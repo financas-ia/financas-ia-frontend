@@ -1,9 +1,12 @@
 import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import SummaryCards from "@/features/dashboard/components/SummaryCards";
 import RecentTransactionsCard from "@/features/dashboard/components/RecentTransactionsCard";
-import MonthlyRevenueChart from "@/features/dashboard/components/MonthlyRevenueChart";
+import MonthlyFlowChart from "@/features/dashboard/components/MonthlyFlowChart";
+import CumulativeSpendChart from "@/features/dashboard/components/CumulativeSpendChart";
+import PaceCards from "@/features/dashboard/components/PaceCards";
+import TopExpensesCard from "@/features/dashboard/components/TopExpensesCard";
 import WeeklyBudgetChart from "@/features/dashboard/components/WeeklyBudgetChart";
-import CategoryDonutChart from "@/features/dashboard/components/CategoryDonutChart";
+import CategorySpendCard from "@/features/dashboard/components/CategorySpendCard";
 import PrimaryAccountCard from "@/features/dashboard/components/PrimaryAccountCard";
 import BudgetUsageCard from "@/features/dashboard/components/BudgetUsageCard";
 import DashboardSkeleton from "@/features/dashboard/components/DashboardSkeleton";
@@ -12,8 +15,6 @@ import DashboardEmptyState from "@/features/dashboard/components/DashboardEmptyS
 import { getGreeting, getMonthHeadline } from "@/features/dashboard/utils/greeting";
 import { getCurrentUser } from "@/lib/auth";
 import { useTheme } from "@/hooks/useTheme";
-
-const TOP_CATEGORIES_COUNT = 3;
 
 export default function DashboardPage() {
     const { data, isLoading, error, refetch } = useDashboard();
@@ -27,22 +28,27 @@ export default function DashboardPage() {
 
         return (
             <>
-                <SummaryCards summary={data.summary} />
+                <SummaryCards summary={data.summary} comparison={data.comparison} budgetUsage={data.budgetUsage} />
+                <PaceCards
+                    spentToDate={data.comparison.current.despesas}
+                    budget={data.budgetUsage?.monthBudget ?? null}
+                />
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2 flex flex-col gap-6">
-                        <RecentTransactionsCard transactions={data.recentTransactions} />
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <MonthlyRevenueChart key={`monthly-${theme}`} data={data.monthlyRevenue} />
-                            <WeeklyBudgetChart key={`weekly-${theme}`} data={data.weeklyBudget} />
-                        </div>
-                        <CategoryDonutChart key={`donut-${theme}`} data={data.categoryBreakdown} />
-                    </div>
-                    <div className="flex flex-col gap-6">
-                        <PrimaryAccountCard />
-                        <BudgetUsageCard
-                            budgetUsage={data.budgetUsage}
-                            topCategories={data.categoryBreakdown.slice(0, TOP_CATEGORIES_COUNT)}
+                    <div className="lg:col-span-2 flex flex-col gap-6 min-w-0">
+                        <CumulativeSpendChart
+                            key={`cumulative-${theme}`}
+                            data={data.cumulativeSpend}
+                            budget={data.budgetUsage?.monthBudget ?? null}
                         />
+                        <MonthlyFlowChart key={`monthly-${theme}`} data={data.monthlyFlow} />
+                        <CategorySpendCard data={data.categorySpend} comparedTo={data.comparison.label} />
+                        <WeeklyBudgetChart key={`weekly-${theme}`} data={data.weeklyBudget} />
+                    </div>
+                    <div className="flex flex-col gap-6 min-w-0">
+                        <PrimaryAccountCard />
+                        <BudgetUsageCard budgetUsage={data.budgetUsage} />
+                        <TopExpensesCard transactions={data.topExpenses} />
+                        <RecentTransactionsCard transactions={data.recentTransactions} />
                     </div>
                 </div>
             </>

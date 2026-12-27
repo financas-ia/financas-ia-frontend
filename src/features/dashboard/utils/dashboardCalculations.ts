@@ -1,17 +1,10 @@
 import type {
     BudgetResponseDTO,
     BudgetUsage,
-    CategorySlice,
     DashboardSummary,
-    MonthlyRevenuePoint,
     WeekdayBudgetPoint,
 } from "@/features/dashboard/types/dashboard";
 import type { Transaction } from "@/features/transacoes/types/transaction";
-
-const MONTH_LABELS = [
-    "jan", "fev", "mar", "abr", "mai", "jun",
-    "jul", "ago", "set", "out", "nov", "dez",
-];
 
 const WEEKDAY_LABELS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -84,33 +77,6 @@ export function calculateEconomy(budget: BudgetUsage | null, balance: number): n
     return budget ? budget.monthBudget - budget.monthExpenses : balance;
 }
 
-/** Receita mensal agrupada pelos últimos `monthsCount` meses presentes nos dados. */
-export function buildMonthlyRevenue(
-    transactions: Transaction[],
-    monthsCount = 6
-): MonthlyRevenuePoint[] {
-    const totalsByMonth = new Map<string, number>();
-
-    for (const transaction of transactions) {
-        if (!isCredit(transaction)) continue;
-        const key = monthKeyOf(transaction.date);
-        totalsByMonth.set(key, (totalsByMonth.get(key) ?? 0) + Math.abs(transaction.amount));
-    }
-
-    const sortedKeys = [...totalsByMonth.keys()].sort();
-    const lastKeys = sortedKeys.slice(-monthsCount);
-
-    return lastKeys.map((key) => {
-        const [, monthStr] = key.split("-");
-        const monthIndex = Number(monthStr) - 1;
-        return {
-            key,
-            label: MONTH_LABELS[monthIndex] ?? key,
-            receita: totalsByMonth.get(key) ?? 0,
-        };
-    });
-}
-
 /** Débito/crédito por dia da semana, considerando os últimos 7 dias corridos. */
 export function buildWeeklyBudget(transactions: Transaction[]): WeekdayBudgetPoint[] {
     const now = new Date();
@@ -146,30 +112,6 @@ export function buildWeeklyBudget(transactions: Transaction[]): WeekdayBudgetPoi
     return points;
 }
 
-/**
- * Agrupa as transações de débito já carregadas por `categoryName`, somando
- * o valor absoluto de cada lançamento — representa gastos por categoria no
- * donut do dashboard. Substitui as antigas N chamadas a
- * `/transactional/calculate` (uma por categoria), que deixaram de existir
- * com a migração para `GET /transactions`.
- */
-export function buildCategoryBreakdown(transactions: Transaction[]): CategorySlice[] {
-    const thisMonth = currentMonthKey();
-    const totalsByCategory = new Map<string, number>();
-
-    for (const transaction of transactions) {
-        if (monthKeyOf(transaction.date) !== thisMonth) continue;
-        if (isCredit(transaction)) continue;
-        const category = transaction.categoryName;
-        totalsByCategory.set(category, (totalsByCategory.get(category) ?? 0) + Math.abs(transaction.amount));
-    }
-
-    return [...totalsByCategory.entries()]
-        .filter(([, total]) => total > 0)
-        .map(([category, total]) => ({ category, total }))
-        .sort((a, b) => b.total - a.total);
-}
-
 /** Primeiro e último dia do mês corrente, no formato `YYYY-MM-DD`. */
 export function currentMonthRange(): { startDate: string; endDate: string } {
     const now = new Date();
@@ -185,22 +127,6 @@ function toIsoDate(date: Date): string {
     return `${year}-${month}-${day}`;
 }
 
-/**
- * Cor determinística por categoria, derivada de um hash simples do nome —
- * garante que a mesma categoria sempre receba a mesma cor no donut, sem
- * precisar de um mapa fixo por categoria (que não existe hoje no backend).
- */
-const CHART_PALETTE = [
-    "var(--color-primary)",
-    "var(--color-success)",
-    "var(--color-danger)",
-    "#F59E0B",
-    "#0EA5E9",
-    "#EC4899",
-    "#14B8A6",
-    "var(--color-light)",
-];
-
 /** Formata uma data ISO (com offset) vinda da API no padrão `dd/MM/yyyy`. */
 export function formatIsoDateBR(isoDate: string): string {
     const date = new Date(isoDate);
@@ -208,10 +134,3 @@ export function formatIsoDateBR(isoDate: string): string {
     return date.toLocaleDateString("pt-BR");
 }
 
-export function colorForCategory(category: string): string {
-    let hash = 0;
-    for (let index = 0; index < category.length; index += 1) {
-        hash = (hash * 31 + category.charCodeAt(index)) % CHART_PALETTE.length;
-    }
-    return CHART_PALETTE[Math.abs(hash)];
-}

@@ -1,66 +1,109 @@
 import { CreditCardPlus, HandCoins, PiggyBank, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import Card from "@/components/ui/Card";
+import Trend from "@/components/ui/Trend";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
-import type { DashboardSummary } from "@/features/dashboard/types/dashboard";
-
-interface SummaryCardConfig {
-    key: keyof DashboardSummary;
-    label: string;
-    icon: LucideIcon;
-    iconWrapperClass: string;
-    iconClass: string;
-}
-
-const CARDS: SummaryCardConfig[] = [
-    {
-        key: "saldoAtual",
-        label: "Saldo Atual",
-        icon: Wallet,
-        iconWrapperClass: "bg-(--color-surface-sunken)",
-        iconClass: "text-(--color-primary)",
-    },
-    {
-        key: "receitas",
-        label: "Receitas",
-        icon: HandCoins,
-        iconWrapperClass: "bg-(--color-success)/15",
-        iconClass: "text-(--color-success-text)",
-    },
-    {
-        key: "despesas",
-        label: "Despesas",
-        icon: CreditCardPlus,
-        iconWrapperClass: "bg-(--color-danger)/15",
-        iconClass: "text-(--color-danger-text)",
-    },
-    {
-        key: "economia",
-        label: "Economia",
-        icon: PiggyBank,
-        iconWrapperClass: "bg-(--color-primary)/15",
-        iconClass: "text-(--color-primary)",
-    },
-];
+import type { Comparison } from "@/features/dashboard/utils/dashboardInsights";
+import type { BudgetUsage, DashboardSummary } from "@/features/dashboard/types/dashboard";
 
 interface SummaryCardsProps {
     summary: DashboardSummary;
+    comparison: Comparison;
+    budgetUsage: BudgetUsage | null;
 }
 
-export default function SummaryCards({ summary }: SummaryCardsProps) {
+interface CardContent {
+    label: string;
+    value: string;
+    icon: LucideIcon;
+    iconClass: string;
+    valueClass?: string;
+    detail: ReactNode;
+}
+
+function hint(text: string) {
+    return <p className="text-xs text-(--color-muted)">{text}</p>;
+}
+
+/** O quarto cartão depende de haver orçamento: sem ele, repetiria o saldo. */
+function savingsCard(summary: DashboardSummary, budgetUsage: BudgetUsage | null): CardContent {
+    const base = { icon: PiggyBank, iconClass: "bg-(--color-primary)/15 text-(--color-primary)" };
+    if (budgetUsage) {
+        const isOver = summary.economia < 0;
+        return {
+            ...base,
+            label: isOver ? "Acima do orçamento" : "Resta do orçamento",
+            value: formatCurrencyBRL(Math.abs(summary.economia)),
+            valueClass: isOver ? "text-(--color-danger-text)" : undefined,
+            detail: hint(`Orçamento de ${formatCurrencyBRL(budgetUsage.monthBudget)}`),
+        };
+    }
+    const rate = summary.receitas > 0 ? Math.round((summary.saldoAtual / summary.receitas) * 100) : null;
+    return {
+        ...base,
+        label: "Quanto você guardou",
+        value: rate === null ? "—" : `${Math.max(rate, 0)}%`,
+        detail: hint(rate === null ? "Sem receitas neste mês." : "Parte das receitas do mês que não foi gasta."),
+    };
+}
+
+export default function SummaryCards({ summary, comparison, budgetUsage }: SummaryCardsProps) {
+    const isNegative = summary.saldoAtual < 0;
+    const cards: CardContent[] = [
+        {
+            label: "Saldo do mês",
+            value: formatCurrencyBRL(summary.saldoAtual),
+            icon: Wallet,
+            iconClass: "bg-(--color-surface-sunken) text-(--color-primary)",
+            valueClass: isNegative ? "text-(--color-danger-text)" : undefined,
+            detail: hint(isNegative ? "Você gastou mais do que recebeu." : "Receitas menos despesas."),
+        },
+        {
+            label: "Receitas",
+            value: formatCurrencyBRL(summary.receitas),
+            icon: HandCoins,
+            iconClass: "bg-(--color-success)/15 text-(--color-success-text)",
+            detail: (
+                <Trend
+                    current={comparison.current.receitas}
+                    previous={comparison.previous.receitas}
+                    goodWhen="up"
+                    comparedTo={comparison.label}
+                />
+            ),
+        },
+        {
+            label: "Despesas",
+            value: formatCurrencyBRL(summary.despesas),
+            icon: CreditCardPlus,
+            iconClass: "bg-(--color-danger)/15 text-(--color-danger-text)",
+            detail: (
+                <Trend
+                    current={comparison.current.despesas}
+                    previous={comparison.previous.despesas}
+                    goodWhen="down"
+                    comparedTo={comparison.label}
+                />
+            ),
+        },
+        savingsCard(summary, budgetUsage),
+    ];
+
     return (
         // As colunas seguem a largura da área de conteúdo, não a da janela: o menu lateral ocupa parte dela.
         <div className="@container">
             <div className="grid grid-cols-1 @lg:grid-cols-2 @5xl:grid-cols-4 gap-4">
-                {CARDS.map(({ key, label, icon: Icon, iconWrapperClass, iconClass }) => (
-                    <Card key={key} className="flex flex-wrap items-center gap-4 shadow-(--shadow-flat)">
-                        <span className={`flex items-center justify-center w-11 h-11 rounded-(--radius-md) shrink-0 ${iconWrapperClass}`}>
-                            <Icon className={`w-5 h-5 ${iconClass}`} aria-hidden="true" />
-                        </span>
-                        <div className="flex min-w-0 flex-col">
+                {cards.map(({ label, value, icon: Icon, iconClass, valueClass, detail }) => (
+                    <Card key={label} className="flex flex-col gap-2 shadow-(--shadow-flat)">
+                        <div className="flex items-center gap-3">
+                            <span className={`flex items-center justify-center w-10 h-10 rounded-(--radius-md) shrink-0 ${iconClass}`}>
+                                <Icon className="w-5 h-5" aria-hidden="true" />
+                            </span>
                             <span className="text-sm text-(--color-muted)">{label}</span>
-                            <span className="text-xl font-bold text-(--color-dark) wrap-anywhere">{formatCurrencyBRL(summary[key])}</span>
                         </div>
+                        <span className={`text-xl font-bold wrap-anywhere ${valueClass ?? "text-(--color-dark)"}`}>{value}</span>
+                        {detail}
                     </Card>
                 ))}
             </div>

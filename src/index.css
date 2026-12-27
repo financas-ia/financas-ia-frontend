@@ -19,6 +19,9 @@
     --color-danger-text: #B91C1C;
     --color-warning: #D97706;
     --color-warning-text: #B45309;
+    /* Séries de receita e despesa nos gráficos; par conferido para daltonismo. */
+    --color-chart-income: #0E9F6E;
+    --color-chart-expense: #E8590C;
     --color-border: #E3DFEE;
     /* Camada de superfície neutra intermediária, entre --color-background e
        --color-surface — usada em blocos decorativos (ex. ícone de destaque
@@ -89,6 +92,8 @@
     --color-success-text: #4ADE80;
     --color-danger-text: #F87171;
     --color-warning-text: #FBBF24;
+    --color-chart-income: #199E70;
+    --color-chart-expense: #D95926;
     --color-border: #332C40;
     --color-surface-sunken: #2C2638;
 

@@ -3,13 +3,19 @@ import { dashboardService } from "@/features/dashboard/services/dashboard.servic
 import { budgetService, currentMonthYear } from "@/features/orcamentos/services/budget.service";
 import type { DashboardData } from "@/features/dashboard/types/dashboard";
 import {
-    buildCategoryBreakdown,
     buildMonthSummaryFromTransactions,
-    buildMonthlyRevenue,
     buildWeeklyBudget,
     calculateEconomy,
     pickCurrentOrLatestBudget,
 } from "@/features/dashboard/utils/dashboardCalculations";
+
+import {
+    buildCategorySpend,
+    buildComparison,
+    buildCumulativeSpend,
+    buildMonthlyFlow,
+    buildTopExpenses,
+} from "@/features/dashboard/utils/dashboardInsights";
 
 const RECENT_TRANSACTIONS_COUNT = 5;
 
@@ -49,9 +55,12 @@ export function useDashboard() {
                     economia: calculateEconomy(budgetUsage, monthSummary.saldoAtual),
                 },
                 recentTransactions: transactions.slice(0, RECENT_TRANSACTIONS_COUNT),
-                monthlyRevenue: buildMonthlyRevenue(transactions),
+                monthlyFlow: buildMonthlyFlow(transactions),
+                cumulativeSpend: buildCumulativeSpend(transactions),
+                comparison: buildComparison(transactions),
+                topExpenses: buildTopExpenses(transactions),
                 weeklyBudget: buildWeeklyBudget(transactions),
-                categoryBreakdown: buildCategoryBreakdown(transactions),
+                categorySpend: buildCategorySpend(transactions),
                 budgetUsage,
                 hasAnyData: transactions.length > 0 || budget !== null,
             });

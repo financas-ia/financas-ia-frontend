@@ -7,6 +7,12 @@
  * tipo aqui. `/budget` continua retornando uma página no formato padrão do
  * Spring Data (`Page<T>`), aqui representada por `SpringPage<T>`.
  */
+import type {
+    CategorySpend,
+    Comparison,
+    CumulativePoint,
+    MonthlyFlowPoint,
+} from "@/features/dashboard/utils/dashboardInsights";
 import type { Transaction } from "@/features/transacoes/types/transaction";
 
 export interface SpringPage<T> {
@@ -33,19 +39,6 @@ export interface BudgetResponseDTO {
     updatedAt: string;
 }
 
-export interface CategorySlice {
-    category: string;
-    total: number;
-}
-
-export interface MonthlyRevenuePoint {
-    /** Chave `YYYY-MM`, usada para ordenação cronológica. */
-    key: string;
-    /** Rótulo curto exibido no eixo X, ex.: `"dez"`. */
-    label: string;
-    receita: number;
-}
-
 export interface WeekdayBudgetPoint {
     label: string;
     debito: number;
@@ -68,9 +61,12 @@ export interface BudgetUsage {
 export interface DashboardData {
     summary: DashboardSummary;
     recentTransactions: Transaction[];
-    monthlyRevenue: MonthlyRevenuePoint[];
+    monthlyFlow: MonthlyFlowPoint[];
+    cumulativeSpend: CumulativePoint[];
+    comparison: Comparison;
+    topExpenses: Transaction[];
     weeklyBudget: WeekdayBudgetPoint[];
-    categoryBreakdown: CategorySlice[];
+    categorySpend: CategorySpend[];
     budgetUsage: BudgetUsage | null;
     hasAnyData: boolean;
 }

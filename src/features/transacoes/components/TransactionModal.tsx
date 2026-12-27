@@ -146,6 +146,7 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     label="Descrição"
                     type="text"
                     value={values.description}
+                    maxLength={255}
                     onChange={(e) => handleChange("description", e.target.value)}
                     onBlur={() => {
                         handleBlur("description");

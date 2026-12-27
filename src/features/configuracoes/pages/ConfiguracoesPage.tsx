@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 const TABS = [
     { to: "seguranca", label: "Segurança" },
     { to: "aparencia", label: "Aparência" },
+    { to: "privacidade", label: "Privacidade" },
 ];
 
 /** Moldura do módulo: título, abas e a seção escolhida. */

@@ -1,6 +1,7 @@
 import { api } from "@/services/api";
 import type {
     Category,
+    TransactionType,
     CreateTransactionPayload,
     Page,
     Transaction,
@@ -19,6 +20,15 @@ export const transactionService = {
             params: { size: CATEGORIES_PAGE_SIZE },
         });
         return response.data?.content ?? [];
+    },
+
+    /** Id da categoria sugerida, ou `null`. O backend nunca a aplica sozinho. */
+    suggestCategory: async (description: string, type?: TransactionType): Promise<string | null> => {
+        const response = await api.post<{ suggestion: { categoryId: string } | null }>("/categories/suggest", {
+            description,
+            type,
+        });
+        return response.data?.suggestion?.categoryId ?? null;
     },
 
     list: async (filters: TransactionFilters = {}): Promise<TransactionListResult> => {

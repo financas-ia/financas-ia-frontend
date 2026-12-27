@@ -2,6 +2,7 @@ import { NavLink, Outlet } from "react-router-dom";
 
 const TABS = [
     { to: "seguranca", label: "Segurança" },
+    { to: "categorias", label: "Categorias" },
     { to: "aparencia", label: "Aparência" },
     { to: "privacidade", label: "Privacidade" },
 ];
@@ -12,13 +13,13 @@ export default function ConfiguracoesPage() {
         <div className="flex flex-col gap-6 p-4 md:p-8 max-w-2xl mx-auto w-full">
             <h1 className="text-2xl font-medium text-(--color-dark)">Configurações</h1>
 
-            <nav aria-label="Seções das configurações" className="flex gap-1 overflow-x-auto border-b border-(--color-border)">
+            <nav aria-label="Seções das configurações" className="flex flex-wrap gap-1 border-b border-(--color-border)">
                 {TABS.map(({ to, label }) => (
                     <NavLink
                         key={to}
                         to={to}
                         className={({ isActive }) =>
-                            `shrink-0 border-b-2 px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-primary) ${
+                            `shrink-0 border-b-2 px-2 py-2 sm:px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-primary) ${
                                 isActive
                                     ? "border-(--color-primary) text-(--color-dark)"
                                     : "border-transparent text-(--color-muted) hover:text-(--color-dark)"

@@ -41,11 +41,18 @@ export function useTransactions() {
     /** Só a resposta do pedido mais recente vale. */
     const latestRequest = useRef(0);
     const { type, categoryId, dateFrom, dateTo } = filters;
+    const isRangeInvalid = Boolean(dateFrom && dateTo && dateFrom > dateTo);
 
     const fetchList = useCallback(async () => {
         const request = ++latestRequest.current;
         setIsLoading(true);
         setError(null);
+        if (isRangeInvalid) {
+            setData([]);
+            setTotal(0);
+            setIsLoading(false);
+            return;
+        }
         try {
             const apiFilters: TransactionFilters = {
                 type: type === "todos" ? undefined : type,
@@ -72,7 +79,7 @@ export function useTransactions() {
         } finally {
             if (request === latestRequest.current) setIsLoading(false);
         }
-    }, [type, categoryId, dateFrom, dateTo, search, page]);
+    }, [type, categoryId, dateFrom, dateTo, isRangeInvalid, search, page]);
 
     useEffect(() => {
         // Efeito de busca de dados ao montar/mudar filtros e página; o

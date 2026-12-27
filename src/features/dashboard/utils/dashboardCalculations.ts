@@ -80,6 +80,9 @@ export function calculateEconomy(budget: BudgetUsage | null, balance: number): n
 /** Débito/crédito por dia da semana, considerando os últimos 7 dias corridos. */
 export function buildWeeklyBudget(transactions: Transaction[]): WeekdayBudgetPoint[] {
     const now = new Date();
+    // Lançamentos de hoje valem mesmo com horário adiante do atual.
+    const endOfToday = new Date(now);
+    endOfToday.setHours(23, 59, 59, 999);
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setDate(now.getDate() - 6);
     sevenDaysAgo.setHours(0, 0, 0, 0);
@@ -88,7 +91,7 @@ export function buildWeeklyBudget(transactions: Transaction[]): WeekdayBudgetPoi
 
     for (const transaction of transactions) {
         const date = new Date(transaction.date);
-        if (date < sevenDaysAgo || date > now) continue;
+        if (date < sevenDaysAgo || date > endOfToday) continue;
 
         const weekday = date.getDay();
         const entry = totalsByWeekday.get(weekday) ?? { debito: 0, credito: 0 };

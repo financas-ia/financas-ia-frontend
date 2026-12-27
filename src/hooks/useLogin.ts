@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
 import { saveSession, saveTokens, getUserIdFromToken, clearSession } from '@/lib/auth';
-import { EMAIL_NOT_VERIFIED_MESSAGE, getApiErrorMessage, getTooManyAttemptsMessage } from '@/lib/apiError';
+import { EMAIL_NOT_VERIFIED_MESSAGE, getApiErrorMessage, getLoginErrorMessage, getTooManyAttemptsMessage } from '@/lib/apiError';
 import { isValidEmail } from '@/lib/validators';
 import { setTwoFactorStatus } from '@/lib/twoFactor';
 import type { AuthResponse } from '@/features/auth/types/auth';
@@ -160,7 +160,7 @@ export function useLogin(){
                 setNeedsVerification(true);
                 notifyError('Confirme seu e-mail antes de entrar.');
             } else {
-                notifyError(getTooManyAttemptsMessage(error) ?? getApiErrorMessage(error, "E-mail ou senha incorretos"));
+                notifyError(getTooManyAttemptsMessage(error) ?? getLoginErrorMessage(error));
             }
         } finally {
             setIsLoading(false);

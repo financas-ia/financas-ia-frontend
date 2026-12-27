@@ -11,6 +11,20 @@ const VERIFY_EMAIL_KNOWN_ERRORS: Record<string, string> = {
     "Invalid or expired email verification token": "Este link de verificação é inválido ou já expirou.",
 };
 
+// O token só vale uma vez, e o efeito pode rodar duas (StrictMode): o pedido é compartilhado.
+const verifications = new Map<string, Promise<void>>();
+
+function verifyOnce(token: string): Promise<void> {
+    let request = verifications.get(token);
+    if (!request) {
+        request = authService.verifyEmail(token);
+        verifications.set(token, request);
+        // Uma falha pode ser passageira: não fica guardada para a próxima visita.
+        request.catch(() => setTimeout(() => verifications.delete(token), 0));
+    }
+    return request;
+}
+
 /**
  * Confirma o e-mail a partir do token na URL (`/verify-email?token=...`, enviado por
  * e-mail após o cadastro) e, se o link não for mais válido, oferece reenviar um novo.
@@ -33,7 +47,7 @@ export function useVerifyEmail() {
         let cancelled = false;
         (async () => {
             try {
-                await authService.verifyEmail(token);
+                await verifyOnce(token);
                 if (!cancelled) setStatus("success");
             } catch (error: unknown) {
                 if (cancelled) return;

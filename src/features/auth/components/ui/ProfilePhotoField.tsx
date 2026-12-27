@@ -1,5 +1,6 @@
 import React from "react";
 import { ImagePlus } from "lucide-react";
+import { getPhotoError } from "@/lib/validators";
 
 export interface ProfilePhotoFieldProps {
     name: string;
@@ -9,6 +10,19 @@ export interface ProfilePhotoFieldProps {
 
 export default function ProfilePhotoField({ name, file, onChange }: ProfilePhotoFieldProps) {
     const inputId = React.useId();
+    const [error, setError] = React.useState<string | null>(null);
+
+    const handleFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const selected = event.target.files?.[0];
+        const problem = selected ? getPhotoError(selected) : null;
+        setError(problem);
+        if (problem) {
+            // Permite escolher o mesmo arquivo de novo depois de corrigido.
+            event.target.value = "";
+            return;
+        }
+        onChange(event);
+    };
     const previewUrl = React.useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
 
     React.useEffect(() => {
@@ -28,9 +42,9 @@ export default function ProfilePhotoField({ name, file, onChange }: ProfilePhoto
                 id={inputId}
                 name={name}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="sr-only"
-                onChange={onChange}
+                onChange={handleFile}
             />
             <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-(--radius-full) bg-(--color-surface-sunken) text-(--color-muted) group-hover:text-(--color-primary)">
                 {previewUrl ? (
@@ -42,8 +56,13 @@ export default function ProfilePhotoField({ name, file, onChange }: ProfilePhoto
             <span className="flex flex-col">
                 <span className="text-sm font-medium text-(--color-dark)">Foto de perfil (opcional)</span>
                 <span className="text-sm text-(--color-muted)">
-                    {file ? "Clique para trocar" : "PNG ou JPG · clique para escolher"}
+                    {file ? "Clique para trocar" : "JPEG, PNG ou WebP, até 5 MB"}
                 </span>
+                {error && (
+                    <span role="alert" className="text-sm text-(--color-danger)">
+                        {error}
+                    </span>
+                )}
             </span>
         </label>
     );

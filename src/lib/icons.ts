@@ -28,6 +28,13 @@ import {
     Wallet,
     Wifi,
     Zap,
+    ArrowLeftRight,
+    HeartPulse,
+    Landmark,
+    MoreHorizontal,
+    Repeat,
+    ShoppingBag,
+    Ticket,
     type LucideIcon,
 } from "lucide-react";
 
@@ -68,6 +75,14 @@ export const CATEGORY_ICON_MAP: Record<string, LucideIcon> = {
     film: Film,
     droplet: Droplet,
     tag: Tag,
+    // Usados pelas categorias padrão do sistema.
+    "more-horizontal": MoreHorizontal,
+    "heart-pulse": HeartPulse,
+    ticket: Ticket,
+    "shopping-bag": ShoppingBag,
+    repeat: Repeat,
+    landmark: Landmark,
+    "arrow-left-right": ArrowLeftRight,
 };
 
 /** Ícone genérico usado quando a referência salva não é reconhecida. */

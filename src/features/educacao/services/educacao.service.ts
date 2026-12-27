@@ -24,6 +24,15 @@ function estimateReadingTimeMinutes(richText: prismic.RichTextField): number {
     return Math.max(1, Math.round(wordCount / WORDS_PER_MINUTE));
 }
 
+/** O CMS envia o instante em UTC; a data exibida é a do fuso de quem lê. */
+function toLocalDate(instant: string | null): string {
+    const date = new Date(instant ?? "");
+    if (Number.isNaN(date.getTime())) return "";
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+}
+
 function mapDocumentToPost(document: prismic.PrismicDocument): Post {
     const data = document.data as PostDocumentData;
     return {
@@ -36,7 +45,7 @@ function mapDocumentToPost(document: prismic.PrismicDocument): Post {
         summary: data.resumo ?? "",
         body: prismic.asHTML(data.conteudo) ?? undefined,
         readingTimeMinutes: estimateReadingTimeMinutes(data.conteudo),
-        publishedAt: (document.first_publication_date ?? "").slice(0, 10),
+        publishedAt: toLocalDate(document.first_publication_date),
     };
 }
 

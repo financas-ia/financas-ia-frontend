@@ -69,6 +69,11 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
                     label="Até"
                     type="date"
                     value={filters.dateTo}
+                    error={
+                        filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo
+                            ? "A data final é anterior à inicial."
+                            : undefined
+                    }
                     onChange={(e) => onChange({ dateTo: e.target.value })}
                     wrapperClassName="flex flex-col gap-[5px] w-full"
                 />

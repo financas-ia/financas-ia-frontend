@@ -1,4 +1,5 @@
 import Button from "@/components/ui/Button";
+import { pageItems } from "@/lib/pagination";
 
 interface TransactionsPaginationProps {
     page: number;
@@ -13,7 +14,7 @@ export default function TransactionsPagination({ page, pageSize, total, onPageCh
     if (totalPages <= 1) return null;
 
     return (
-        <nav aria-label="Paginação de lançamentos" className="flex items-center justify-center gap-2 mt-4">
+        <nav aria-label="Paginação de lançamentos" className="flex flex-wrap items-center justify-center gap-2 mt-4">
             <Button
                 type="button"
                 variant="secondary"
@@ -22,8 +23,10 @@ export default function TransactionsPagination({ page, pageSize, total, onPageCh
             >
                 Anterior
             </Button>
-            {Array.from({ length: totalPages }).map((_, index) => {
-                const pageNumber = index + 1;
+            {pageItems(page, totalPages).map((pageNumber, index) => {
+                if (pageNumber === null) {
+                    return <span key={`gap-${index}`} aria-hidden="true" className="text-(--color-muted)">…</span>;
+                }
                 return (
                     <Button
                         key={pageNumber}

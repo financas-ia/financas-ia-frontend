@@ -56,3 +56,13 @@ export function isValidBirthDate(value: string): boolean {
     if (Number.isNaN(date.getTime())) return false;
     return date.getTime() <= Date.now();
 }
+
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Motivo para recusar a foto antes do envio, ou `null` quando ela serve. */
+export function getPhotoError(file: { type: string; size: number }): string | null {
+    if (!PHOTO_TYPES.includes(file.type)) return "Use uma imagem JPEG, PNG ou WebP.";
+    if (file.size > PHOTO_MAX_BYTES) return "A imagem deve ter no máximo 5 MB.";
+    return null;
+}

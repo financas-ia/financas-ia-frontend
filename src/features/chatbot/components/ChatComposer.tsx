@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type FormEvent, type KeyboardEvent } from "rea
 import { ArrowUp } from "lucide-react";
 
 const MAX_HEIGHT_PX = 144;
+const MAX_LENGTH = 1000;
 
 interface ChatComposerProps {
     value: string;
@@ -40,7 +41,7 @@ export default function ChatComposer({ value, onChange, onSend, disabled, placeh
                 <textarea
                     ref={ref}
                     rows={1}
-                    maxLength={1000}
+                    maxLength={MAX_LENGTH}
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
                     onKeyDown={handleKeyDown}
@@ -58,6 +59,9 @@ export default function ChatComposer({ value, onChange, onSend, disabled, placeh
                     <ArrowUp className="w-5 h-5" aria-hidden="true" />
                 </button>
             </div>
+            <p aria-live="polite" className="text-center text-xs text-(--color-danger)">
+                {value.length >= MAX_LENGTH ? `Limite de ${MAX_LENGTH} caracteres atingido.` : ""}
+            </p>
             <p id="chat-hint" className="mt-2 text-center text-xs text-(--color-muted)">
                 As respostas podem ter erros: confira valores importantes.
                 <span className="hidden sm:inline"> Enter envia, Shift+Enter quebra a linha.</span>

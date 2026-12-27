@@ -88,7 +88,7 @@ export default function AdminPage() {
 
             {isLoading ? (
                 <AdminStatsSkeleton />
-            ) : (
+            ) : error ? null : (
                 <AdminStatsCards
                     totalUsers={totalUsers}
                     activeUsersLast30Days={stats?.activeUsersLast30Days ?? 0}
@@ -120,6 +120,7 @@ export default function AdminPage() {
                 // MVP (botão de confirmação em vermelho mesmo para uma ação não destrutiva).
                 // Revisitar quando o componente ganhar suporte a tom de confirmação.
                 confirmLabel={togglingUser?.active ? "Bloquear" : "Ativar"}
+                confirmingLabel={togglingUser?.active ? "Bloqueando..." : "Ativando..."}
                 isConfirming={isConfirming}
                 onConfirm={confirmToggle}
                 onCancel={cancelToggle}

@@ -9,6 +9,8 @@ import RequireAdmin from '@/routes/RequireAdmin'
 import AppLayout from '@/components/layout/AppLayout'
 import AuthLayout from '@/components/layout/AuthLayout'
 import DashboardPage from '@/features/dashboard/pages/DashboardPage'
+import PrevisaoPage from '@/features/previsao/pages/PrevisaoPage'
+import InsightsPage from '@/features/insights/pages/InsightsPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
 import EducacaoPage from '@/features/educacao/pages/EducacaoPage'
 import ArtigoPage from '@/features/educacao/pages/ArtigoPage'
@@ -43,6 +45,8 @@ export default function AppRoutes() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/transacoes" element={<TransacoesPage />} />
           <Route path="/orcamentos" element={<OrcamentosPage />} />
+          <Route path="/previsao" element={<PrevisaoPage />} />
+          <Route path="/insights" element={<InsightsPage />} />
           <Route path="/educacao" element={<EducacaoPage />} />
           <Route path="/educacao/:id" element={<ArtigoPage />} />
           <Route path="/chatbot" element={<ChatbotPage />} />

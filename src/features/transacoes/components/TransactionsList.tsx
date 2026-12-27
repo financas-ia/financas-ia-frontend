@@ -77,7 +77,7 @@ export default function TransactionsList({ transactions, categories, onEdit, onD
                                         <AmountLabel transaction={transaction} />
                                     </td>
                                     <td className="py-3 pr-4">
-                                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                        <div className="flex gap-2">
                                             <button
                                                 type="button"
                                                 aria-label={`Editar lançamento ${transaction.description}`}

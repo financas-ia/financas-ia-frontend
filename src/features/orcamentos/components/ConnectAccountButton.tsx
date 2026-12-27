@@ -1,6 +1,8 @@
 import { PluggyConnect } from "react-pluggy-connect";
 import Button from "@/components/ui/Button";
-import { usePluggyConnect } from "@/features/orcamentos/hooks/usePluggyConnect";
+import InstitutionPicker from "@/features/orcamentos/components/InstitutionPicker";
+import { INCLUDE_SANDBOX, usePluggyConnect } from "@/features/orcamentos/hooks/usePluggyConnect";
+import { getCurrentTheme } from "@/lib/theme";
 
 interface ConnectAccountButtonProps {
     /** Chamado após o item ser salvo com sucesso no backend, para recarregar a listagem. */
@@ -16,6 +18,10 @@ interface ConnectAccountButtonProps {
 export default function ConnectAccountButton({ onConnected, variant = "primary" }: ConnectAccountButtonProps) {
     const {
         connectToken,
+        institutions,
+        institutionId,
+        selectInstitution,
+        isWidgetOpen,
         isFetchingToken,
         isImporting,
         startConnect,
@@ -30,14 +36,18 @@ export default function ConnectAccountButton({ onConnected, variant = "primary" 
             <Button type="button" variant={variant} onClick={startConnect} disabled={isFetchingToken || isImporting}>
                 {isImporting ? "Importando..." : isFetchingToken ? "Conectando..." : "Conectar conta"}
             </Button>
-            {connectToken && (
+            {institutions && (
+                <InstitutionPicker institutions={institutions} onSelect={selectInstitution} onClose={handleClose} />
+            )}
+            {isWidgetOpen && connectToken && (
                 <PluggyConnect
                     connectToken={connectToken}
                     onSuccess={handleSuccess}
                     onError={handleError}
                     onLoadError={handleLoadError}
-                    // Bancos de teste da Pluggy, só quando habilitados no ambiente.
-                    includeSandbox={import.meta.env.VITE_PLUGGY_INCLUDE_SANDBOX === "true"}
+                    includeSandbox={INCLUDE_SANDBOX}
+                    selectedConnectorId={institutionId}
+                    theme={getCurrentTheme()}
                     onClose={handleClose}
                 />
             )}

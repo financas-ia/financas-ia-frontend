@@ -3,8 +3,12 @@ import { toast } from "react-toastify";
 import { notifyError } from "@/lib/notify";
 import type { PluggyConnectProps } from "react-pluggy-connect";
 import { isImportStillRunning, pluggyService } from "@/features/orcamentos/services/pluggy.service";
+import type { Institution } from "@/features/orcamentos/utils/institutions";
 
 type OnSuccessData = Parameters<NonNullable<PluggyConnectProps["onSuccess"]>>[0];
+/** Bancos de teste da Pluggy, só quando habilitados no ambiente. */
+export const INCLUDE_SANDBOX = import.meta.env.VITE_PLUGGY_INCLUDE_SANDBOX === "true";
+
 type OnErrorData = Parameters<NonNullable<PluggyConnectProps["onError"]>>[0];
 
 // Fica fora do componente: a importação continua mesmo que a pessoa troque de tela.
@@ -28,18 +32,24 @@ function subscribe(listener: () => void) {
  * `connectToken` no backend, controla a exibição do widget e persiste o item
  * criado (`POST /pluggy/save-item`) quando o usuário conclui a conexão.
  *
- * O componente de apresentação só precisa renderizar o `PluggyConnect`
- * enquanto `connectToken` existir, repassando os handlers abaixo.
+ * Antes da janela, o banco é escolhido numa tela do sistema (`institutions`).
+ * Se a lista não puder ser carregada, a janela abre direto, com a lista dela.
+ * O `PluggyConnect` é renderizado quando `isWidgetOpen`.
  */
 export function usePluggyConnect(onConnected: () => void) {
     const [connectToken, setConnectToken] = useState<string | null>(null);
     const [isFetchingToken, setIsFetchingToken] = useState(false);
+    const [institutions, setInstitutions] = useState<Institution[] | null>(null);
+    const [institutionId, setInstitutionId] = useState<number | undefined>(undefined);
     const isImporting = useSyncExternalStore(subscribe, () => importing);
 
     const startConnect = useCallback(async () => {
         setIsFetchingToken(true);
         try {
             const token = await pluggyService.getConnectToken();
+            const list = await pluggyService.listInstitutions(token, INCLUDE_SANDBOX).catch(() => []);
+            setInstitutionId(undefined);
+            setInstitutions(list.length > 0 ? list : null);
             setConnectToken(token);
         } catch {
             notifyError("Não foi possível iniciar a conexão com seu banco. Tente novamente.");
@@ -50,6 +60,13 @@ export function usePluggyConnect(onConnected: () => void) {
 
     const closeWidget = useCallback(() => {
         setConnectToken(null);
+        setInstitutions(null);
+    }, []);
+
+    /** Sai da escolha do banco e abre a janela; sem `id`, com a lista completa dela. */
+    const selectInstitution = useCallback((id?: number) => {
+        setInstitutionId(id);
+        setInstitutions(null);
     }, []);
 
     const handleSuccess = useCallback(
@@ -94,6 +111,10 @@ export function usePluggyConnect(onConnected: () => void) {
 
     return {
         connectToken,
+        institutions,
+        institutionId,
+        selectInstitution,
+        isWidgetOpen: connectToken !== null && institutions === null,
         isFetchingToken,
         isImporting,
         startConnect,

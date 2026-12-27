@@ -4,12 +4,14 @@ import Button from "@/components/ui/Button";
 import AccountCard from "@/features/orcamentos/components/AccountCard";
 import AccountsSkeleton from "@/features/orcamentos/components/AccountsSkeleton";
 import { useAccounts } from "@/features/orcamentos/hooks/useAccounts";
+import { splitAccounts } from "@/features/orcamentos/utils/accounts";
 import { getCurrentUser } from "@/lib/auth";
 
 export default function PrimaryAccountCard() {
     const { accounts, isLoading, error } = useAccounts();
     const navigate = useNavigate();
     const holderName = getCurrentUser()?.name ?? "—";
+    const primary = splitAccounts(accounts).active[0];
 
     return (
         <Card className="flex flex-col gap-3">
@@ -21,10 +23,12 @@ export default function PrimaryAccountCard() {
                 </div>
             ) : error ? (
                 <p className="text-sm text-(--color-muted)">Não foi possível carregar sua conta.</p>
-            ) : accounts.length === 0 ? (
+            ) : !primary ? (
                 <>
                     <p className="text-sm text-(--color-muted)">
-                        Você ainda não conectou nenhuma conta bancária.
+                        {accounts.length === 0
+                            ? "Você ainda não conectou nenhuma conta bancária."
+                            : "Nenhuma conta ativa no momento."}
                     </p>
                     <Button
                         type="button"
@@ -37,7 +41,7 @@ export default function PrimaryAccountCard() {
                 </>
             ) : (
                 <>
-                    <AccountCard account={accounts[0]} holderName={holderName} />
+                    <AccountCard account={primary} holderName={holderName} />
                     <Button
                         type="button"
                         variant="secondary"

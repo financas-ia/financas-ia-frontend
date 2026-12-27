@@ -49,6 +49,13 @@ export function getSyncErrorMessage(error: unknown): string {
     return "Não foi possível sincronizar. Tente novamente.";
 }
 
+export function getReconnectErrorMessage(error: unknown): string {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    if (status === 409) return "Esta conexão foi desconectada. Conecte o banco novamente.";
+    if (status === 404) return "Esta conexão não foi encontrada.";
+    return "Não foi possível iniciar a reconexão. Tente novamente.";
+}
+
 export function getDisconnectErrorMessage(error: unknown): string {
     if (axios.isAxiosError(error) && error.response?.status === 502) {
         return "O serviço de conexão bancária não respondeu. Nada foi alterado.";

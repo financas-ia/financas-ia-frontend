@@ -1,6 +1,11 @@
 import { AxiosError, type AxiosResponse } from "axios";
 import { describe, expect, it } from "vitest";
-import { describeConnection, getDisconnectErrorMessage, getSyncErrorMessage } from "@/features/bancos/utils/connection";
+import {
+    describeConnection,
+    getDisconnectErrorMessage,
+    getReconnectErrorMessage,
+    getSyncErrorMessage,
+} from "@/features/bancos/utils/connection";
 
 function failure(status: number, headers: Record<string, string> = {}) {
     return new AxiosError("erro", undefined, undefined, undefined, {
@@ -22,5 +27,15 @@ describe("conexões bancárias", () => {
         expect(getSyncErrorMessage(failure(429, { "retry-after": "90" }))).toContain("2 minutos");
         expect(getSyncErrorMessage(failure(409))).toContain("desconectada");
         expect(getDisconnectErrorMessage(failure(502))).toContain("Nada foi alterado");
+    });
+});
+
+describe("getReconnectErrorMessage", () => {
+    const httpError = (status: number) => ({ isAxiosError: true, response: { status } });
+
+    it("explica conexão desconectada e conexão inexistente", () => {
+        expect(getReconnectErrorMessage(httpError(409))).toContain("Conecte o banco novamente");
+        expect(getReconnectErrorMessage(httpError(404))).toContain("não foi encontrada");
+        expect(getReconnectErrorMessage(new Error("x"))).toContain("Tente novamente");
     });
 });

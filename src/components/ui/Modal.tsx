@@ -11,6 +11,12 @@ interface ModalProps {
 
 export default function Modal({ isOpen, onClose, children, titleId }: ModalProps) {
     const containerRef = useRef<HTMLDivElement>(null);
+    // Quem usa o modal costuma recriar `onClose` a cada renderização; guardado aqui,
+    // isso não devolve o foco ao modal enquanto a pessoa digita.
+    const onCloseRef = useRef(onClose);
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -21,7 +27,7 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
-                onClose();
+                onCloseRef.current();
                 return;
             }
 
@@ -50,7 +56,7 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
             document.body.style.overflow = previousOverflow;
             document.removeEventListener("keydown", handleKeyDown);
         };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -71,7 +77,7 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className="w-full max-w-md rounded-(--radius-lg) shadow-(--shadow-lg) outline-none animate-[modal-in_180ms_ease-out]"
+                className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-(--radius-lg) shadow-(--shadow-lg) outline-none animate-[modal-in_180ms_ease-out]"
             >
                 {children}
             </Card>

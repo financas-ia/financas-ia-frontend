@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { notifyError } from "@/lib/notify";
+import { getAmountRangeError } from "@/features/transacoes/utils/filters";
 import { transactionService } from "@/features/transacoes/services/transaction.service";
-import type { Transaction, TransactionFilters, TransactionType } from "@/features/transacoes/types/transaction";
+import type { Transaction, TransactionFilters, TransactionSource, TransactionType } from "@/features/transacoes/types/transaction";
 
 const PAGE_SIZE = 5;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -13,6 +14,11 @@ export interface TransactionFiltersState {
     dateFrom: string;
     dateTo: string;
     search: string;
+    accountId: string;
+    source: TransactionSource | "todas";
+    /** Strings da máscara de moeda; "" quando vazio. */
+    minAmount: string;
+    maxAmount: string;
 }
 
 const EMPTY_FILTERS: TransactionFiltersState = {
@@ -21,6 +27,10 @@ const EMPTY_FILTERS: TransactionFiltersState = {
     dateFrom: "",
     dateTo: "",
     search: "",
+    accountId: "",
+    source: "todas",
+    minAmount: "",
+    maxAmount: "",
 };
 
 export function useTransactions() {
@@ -31,17 +41,27 @@ export function useTransactions() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    // A busca só é enviada quando a digitação para.
-    const [search, setSearch] = useState(filters.search);
+    // Busca e valores só são enviados quando a digitação para.
+    const [typed, setTyped] = useState({ search: "", minAmount: "", maxAmount: "" });
     useEffect(() => {
-        const timer = setTimeout(() => setSearch(filters.search), SEARCH_DEBOUNCE_MS);
+        const next = { search: filters.search, minAmount: filters.minAmount, maxAmount: filters.maxAmount };
+        const timer = setTimeout(
+            () => setTyped((prev) =>
+                prev.search === next.search && prev.minAmount === next.minAmount && prev.maxAmount === next.maxAmount
+                    ? prev
+                    : next
+            ),
+            SEARCH_DEBOUNCE_MS
+        );
         return () => clearTimeout(timer);
-    }, [filters.search]);
+    }, [filters.search, filters.minAmount, filters.maxAmount]);
 
     /** Só a resposta do pedido mais recente vale. */
     const latestRequest = useRef(0);
-    const { type, categoryId, dateFrom, dateTo } = filters;
-    const isRangeInvalid = Boolean(dateFrom && dateTo && dateFrom > dateTo);
+    const { type, categoryId, dateFrom, dateTo, accountId, source } = filters;
+    const { search, minAmount, maxAmount } = typed;
+    const isRangeInvalid =
+        Boolean(dateFrom && dateTo && dateFrom > dateTo) || getAmountRangeError(minAmount, maxAmount) !== undefined;
 
     const fetchList = useCallback(async () => {
         const request = ++latestRequest.current;
@@ -60,6 +80,10 @@ export function useTransactions() {
                 startDate: dateFrom || undefined,
                 endDate: dateTo || undefined,
                 search: search || undefined,
+                accountId: accountId || undefined,
+                source: source === "todas" ? undefined : source,
+                minAmount: minAmount ? Number(minAmount) : undefined,
+                maxAmount: maxAmount ? Number(maxAmount) : undefined,
                 page,
                 pageSize: PAGE_SIZE,
             };
@@ -79,7 +103,7 @@ export function useTransactions() {
         } finally {
             if (request === latestRequest.current) setIsLoading(false);
         }
-    }, [type, categoryId, dateFrom, dateTo, isRangeInvalid, search, page]);
+    }, [type, categoryId, dateFrom, dateTo, isRangeInvalid, search, accountId, source, minAmount, maxAmount, page]);
 
     useEffect(() => {
         // Efeito de busca de dados ao montar/mudar filtros e página; o
@@ -94,7 +118,11 @@ export function useTransactions() {
         Boolean(filters.categoryId) ||
         Boolean(filters.dateFrom) ||
         Boolean(filters.dateTo) ||
-        Boolean(filters.search);
+        Boolean(filters.search) ||
+        Boolean(filters.accountId) ||
+        filters.source !== "todas" ||
+        Boolean(filters.minAmount) ||
+        Boolean(filters.maxAmount);
 
     const updateFilters = (patch: Partial<TransactionFiltersState>) => {
         setFilters((prev) => ({ ...prev, ...patch }));

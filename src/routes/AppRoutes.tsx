@@ -13,6 +13,7 @@ import DashboardPage from '@/features/dashboard/pages/DashboardPage'
 import PrevisaoPage from '@/features/previsao/pages/PrevisaoPage'
 import InsightsPage from '@/features/insights/pages/InsightsPage'
 import InvestimentosPage from '@/features/investimentos/pages/InvestimentosPage'
+import ConversaPage from '@/features/investimentos/pages/ConversaPage'
 import BancosPage from '@/features/bancos/pages/BancosPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
 import EducacaoPage from '@/features/educacao/pages/EducacaoPage'
@@ -51,7 +52,10 @@ export default function AppRoutes() {
           <Route path="/orcamentos" element={<OrcamentosPage />} />
           <Route path="/previsao" element={<PrevisaoPage />} />
           <Route path="/insights" element={<InsightsPage />} />
-          <Route path="/investimentos" element={<InvestimentosPage />} />
+          <Route path="/investimentos" element={<InvestimentosPage />}>
+            <Route index element={<Navigate to="conversa" replace />} />
+            <Route path="conversa" element={<ConversaPage />} />
+          </Route>
           <Route path="/educacao" element={<EducacaoPage />} />
           <Route path="/educacao/:id" element={<ArtigoPage />} />
           <Route path="/chatbot" element={<ChatbotPage />} />

@@ -45,3 +45,12 @@ export function getTooManyAttemptsMessage(error: unknown): string | null {
     }
     return "Muitas tentativas. Tente novamente mais tarde.";
 }
+
+/** Erro de login que não é de limite nem de e-mail não confirmado. */
+export function getLoginErrorMessage(error: unknown): string {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    if (axios.isAxiosError(error) && (status === undefined || status >= 500)) {
+        return "Servidor indisponível no momento. Tente novamente em instantes.";
+    }
+    return getApiErrorMessage(error, "E-mail ou senha incorretos");
+}

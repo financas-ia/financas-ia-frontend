@@ -5,6 +5,7 @@ import Chip from "@/components/ui/Chip";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
+import { useCategorySuggestion } from "@/features/transacoes/hooks/useCategorySuggestion";
 import { useCategories } from "@/features/transacoes/hooks/useCategories";
 import { getCategoryIcon } from "@/lib/icons";
 import { useTransactionForm } from "@/features/transacoes/hooks/useTransactionForm";
@@ -37,10 +38,17 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
 
     const selectedCategory = categories.find((category) => category.id === values.categoryId);
     const otherFieldsDisabled = isPluggy || isSubmitting;
+    const options = selectableCategories(categories, values.type, transaction);
+    const suggestion = useCategorySuggestion(values.description, values.type);
+    // Só em lançamento novo, e apenas uma categoria que o formulário aceitaria.
+    const suggested = transaction
+        ? undefined
+        : options.find((category) => category.id === suggestion.suggestedId && category.id !== values.categoryId);
 
     const handleTypeChange = (type: "CREDIT" | "DEBIT") => {
         if (otherFieldsDisabled) return;
         handleChange("type", type);
+        if (!transaction) void suggestion.request(type);
         if (selectedCategory && !isCategoryCompatible(selectedCategory, type)) handleChange("categoryId", "");
     };
 
@@ -139,7 +147,10 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     type="text"
                     value={values.description}
                     onChange={(e) => handleChange("description", e.target.value)}
-                    onBlur={() => handleBlur("description")}
+                    onBlur={() => {
+                        handleBlur("description");
+                        if (!transaction) void suggestion.request();
+                    }}
                     error={errors.description}
                     disabled={otherFieldsDisabled}
                     wrapperClassName="flex flex-col gap-[5px] w-full"
@@ -159,7 +170,7 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                             wrapperClassName="w-full"
                             options={[
                                 { value: "", label: "Selecione uma categoria" },
-                                ...selectableCategories(categories, values.type, transaction).map((category) => ({
+                                ...options.map((category) => ({
                                     value: category.id,
                                     label: category.name,
                                 })),
@@ -172,6 +183,17 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                             return <Icon key={category.id} className="w-5 h-5 mb-[12px] text-(--color-primary) shrink-0" aria-hidden="true" />;
                         })}
                 </div>
+
+                {suggested && (
+                    <div role="status" className="flex items-center justify-between gap-3 text-sm text-(--color-muted)">
+                        <span>
+                            Sugestão: <strong className="text-(--color-dark)">{suggested.name}</strong>
+                        </span>
+                        <Button type="button" variant="secondary" onClick={() => handleChange("categoryId", suggested.id)}>
+                            Usar
+                        </Button>
+                    </div>
+                )}
 
                 <Input
                     id={FIELD_ID.date}

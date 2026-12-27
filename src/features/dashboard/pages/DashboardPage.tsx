@@ -9,6 +9,7 @@ import BudgetUsageCard from "@/features/dashboard/components/BudgetUsageCard";
 import DashboardSkeleton from "@/features/dashboard/components/DashboardSkeleton";
 import DashboardErrorState from "@/features/dashboard/components/DashboardErrorState";
 import DashboardEmptyState from "@/features/dashboard/components/DashboardEmptyState";
+import { getGreeting, getMonthHeadline } from "@/features/dashboard/utils/greeting";
 import { getCurrentUser } from "@/lib/auth";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -51,8 +52,8 @@ export default function DashboardPage() {
     return (
         <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
             <div className="flex flex-col gap-1">
-                <h1 className="text-2xl font-medium text-(--color-dark)">Olá, {firstName} 👋</h1>
-                <p className="text-sm text-(--color-muted)">Aqui está o resumo financeiro do seu mês.</p>
+                <h1 className="text-2xl font-medium text-(--color-dark)">{getGreeting(firstName)}</h1>
+                <p className="text-sm text-(--color-muted)">{getMonthHeadline(isLoading || error ? null : data)}</p>
             </div>
             {renderContent()}
         </div>

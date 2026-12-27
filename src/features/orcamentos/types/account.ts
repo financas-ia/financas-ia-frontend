@@ -10,6 +10,8 @@ export interface AccountResponseDTO {
     name: string;
     institutionName: string;
     institutionImageUrl: string | null;
+    /** `false` quando a conta foi removida, desconectada ou deixou de ser suportada. */
+    active?: boolean;
 }
 
 /** Página no formato padrão do Spring Data (`Page<T>`). */

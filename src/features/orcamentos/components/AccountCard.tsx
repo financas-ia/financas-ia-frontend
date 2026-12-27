@@ -11,7 +11,14 @@ interface AccountCardProps {
 export default function AccountCard({ account, holderName }: AccountCardProps) {
     // Em cartão, o valor informado é o da fatura, não um saldo disponível.
     const isCreditCard = account.type === "CREDIT";
-    const gradient = getAccountGradient(account.id || account.pluggyAcountId || account.name);
+    const isInactive = account.active === false;
+    // Conta inativa fica neutra: o valor é o último recebido, não o atual.
+    const gradient = isInactive
+        ? "from-neutral-600 to-neutral-700"
+        : getAccountGradient(account.id || account.pluggyAcountId || account.name);
+    const balanceLabel = isCreditCard
+        ? isInactive ? "Última fatura" : "Fatura atual"
+        : isInactive ? "Último saldo" : "Saldo";
 
     return (
         <div
@@ -19,10 +26,14 @@ export default function AccountCard({ account, holderName }: AccountCardProps) {
         >
             <div className="flex items-start justify-between">
                 <div>
-                    <p className="text-xs uppercase tracking-wide text-white/70">{isCreditCard ? "Fatura atual" : "Saldo"}</p>
+                    <p className="text-xs uppercase tracking-wide text-white/70">{balanceLabel}</p>
                     <p className="text-2xl font-medium">{formatCurrencyBRL(account.balance)}</p>
                 </div>
-                <CreditCard className="w-8 h-8 text-white/80" aria-hidden="true" />
+                {isInactive ? (
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium">Inativa</span>
+                ) : (
+                    <CreditCard className="w-8 h-8 text-white/80" aria-hidden="true" />
+                )}
             </div>
 
             <div className="flex flex-col gap-1">

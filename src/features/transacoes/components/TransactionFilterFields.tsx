@@ -2,9 +2,12 @@ import { Search } from "lucide-react";
 import Chip from "@/components/ui/Chip";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
+import { useAccounts } from "@/features/orcamentos/hooks/useAccounts";
 import { useCategories } from "@/features/transacoes/hooks/useCategories";
 import type { TransactionFiltersState } from "@/features/transacoes/hooks/useTransactions";
-import type { TransactionType } from "@/features/transacoes/types/transaction";
+import type { TransactionSource, TransactionType } from "@/features/transacoes/types/transaction";
+import { getAmountRangeError } from "@/features/transacoes/utils/filters";
+import { formatCurrencyInputDisplay, maskCurrencyInput } from "@/lib/currencyMask";
 
 interface TransactionFilterFieldsProps {
     filters: TransactionFiltersState;
@@ -17,8 +20,21 @@ const TYPE_OPTIONS: { value: TransactionType | "todos"; label: string; tone?: "s
     { value: "DEBIT", label: "Despesas", tone: "danger" },
 ];
 
+const SOURCE_OPTIONS = [
+    { value: "todas", label: "Todas as origens" },
+    { value: "MANUAL", label: "Manual" },
+    { value: "PLUGGY", label: "Importada do banco" },
+];
+
+const AMOUNT_FIELDS = [
+    { name: "minAmount", label: "Valor mínimo" },
+    { name: "maxAmount", label: "Valor máximo" },
+] as const;
+
 export default function TransactionFilterFields({ filters, onChange }: TransactionFilterFieldsProps) {
     const { categories } = useCategories();
+    // Sem contas (ou se a lista falhar), o campo não aparece e os demais filtros seguem valendo.
+    const { accounts } = useAccounts();
 
     return (
         <>
@@ -51,6 +67,56 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
                     ]}
                 />
             </div>
+
+            {accounts.length > 0 && (
+                <div className="flex-1 min-w-[180px]">
+                    <Select
+                        name="accountId"
+                        label="Conta"
+                        value={filters.accountId}
+                        onChange={(e) => onChange({ accountId: e.target.value })}
+                        wrapperClassName="w-full"
+                        options={[
+                            { value: "", label: "Todas as contas" },
+                            ...accounts.map((account) => ({
+                                value: account.id,
+                                label: `${account.institutionName} · ${account.name}${account.active === false ? " (inativa)" : ""}`,
+                            })),
+                        ]}
+                    />
+                </div>
+            )}
+
+            <div className="flex-1 min-w-[170px]">
+                <Select
+                    name="source"
+                    label="Origem"
+                    value={filters.source}
+                    onChange={(e) => onChange({ source: e.target.value as TransactionSource | "todas" })}
+                    wrapperClassName="w-full"
+                    options={SOURCE_OPTIONS}
+                />
+            </div>
+
+            {AMOUNT_FIELDS.map((field) => (
+                <div key={field.name} className="flex-1 min-w-[150px]">
+                    <Input
+                        name={field.name}
+                        label={field.label}
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="R$ 0,00"
+                        value={formatCurrencyInputDisplay(filters[field.name])}
+                        onChange={(e) => onChange({ [field.name]: maskCurrencyInput(e.target.value) })}
+                        error={
+                            field.name === "maxAmount"
+                                ? getAmountRangeError(filters.minAmount, filters.maxAmount)
+                                : undefined
+                        }
+                        wrapperClassName="flex flex-col gap-[5px] w-full"
+                    />
+                </div>
+            ))}
 
             <div className="flex-1 min-w-[150px]">
                 <Input

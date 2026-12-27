@@ -5,6 +5,7 @@ import ForgotPage from '@/features/auth/pages/ForgotPage'
 import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage'
 import CheckEmailPage from '@/features/auth/pages/CheckEmailPage'
 import ProtectedRoute from '@/routes/ProtectedRoute'
+import { isAuthenticated } from '@/lib/auth'
 import RequireAdmin from '@/routes/RequireAdmin'
 import AppLayout from '@/components/layout/AppLayout'
 import AuthLayout from '@/components/layout/AuthLayout'
@@ -30,7 +31,7 @@ export default function AppRoutes() {
   return (
     <Routes>
       {/*Redirecionamento Inicial*/}
-      <Route path="/" element={<Navigate to="/login" />} />
+      <Route path="/" element={<Navigate to={isAuthenticated() ? "/dashboard" : "/login"} replace />} />
 
       {/*Rotas Públicas*/}
       <Route element={<AuthLayout />}>

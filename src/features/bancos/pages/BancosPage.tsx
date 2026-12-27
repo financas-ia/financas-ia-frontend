@@ -5,6 +5,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import ReconnectButton from "@/features/bancos/components/ReconnectButton";
 import { connectionsService, type Connection } from "@/features/bancos/services/connections.service";
 import {
     describeConnection,
@@ -130,7 +131,7 @@ export default function BancosPage() {
                                 </div>
                                 {state.needsAccess && (
                                     <p className="text-sm text-(--color-muted)">
-                                        Este banco pede um novo acesso. A reconexão ainda não está disponível pelo app.
+                                        Este banco pede um novo acesso. Reconecte para voltar a importar os lançamentos.
                                     </p>
                                 )}
                                 {state.canDisconnect && (
@@ -143,7 +144,7 @@ export default function BancosPage() {
                                         >
                                             Desconectar
                                         </Button>
-                                        {state.canSync && (
+                                        {state.canSync && !state.needsAccess && (
                                             <Button
                                                 type="button"
                                                 aria-label={`Sincronizar ${name}`}
@@ -152,6 +153,13 @@ export default function BancosPage() {
                                             >
                                                 {syncingId === connection.id ? "Sincronizando..." : "Sincronizar"}
                                             </Button>
+                                        )}
+                                        {state.needsAccess && state.canSync && (
+                                            <ReconnectButton
+                                                connectionId={connection.id}
+                                                bankName={name}
+                                                onFinished={() => void load()}
+                                            />
                                         )}
                                     </div>
                                 )}

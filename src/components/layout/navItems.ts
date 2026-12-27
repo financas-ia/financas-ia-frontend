@@ -3,7 +3,9 @@ import {
     BarChart,
     BookOpen,
     Home,
+    Lightbulb,
     MessageSquare,
+    TrendingUp,
     Wallet,
     type LucideIcon,
 } from "lucide-react";
@@ -20,6 +22,8 @@ export const NAV_ITEMS: NavItem[] = [
     { to: "/dashboard", label: "Dashboard", icon: Home },
     { to: "/transacoes", label: "Transações", icon: ArrowLeftRight },
     { to: "/orcamentos", label: "Orçamentos", icon: Wallet },
+    { to: "/previsao", label: "Previsão", icon: TrendingUp },
+    { to: "/insights", label: "Insights", icon: Lightbulb },
     { to: "/educacao", label: "Educação", icon: BookOpen },
     { to: "/chatbot", label: "Chatbot", icon: MessageSquare },
     { to: "/admin", label: "Painel Admin", icon: BarChart, adminOnly: true },

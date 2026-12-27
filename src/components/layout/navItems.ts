@@ -3,6 +3,7 @@ import {
     BarChart,
     BookOpen,
     Home,
+    Landmark,
     Lightbulb,
     MessageSquare,
     TrendingUp,
@@ -21,6 +22,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
     { to: "/dashboard", label: "Dashboard", icon: Home },
     { to: "/transacoes", label: "Transações", icon: ArrowLeftRight },
+    { to: "/bancos", label: "Bancos", icon: Landmark },
     { to: "/orcamentos", label: "Orçamentos", icon: Wallet },
     { to: "/previsao", label: "Previsão", icon: TrendingUp },
     { to: "/insights", label: "Insights", icon: Lightbulb },

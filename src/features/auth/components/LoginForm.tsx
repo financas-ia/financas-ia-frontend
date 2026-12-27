@@ -29,6 +29,7 @@ export default function LoginForm() {
         return (
             <>
                 <AuthHeader
+                    className="mt-8"
                     title="Confirme que é você"
                     subtitle={`Enviamos um código de 6 dígitos para ${formData.email}. Ele vale por 10 minutos.`}
                 />
@@ -63,6 +64,7 @@ export default function LoginForm() {
     return (
         <>
             <AuthHeader
+                className="mt-8"
                 title="Bem-vindo de volta"
                 subtitle="Entre com seu e-mail e senha para acessar o PredictIA."
             />

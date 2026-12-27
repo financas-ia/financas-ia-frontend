@@ -10,6 +10,7 @@ interface ConfirmModalProps {
     description: ReactNode;
     confirmLabel?: string;
     cancelLabel?: string;
+    confirmingLabel?: string;
     isConfirming?: boolean;
     onConfirm: () => void;
     onCancel: () => void;
@@ -21,6 +22,7 @@ export default function ConfirmModal({
     description,
     confirmLabel = "Excluir",
     cancelLabel = "Cancelar",
+    confirmingLabel = "Excluindo...",
     isConfirming = false,
     onConfirm,
     onCancel,
@@ -45,7 +47,7 @@ export default function ConfirmModal({
                         onClick={onConfirm}
                         disabled={isConfirming}
                     >
-                        {isConfirming ? "Excluindo..." : confirmLabel}
+                        {isConfirming ? confirmingLabel : confirmLabel}
                     </Button>
                 </div>
             </div>

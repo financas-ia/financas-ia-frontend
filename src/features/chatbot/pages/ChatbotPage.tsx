@@ -1,7 +1,9 @@
 import { PiggyBank, Receipt, Target, TrendingUp } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import ChatPanel from "@/features/chatbot/components/ChatPanel";
+import ClearHistoryButton from "@/features/chatbot/components/ClearHistoryButton";
 import { useChat } from "@/features/chatbot/hooks/useChat";
+import { chatService } from "@/features/chatbot/services/chat.service";
 
 const SUGGESTIONS = [
     { text: "Quanto gastei esse mês?", hint: "Total e principais categorias", icon: Receipt },
@@ -20,7 +22,17 @@ export default function ChatbotPage() {
             subtitle="Responde sobre seus lançamentos e orçamento"
             emptyText="Escolha uma pergunta ou escreva a sua."
             suggestions={SUGGESTIONS}
-            action={<Badge variant="default">Beta</Badge>}
+            action={
+                <div className="flex items-center gap-2">
+                    <Badge variant="default">Beta</Badge>
+                    <ClearHistoryButton
+                        clear={chatService.clearHistory}
+                        onCleared={chat.reset}
+                        disabled={chat.isSending}
+                        description="A conversa com o assistente será apagada. A sobre investimentos continua."
+                    />
+                </div>
+            }
         />
     );
 }

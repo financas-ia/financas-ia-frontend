@@ -30,6 +30,11 @@ function getChatErrorMessage(error: unknown): string {
 }
 
 export const chatService = {
+    /** Apaga a memória de conversa do assistente no servidor. */
+    clearHistory: async (): Promise<void> => {
+        await api.delete("/ia/chat");
+    },
+
     /** Envia a mensagem do usuário para o assistente e devolve o texto da resposta. */
     sendMessage: async (text: string): Promise<string> => {
         try {

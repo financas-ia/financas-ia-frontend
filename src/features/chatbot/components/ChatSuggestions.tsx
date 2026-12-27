@@ -1,21 +1,21 @@
-import { PiggyBank, Receipt, Target, TrendingUp } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-const SUGGESTIONS = [
-    { text: "Quanto gastei esse mês?", hint: "Total e principais categorias", icon: Receipt },
-    { text: "Como economizar mais?", hint: "Ideias a partir dos seus gastos", icon: PiggyBank },
-    { text: "Resumo do meu orçamento", hint: "Quanto já foi usado e quanto resta", icon: Target },
-    { text: "Onde meus gastos aumentaram?", hint: "Comparação com o mês anterior", icon: TrendingUp },
-] as const;
+export interface ChatSuggestion {
+    text: string;
+    hint: string;
+    icon: LucideIcon;
+}
 
 interface ChatSuggestionsProps {
+    suggestions: readonly ChatSuggestion[];
     onSelect: (text: string) => void;
     disabled?: boolean;
 }
 
-export default function ChatSuggestions({ onSelect, disabled }: ChatSuggestionsProps) {
+export default function ChatSuggestions({ suggestions, onSelect, disabled }: ChatSuggestionsProps) {
     return (
         <div className="grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
-            {SUGGESTIONS.map(({ text, hint, icon: Icon }) => (
+            {suggestions.map(({ text, hint, icon: Icon }) => (
                 <button
                     key={text}
                     type="button"

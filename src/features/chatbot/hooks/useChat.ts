@@ -4,20 +4,20 @@ import { chatService } from "@/features/chatbot/services/chat.service";
 import type { ChatMessage } from "@/features/chatbot/types/chat";
 
 /**
- * Estado e ações da conversa com o Assistente Financeiro (RF-09).
+ * Estado e ações de uma conversa (RF-09); `send` define com qual serviço se fala.
  *
  * A conversa é sempre a do usuário autenticado no token: o backend isola o
  * histórico no servidor, então o hook não precisa gerar nem controlar
  * nenhum identificador de sessão.
  */
-export function useChat() {
+export function useChat(send: (text: string) => Promise<string> = chatService.sendMessage) {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [isSending, setIsSending] = useState(false);
 
     const requestAssistantReply = useCallback(async (userMessageId: string, text: string) => {
         setIsSending(true);
         try {
-            const replyContent = await chatService.sendMessage(text);
+            const replyContent = await send(text);
             const reply: ChatMessage = {
                 id: crypto.randomUUID(),
                 role: "assistant",
@@ -42,7 +42,7 @@ export function useChat() {
         } finally {
             setIsSending(false);
         }
-    }, []);
+    }, [send]);
 
     const sendMessage = useCallback(
         (text: string) => {
@@ -76,6 +76,9 @@ export function useChat() {
         [messages, isSending, requestAssistantReply]
     );
 
+    /** Limpa a conversa exibida. */
+    const reset = useCallback(() => setMessages([]), []);
+
     const lastAssistantMessage = [...messages].reverse().find((message) => message.role === "assistant") ?? null;
 
     return {
@@ -84,6 +87,7 @@ export function useChat() {
         isEmpty: messages.length === 0,
         sendMessage,
         retryMessage,
+        reset,
         lastAssistantMessage,
     };
 }

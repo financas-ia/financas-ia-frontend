@@ -8,10 +8,11 @@ interface ChatComposerProps {
     onChange: (value: string) => void;
     onSend: () => void;
     disabled: boolean;
+    placeholder?: string;
 }
 
 /** Campo que cresce com o texto: Enter envia, Shift+Enter quebra a linha. */
-export default function ChatComposer({ value, onChange, onSend, disabled }: ChatComposerProps) {
+export default function ChatComposer({ value, onChange, onSend, disabled, placeholder = "Pergunte sobre suas finanças..." }: ChatComposerProps) {
     const ref = useRef<HTMLTextAreaElement>(null);
 
     useLayoutEffect(() => {
@@ -45,7 +46,7 @@ export default function ChatComposer({ value, onChange, onSend, disabled }: Chat
                     onKeyDown={handleKeyDown}
                     aria-label="Digite sua mensagem"
                     aria-describedby="chat-hint"
-                    placeholder="Pergunte sobre suas finanças..."
+                    placeholder={placeholder}
                     className="min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-(--color-dark) outline-none placeholder:text-(--color-muted)"
                 />
                 <button

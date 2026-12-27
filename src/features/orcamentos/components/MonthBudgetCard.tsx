@@ -2,9 +2,8 @@ import { useState, type FormEvent } from "react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import ProgressBar from "@/components/ui/ProgressBar";
+import BudgetProgress from "@/components/ui/BudgetProgress";
 import { useMonthBudget } from "@/features/orcamentos/hooks/useMonthBudget";
-import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
 import { formatCurrencyInputDisplay, maskCurrencyInput } from "@/lib/currencyMask";
 
 export default function MonthBudgetCard() {
@@ -83,19 +82,9 @@ export default function MonthBudgetCard() {
             );
         }
 
-        const percent = (monthExpenses / monthBudget) * 100;
-
         return (
             <>
-                <p className="text-sm text-(--color-muted)">
-                    {formatCurrencyBRL(monthExpenses)} gasto de {formatCurrencyBRL(monthBudget)}
-                </p>
-                <ProgressBar
-                    percent={percent}
-                    variant={percent >= 100 ? "danger" : "primary"}
-                    aria-label="Percentual do orçamento do mês já utilizado"
-                    valueText={percent > 100 ? `${Math.round(percent)}%` : undefined}
-                />
+                <BudgetProgress spent={monthExpenses} budget={monthBudget} />
                 <Button type="button" variant="secondary" className="self-start" onClick={startEditing}>
                     Editar orçamento
                 </Button>

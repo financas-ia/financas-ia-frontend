@@ -21,7 +21,7 @@ export default function VerifyEmailForm() {
     if (status === "verifying") {
         return (
             <>
-                <AuthHeader title="Confirmando seu e-mail" subtitle="Só um instante…" />
+                <AuthHeader className="mt-8" title="Confirmando seu e-mail" subtitle="Só um instante…" />
                 <div className="mt-8 flex justify-center">
                     <Loader2 size={32} className="animate-spin text-(--color-primary)" aria-hidden />
                 </div>
@@ -33,6 +33,7 @@ export default function VerifyEmailForm() {
         return (
             <>
                 <AuthHeader
+                    className="mt-8"
                     title="E-mail confirmado!"
                     subtitle="Sua conta já está verificada. Você já pode entrar normalmente."
                 />
@@ -61,7 +62,7 @@ export default function VerifyEmailForm() {
 
     return (
         <>
-            <AuthHeader title={title} subtitle={subtitle} />
+            <AuthHeader className="mt-8" title={title} subtitle={subtitle} />
             <div className="mt-6 flex justify-center">
                 <XCircle size={40} className="text-(--color-danger-text)" aria-hidden />
             </div>

@@ -7,11 +7,6 @@ export function formatMonthYear(monthYear: string): string {
     return new Date(year, month - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 }
 
-/** O texto pode vir com marcação Markdown, que a tela não interpreta. */
-export function toPlainText(text: string): string {
-    return text.replace(/\*\*|__/g, "").replace(/^#{1,6}\s+/gm, "").replace(/^\s*[*-]\s+/gm, "• ");
-}
-
 export function getGenerateErrorMessage(error: unknown, now = new Date()): string {
     const response = axios.isAxiosError<{ message?: string }>(error) ? error.response : undefined;
     if (response?.status === 409) {

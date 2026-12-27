@@ -19,6 +19,9 @@
     --color-danger-text: #B91C1C;
     --color-warning: #D97706;
     --color-warning-text: #B45309;
+    /* Séries de receita e despesa nos gráficos; par conferido para daltonismo. */
+    --color-chart-income: #0E9F6E;
+    --color-chart-expense: #E8590C;
     --color-border: #E3DFEE;
     /* Camada de superfície neutra intermediária, entre --color-background e
        --color-surface — usada em blocos decorativos (ex. ícone de destaque
@@ -89,6 +92,8 @@
     --color-success-text: #4ADE80;
     --color-danger-text: #F87171;
     --color-warning-text: #FBBF24;
+    --color-chart-income: #199E70;
+    --color-chart-expense: #D95926;
     --color-border: #332C40;
     --color-surface-sunken: #2C2638;
 
@@ -193,6 +198,45 @@
     to { opacity: 1; transform: none; }
   }
 
+  /* Entrada leve dos blocos de cada tela, em sequência curta. */
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  .animate-rise {
+    animation: rise-in 240ms ease-out backwards;
+  }
+
+  .animate-grow {
+    transform-origin: left;
+    animation: grow-x 500ms ease-out backwards;
+  }
+
+  main > div > *:not([role="dialog"]) {
+    animation: rise-in 280ms ease-out backwards;
+  }
+
+  main > div > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+
+  main > div > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+
+  main > div > :nth-child(n + 4) {
+    animation-delay: 150ms;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     /* A barra de tempo do toast fica de fora: o fechamento automático depende
        do fim da animação dela. */
@@ -200,6 +244,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;

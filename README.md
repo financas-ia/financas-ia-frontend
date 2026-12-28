@@ -25,12 +25,27 @@ A aplicação lê variáveis de ambiente de um arquivo `.env` na raiz (não vers
 ```bash
 VITE_API_URL=http://localhost:8080
 VITE_PRISMIC_REPOSITORY_NAME=predictia
+VITE_PLUGGY_INCLUDE_SANDBOX=false
 ```
 
 | Variável | Uso |
 |---|---|
 | `VITE_API_URL` | URL base da API backend, consumida em `src/services/api.ts` |
 | `VITE_PRISMIC_REPOSITORY_NAME` | Nome do repositório Prismic usado pela Educação Financeira (`src/features/educacao/services/educacao.service.ts`); assume `predictia` quando ausente |
+| `VITE_PLUGGY_INCLUDE_SANDBOX` | Com `true`, mostra os bancos de teste da Pluggy (Pluggy Bank) em **Conectar conta**. Qualquer outro valor os esconde |
+
+### Bancos de teste da Pluggy
+
+As variáveis `VITE_*` entram no build: depois de mudar o valor no Netlify, faça um **novo deploy**.
+
+Antes de abrir o sistema a usuários reais, volte `VITE_PLUGGY_INCLUDE_SANDBOX` para `false`.
+
+Credenciais públicas do Pluggy Bank, conforme a [documentação da Pluggy](https://docs.pluggy.ai/docs/sandbox):
+
+| Usuário | Senha | Resultado |
+|---|---|---|
+| `user-ok` | `password-ok` | Conecta e importa (código `123456`, se pedido) |
+| `user-locked` | `password-ok` | Falha de login, para testar **Reconectar** |
 
 ## Como rodar
 

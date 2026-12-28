@@ -27,7 +27,7 @@ export default function ArtigoPage() {
                 )}
                 <div className="flex flex-col gap-4 p-4 md:p-8">
                     <div className="flex flex-col gap-2">
-                        <h1 className="text-2xl md:text-3xl font-semibold text-(--color-dark)">{data.title}</h1>
+                        <h1 className="text-2xl md:text-3xl font-medium text-(--color-dark)">{data.title}</h1>
                         <div className="flex items-center gap-3">
                             <span className="text-sm text-(--color-muted)">{formatDateBR(data.publishedAt)}</span>
                             <Badge variant="default">{data.readingTimeMinutes} min de leitura</Badge>

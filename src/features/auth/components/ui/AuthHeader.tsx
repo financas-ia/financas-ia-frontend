@@ -11,7 +11,7 @@ export interface AuthHeaderProps {
 export default function AuthHeader({ title, subtitle, stepKey, className = "" }: AuthHeaderProps) {
     return (
         <div key={stepKey} className={`animate-[auth-rise_400ms_var(--ease-out-expo)_both] ${className}`}>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-(--color-dark)">{title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-medium tracking-tight leading-tight text-(--color-dark)">{title}</h1>
             <p className="mt-2 text-base leading-relaxed text-(--color-muted)">{subtitle}</p>
         </div>
     );

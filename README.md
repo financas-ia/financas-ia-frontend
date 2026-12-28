@@ -45,7 +45,7 @@ Credenciais públicas do Pluggy Bank, conforme a [documentação da Pluggy](http
 | Usuário | Senha | Resultado |
 |---|---|---|
 | `user-ok` | `password-ok` | Conecta e importa (código `123456`, se pedido) |
-| `user-locked` | `password-ok` | Falha de login, para testar **Reconectar** |
+| `user-locked` | `password-ok` | Conta bloqueada: a Pluggy recusa e nenhuma conexão é criada, por isso não serve para testar **Reconectar** |
 
 ## Como rodar
 

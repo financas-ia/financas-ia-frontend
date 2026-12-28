@@ -9,9 +9,11 @@ interface ModalProps {
     titleId?: string;
     /** `panel`: lateral no computador e folha quase em tela cheia no celular. */
     variant?: "center" | "panel";
+    /** No computador, o painel ocupa a tela inteira. */
+    expanded?: boolean;
 }
 
-export default function Modal({ isOpen, onClose, children, titleId, variant = "center" }: ModalProps) {
+export default function Modal({ isOpen, onClose, children, titleId, variant = "center", expanded = false }: ModalProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     // Quem usa o modal costuma recriar `onClose` a cada renderização; guardado aqui,
     // isso não devolve o foco ao modal enquanto a pessoa digita.
@@ -84,7 +86,7 @@ export default function Modal({ isOpen, onClose, children, titleId, variant = "c
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className={`w-full max-w-md shadow-(--shadow-lg) outline-none animate-[modal-in_180ms_ease-out] ${
+                className={`w-full ${expanded ? "max-w-none" : "max-w-md"} shadow-(--shadow-lg) outline-none animate-[modal-in_180ms_ease-out] ${
                     variant === "panel"
                         ? "flex h-[92dvh] flex-col !rounded-b-none !px-0 !pt-0 !pb-[env(safe-area-inset-bottom)] md:h-dvh md:!rounded-none"
                         : "max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-(--radius-lg)"

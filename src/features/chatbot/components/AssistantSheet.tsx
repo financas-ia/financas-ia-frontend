@@ -1,4 +1,5 @@
-import { X } from "lucide-react";
+import { useState } from "react";
+import { Maximize2, Minimize2, X } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import ChatPanel from "@/features/chatbot/components/ChatPanel";
 import ClearHistoryButton from "@/features/chatbot/components/ClearHistoryButton";
@@ -25,10 +26,14 @@ interface AssistantSheetProps {
 export default function AssistantSheet({ isOpen, onClose, subject, onSubjectChange, chats }: AssistantSheetProps) {
     const chat = chats[subject];
     const current = SUBJECTS[subject];
+    const [isExpanded, setIsExpanded] = useState(false);
+    const ResizeIcon = isExpanded ? Minimize2 : Maximize2;
+    // Em tela inteira, o conteúdo fica numa coluna para a leitura não se espalhar.
+    const column = isExpanded ? "mx-auto w-full max-w-3xl" : "";
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} titleId={TITLE_ID} variant="panel">
-            <header className="flex shrink-0 flex-col gap-2 border-b border-(--color-border) p-3">
+        <Modal isOpen={isOpen} onClose={onClose} titleId={TITLE_ID} variant="panel" expanded={isExpanded}>
+            <header className={`flex shrink-0 flex-col gap-2 border-b border-(--color-border) p-3 ${column}`}>
                 <div className="flex items-center gap-2">
                     <h2 id={TITLE_ID} className="min-w-0 flex-1 text-lg font-medium text-(--color-dark)">
                         Assistente
@@ -40,6 +45,16 @@ export default function AssistantSheet({ isOpen, onClose, subject, onSubjectChan
                         disabled={chat.isSending}
                         description={current.clearDescription}
                     />
+                    {/* No celular o painel já ocupa quase a tela toda. */}
+                    <button
+                        type="button"
+                        onClick={() => setIsExpanded((value) => !value)}
+                        aria-label={isExpanded ? "Voltar ao painel lateral" : "Abrir em tela inteira"}
+                        title={isExpanded ? "Voltar ao painel lateral" : "Abrir em tela inteira"}
+                        className="hidden h-10 w-10 items-center justify-center rounded-(--radius-md) text-(--color-dark) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary) md:flex"
+                    >
+                        <ResizeIcon size={18} aria-hidden="true" />
+                    </button>
                     <button
                         type="button"
                         onClick={onClose}
@@ -69,14 +84,16 @@ export default function AssistantSheet({ isOpen, onClose, subject, onSubjectChan
                 <p className="text-xs text-(--color-muted)">{current.about}</p>
             </header>
 
-            {/* A chave por assunto impede que um texto começado passe de uma conversa para a outra. */}
-            <ChatPanel
-                key={subject}
-                chat={chat}
-                emptyText={current.emptyText}
-                suggestions={current.suggestions}
-                placeholder={current.placeholder}
-            />
+            <div className={`flex min-h-0 flex-1 flex-col ${column}`}>
+                {/* A chave por assunto impede que um texto começado passe de uma conversa para a outra. */}
+                <ChatPanel
+                    key={subject}
+                    chat={chat}
+                    emptyText={current.emptyText}
+                    suggestions={current.suggestions}
+                    placeholder={current.placeholder}
+                />
+            </div>
         </Modal>
     );
 }

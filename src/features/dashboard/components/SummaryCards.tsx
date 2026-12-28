@@ -20,8 +20,8 @@ interface CardContent {
     iconClass: string;
     valueClass?: string;
     hero?: boolean;
-    /** Ocupa a linha inteira enquanto houver duas colunas. */
-    wide?: boolean;
+    /** Posição quando há mais de uma coluna. */
+    layout?: string;
     detail: ReactNode;
 }
 
@@ -60,7 +60,7 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
             icon: Wallet,
             iconClass: "bg-white/15 text-white",
             hero: true,
-            wide: true,
+            layout: "@[19rem]:col-span-2 @2xl:col-span-1",
             // Sobre o fundo de destaque, o aviso vem em texto e ícone, não em vermelho.
             detail: (
                 <p className="flex items-center gap-1 text-xs text-white/85">
@@ -71,6 +71,8 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
         },
         {
             label: "Receitas",
+            // Em largura média, desce para baixo de saldo e resta.
+            layout: "@2xl:order-1 @5xl:order-none",
             value: formatCurrencyBRL(summary.receitas),
             icon: HandCoins,
             iconClass: "bg-(--color-success)/15 text-(--color-success-text)",
@@ -85,6 +87,8 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
         },
         {
             label: "Despesas",
+            // Em largura média, desce para baixo de saldo e resta.
+            layout: "@2xl:order-1 @5xl:order-none",
             value: formatCurrencyBRL(summary.despesas),
             icon: CreditCardPlus,
             iconClass: "bg-(--color-danger)/15 text-(--color-danger-text)",
@@ -97,18 +101,18 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
                 />
             ),
         },
-        { ...savingsCard(summary, budgetUsage), wide: true },
+        { ...savingsCard(summary, budgetUsage), layout: "@[19rem]:col-span-2 @2xl:col-span-1" },
     ];
 
     return (
         // As colunas seguem a largura da área de conteúdo, não a da janela: o menu lateral ocupa parte dela.
         <div className="@container">
             <div className="grid grid-cols-1 gap-4 @[19rem]:grid-cols-2 @5xl:grid-cols-4">
-                {cards.map(({ label, value, icon: Icon, iconClass, valueClass, detail, hero, wide }) => (
+                {cards.map(({ label, value, icon: Icon, iconClass, valueClass, detail, hero, layout }) => (
                     <Card
                         key={label}
                         level={hero ? "hero" : "default"}
-                        className={`flex min-w-0 flex-col gap-2 ${wide ? "@[19rem]:col-span-2 @5xl:col-span-1" : ""}`}
+                        className={`flex min-w-0 flex-col gap-2 ${layout ?? ""}`}
                     >
                         <div className="flex items-center gap-3">
                             <span className={`flex items-center justify-center w-10 h-10 rounded-(--radius-md) shrink-0 ${iconClass}`}>

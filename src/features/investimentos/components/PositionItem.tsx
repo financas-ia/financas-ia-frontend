@@ -21,11 +21,11 @@ export default function PositionItem({ position }: { position: Position }) {
                         <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                             <span className="min-w-0 sm:flex-1">
                                 <span className="block break-words text-sm font-medium text-(--color-dark)">{name}</span>
-                                <span className="block text-xs text-(--color-muted)">{typeLabel(type)}</span>
+                                <span className="block text-sm text-(--color-muted)">{typeLabel(type)}</span>
                             </span>
                             <span className="sm:shrink-0 sm:text-right">
                                 <span className="block text-sm font-medium text-(--color-dark)">{formatCurrencyBRL(balance)}</span>
-                                <span className={`block text-xs ${profitTone}`}>
+                                <span className={`block text-sm ${profitTone}`}>
                                     <span className="sr-only">Rendimento: </span>
                                     {formatProfit(amountProfit)}
                                 </span>

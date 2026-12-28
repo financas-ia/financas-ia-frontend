@@ -96,7 +96,7 @@ export default function TransacoesPage() {
     };
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
+        <div className="flex flex-col gap-6 md:p-8 max-w-5xl mx-auto w-full">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <h1 className="text-2xl font-medium text-(--color-dark)">Lançamentos</h1>
                 <Button type="button" variant="primary" onClick={openCreateModal} className="w-full md:w-auto">

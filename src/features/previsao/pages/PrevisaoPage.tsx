@@ -105,7 +105,7 @@ export default function PrevisaoPage() {
     };
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-2xl mx-auto w-full">
+        <div className="flex flex-col gap-6 md:p-8 max-w-2xl mx-auto w-full">
             <h1 className="text-2xl font-medium text-(--color-dark)">Previsão de gastos</h1>
             <Input
                 name="forecastMonth"

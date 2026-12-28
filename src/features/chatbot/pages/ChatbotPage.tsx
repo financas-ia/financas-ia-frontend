@@ -24,7 +24,9 @@ export default function ChatbotPage() {
             suggestions={SUGGESTIONS}
             action={
                 <div className="flex items-center gap-2">
-                    <Badge variant="default">Beta</Badge>
+                    <span className="hidden sm:inline">
+                        <Badge variant="default">Beta</Badge>
+                    </span>
                     <ClearHistoryButton
                         clear={chatService.clearHistory}
                         onCleared={chat.reset}

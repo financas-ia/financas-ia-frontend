@@ -41,9 +41,9 @@ export default function ChatPanel({ chat, title, subtitle, emptyText, suggestion
     return (
         <div className={embedded ? "h-full w-full" : "mx-auto h-[calc(100dvh-3rem)] min-h-[480px] w-full max-w-3xl"}>
             <Card className="flex h-full flex-col overflow-hidden !p-0">
-                <header className="flex shrink-0 items-center gap-3 border-b border-(--color-border) p-4">
+                <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-(--color-border) p-4">
                     <AssistantAvatar />
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-24 flex-1">
                         <Heading className="text-lg font-medium leading-tight text-(--color-dark)">{title}</Heading>
                         <p className="hidden text-xs text-(--color-muted) sm:block">{subtitle}</p>
                     </div>

@@ -25,7 +25,7 @@ export default function ArtigoPage() {
                         className="w-full max-h-96 object-cover"
                     />
                 )}
-                <div className="flex flex-col gap-4 p-4 md:p-8">
+                <div className="flex flex-col gap-4 md:p-8">
                     <div className="flex flex-col gap-2">
                         <h1 className="text-2xl md:text-3xl font-medium text-(--color-dark)">{data.title}</h1>
                         <div className="flex items-center gap-3">
@@ -47,7 +47,7 @@ export default function ArtigoPage() {
     };
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-3xl mx-auto w-full">
+        <div className="flex flex-col gap-6 md:p-8 max-w-3xl mx-auto w-full">
             <button
                 type="button"
                 onClick={() => navigate("/educacao")}

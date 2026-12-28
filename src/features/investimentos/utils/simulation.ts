@@ -1,3 +1,5 @@
+import type { Simulation } from "@/features/investimentos/services/simulation.service";
+
 /** Percentuais são somados em centésimos inteiros, para 33,33 + 33,33 + 33,34 fechar em 100. */
 export const ASSET_CLASSES = [
     { code: "FIXED_INCOME", label: "Renda fixa" },
@@ -36,6 +38,36 @@ export function initialPercents(classes: { code: string | null; percent: number 
         largest.value += FULL - sum;
     }
     return Object.fromEntries(values.map((v) => [v.code, toText(v.value)])) as Percents;
+}
+
+/**
+ * Os campos vêm com duas casas, então o servidor devolve centavos de diferença
+ * em classes que ninguém mexeu. Com o mesmo total, elas mantêm o valor atual, e
+ * a sobra vai para a classe alterada de maior diferença.
+ */
+export function keepUnchanged(result: Simulation, percents: Percents, initial: Percents): Simulation {
+    if (result.simulatedTotal !== result.currentTotal) return result;
+
+    const cents = (value: number) => Math.round(value * 100);
+    const isUnchanged = ({ assetClass, currentPercent }: Simulation["classes"][number]) => {
+        const typed = toHundredths(percents[assetClass]);
+        // A folga de 2 centésimos cobre o ajuste do arredondamento; além disso a carteira mudou.
+        return typed === toHundredths(initial[assetClass]) && Math.abs(typed - cents(currentPercent)) <= 2;
+    };
+
+    const classes = result.classes.map((item) =>
+        isUnchanged(item)
+            ? { ...item, simulatedAmount: item.currentAmount, simulatedPercent: item.currentPercent, difference: 0 }
+            : item,
+    );
+    const rest = cents(result.simulatedTotal) - classes.reduce((sum, item) => sum + cents(item.simulatedAmount), 0);
+    const changed = classes.filter((_, index) => !isUnchanged(result.classes[index]));
+    if (rest !== 0 && changed.length > 0) {
+        const target = changed.reduce((a, b) => (Math.abs(b.difference) > Math.abs(a.difference) ? b : a));
+        target.simulatedAmount = (cents(target.simulatedAmount) + rest) / 100;
+        target.difference = (cents(target.simulatedAmount) - cents(target.currentAmount)) / 100;
+    }
+    return { ...result, classes };
 }
 
 export function sumMessage(sum: number): string {

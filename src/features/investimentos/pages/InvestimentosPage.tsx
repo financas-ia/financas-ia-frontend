@@ -3,6 +3,7 @@ import { NavLink, Outlet, useMatch } from "react-router-dom";
 // Só entram as telas já entregues; a primeira é a aba padrão (ver `AppRoutes`).
 const TABS = [
     { to: "carteira", label: "Carteira" },
+    { to: "simulador", label: "Simulador" },
     { to: "conversa", label: "Conversa" },
 ];
 

@@ -14,6 +14,7 @@ import {
     FULL,
     initialPercents,
     isPercentTyping,
+    keepUnchanged,
     sumHundredths,
     sumMessage,
     toHundredths,
@@ -49,7 +50,8 @@ export default function SimulationForm({ allocation }: { allocation: CurrentAllo
                 assetClass: code,
                 percent: toHundredths(percents[code]) / 100,
             }));
-            setResult(await simulationService.simulate(targets, hasAmount ? Number(amount) : undefined));
+            const simulation = await simulationService.simulate(targets, hasAmount ? Number(amount) : undefined);
+            setResult(keepUnchanged(simulation, percents, initialPercents(allocation.classes)));
         } catch (failure) {
             setError(getSimulationError(failure));
         }

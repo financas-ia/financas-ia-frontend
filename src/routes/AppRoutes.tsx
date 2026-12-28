@@ -17,6 +17,8 @@ import InvestimentosPage from '@/features/investimentos/pages/InvestimentosPage'
 import CarteiraPage from '@/features/investimentos/pages/CarteiraPage'
 import AnalisePage from '@/features/investimentos/pages/AnalisePage'
 import SimuladorPage from '@/features/investimentos/pages/SimuladorPage'
+import ExplorarPage from '@/features/investimentos/pages/ExplorarPage'
+import AtivoPage from '@/features/investimentos/pages/AtivoPage'
 import BancosPage from '@/features/bancos/pages/BancosPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
 import EducacaoPage from '@/features/educacao/pages/EducacaoPage'
@@ -61,6 +63,8 @@ export default function AppRoutes() {
             <Route path="carteira" element={<CarteiraPage />} />
             <Route path="analise" element={<AnalisePage />} />
             <Route path="simulador" element={<SimuladorPage />} />
+            <Route path="explorar" element={<ExplorarPage />} />
+            <Route path="explorar/:code" element={<AtivoPage />} />
             <Route path="conversa" element={<OpenAssistant subject="investimentos" to="/investimentos/carteira" />} />
           </Route>
           <Route path="/educacao" element={<EducacaoPage />} />

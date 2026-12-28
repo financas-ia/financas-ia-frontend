@@ -14,6 +14,7 @@ import PrevisaoPage from '@/features/previsao/pages/PrevisaoPage'
 import InsightsPage from '@/features/insights/pages/InsightsPage'
 import InvestimentosPage from '@/features/investimentos/pages/InvestimentosPage'
 import CarteiraPage from '@/features/investimentos/pages/CarteiraPage'
+import SimuladorPage from '@/features/investimentos/pages/SimuladorPage'
 import ConversaPage from '@/features/investimentos/pages/ConversaPage'
 import BancosPage from '@/features/bancos/pages/BancosPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
@@ -56,6 +57,7 @@ export default function AppRoutes() {
           <Route path="/investimentos" element={<InvestimentosPage />}>
             <Route index element={<Navigate to="carteira" replace />} />
             <Route path="carteira" element={<CarteiraPage />} />
+            <Route path="simulador" element={<SimuladorPage />} />
             <Route path="conversa" element={<ConversaPage />} />
           </Route>
           <Route path="/educacao" element={<EducacaoPage />} />

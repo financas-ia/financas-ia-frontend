@@ -1,16 +1,15 @@
 import { useNavigate } from "react-router-dom";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import AccountCard from "@/features/orcamentos/components/AccountCard";
+import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
+import { maskAccountNumber } from "@/features/orcamentos/utils/accountCard";
 import AccountsSkeleton from "@/features/orcamentos/components/AccountsSkeleton";
 import { useAccounts } from "@/features/orcamentos/hooks/useAccounts";
 import { splitAccounts } from "@/features/orcamentos/utils/accounts";
-import { getCurrentUser } from "@/lib/auth";
 
 export default function PrimaryAccountCard() {
     const { accounts, isLoading, error } = useAccounts();
     const navigate = useNavigate();
-    const holderName = getCurrentUser()?.name ?? "—";
     const primary = splitAccounts(accounts).active[0];
 
     return (
@@ -41,7 +40,18 @@ export default function PrimaryAccountCard() {
                 </>
             ) : (
                 <>
-                    <AccountCard account={primary} holderName={holderName} />
+                    <div className="flex flex-col gap-1">
+                        <span className="text-sm text-(--color-muted)">
+                            {/* Em cartão, o valor informado é o da fatura. */}
+                            {primary.type === "CREDIT" ? "Fatura atual" : "Saldo"}
+                        </span>
+                        <span className="text-xl font-medium text-(--color-dark) wrap-anywhere">
+                            {formatCurrencyBRL(primary.balance)}
+                        </span>
+                        <span className="text-xs text-(--color-muted)">
+                            {primary.institutionName} · {maskAccountNumber(primary.number)}
+                        </span>
+                    </div>
                     <Button
                         type="button"
                         variant="secondary"

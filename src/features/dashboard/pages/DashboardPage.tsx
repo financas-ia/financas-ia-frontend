@@ -7,6 +7,7 @@ import CumulativeSpendChart from "@/features/dashboard/components/CumulativeSpen
 import PaceCards from "@/features/dashboard/components/PaceCards";
 import TopExpensesCard from "@/features/dashboard/components/TopExpensesCard";
 import WeeklyBudgetChart from "@/features/dashboard/components/WeeklyBudgetChart";
+import CollapsibleOnMobile from "@/features/dashboard/components/CollapsibleOnMobile";
 import CategorySpendCard from "@/features/dashboard/components/CategorySpendCard";
 import PrimaryAccountCard from "@/features/dashboard/components/PrimaryAccountCard";
 import BudgetUsageCard from "@/features/dashboard/components/BudgetUsageCard";
@@ -42,9 +43,13 @@ export default function DashboardPage() {
                             data={data.cumulativeSpend}
                             budget={data.budgetUsage?.monthBudget ?? null}
                         />
-                        <MonthlyFlowChart key={`monthly-${theme}`} data={data.monthlyFlow} />
+                        <CollapsibleOnMobile title="Gráfico: receitas e despesas por mês">
+                            <MonthlyFlowChart key={`monthly-${theme}`} data={data.monthlyFlow} />
+                        </CollapsibleOnMobile>
                         <CategorySpendCard data={data.categorySpend} comparedTo={data.comparison.label} />
-                        <WeeklyBudgetChart key={`weekly-${theme}`} data={data.weeklyBudget} />
+                        <CollapsibleOnMobile title="Gráfico: entradas e saídas nos últimos 7 dias">
+                            <WeeklyBudgetChart key={`weekly-${theme}`} data={data.weeklyBudget} />
+                        </CollapsibleOnMobile>
                     </div>
                     <div className="flex flex-col gap-6 min-w-0">
                         <PrimaryAccountCard />

@@ -21,7 +21,7 @@ function AnalysisView({ analysis }: { analysis: Analysis }) {
         <div className="flex flex-col gap-4 pb-1">
             <Card className="flex flex-col gap-1">
                 <h2 className="text-sm text-(--color-muted)">Total analisado</h2>
-                <p className="text-2xl font-medium text-(--color-dark)">{formatCurrencyBRL(analysis.total)}</p>
+                <p className="text-3xl font-medium text-(--color-dark)">{formatCurrencyBRL(analysis.total)}</p>
                 {analysis.updatedAt && (
                     <p className="text-xs text-(--color-muted)">Atualizado em {formatDateTime(analysis.updatedAt)}</p>
                 )}

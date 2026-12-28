@@ -1,4 +1,4 @@
-import { CreditCardPlus, HandCoins, PiggyBank, Wallet } from "lucide-react";
+import { CircleAlert, CreditCardPlus, HandCoins, PiggyBank, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import Card from "@/components/ui/Card";
@@ -19,6 +19,9 @@ interface CardContent {
     icon: LucideIcon;
     iconClass: string;
     valueClass?: string;
+    hero?: boolean;
+    /** Ocupa a linha inteira enquanto houver duas colunas. */
+    wide?: boolean;
     detail: ReactNode;
 }
 
@@ -55,9 +58,16 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
             label: "Saldo do mês",
             value: formatCurrencyBRL(summary.saldoAtual),
             icon: Wallet,
-            iconClass: "bg-(--color-surface-sunken) text-(--color-primary)",
-            valueClass: isNegative ? "text-(--color-danger-text)" : undefined,
-            detail: hint(isNegative ? "Você gastou mais do que recebeu." : "Receitas menos despesas."),
+            iconClass: "bg-white/15 text-white",
+            hero: true,
+            wide: true,
+            // Sobre o fundo de destaque, o aviso vem em texto e ícone, não em vermelho.
+            detail: (
+                <p className="flex items-center gap-1 text-xs text-white/85">
+                    {isNegative && <CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {isNegative ? "Você gastou mais do que recebeu." : "Receitas menos despesas."}
+                </p>
+            ),
         },
         {
             label: "Receitas",
@@ -87,22 +97,30 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
                 />
             ),
         },
-        savingsCard(summary, budgetUsage),
+        { ...savingsCard(summary, budgetUsage), wide: true },
     ];
 
     return (
         // As colunas seguem a largura da área de conteúdo, não a da janela: o menu lateral ocupa parte dela.
         <div className="@container">
-            <div className="grid grid-cols-1 @lg:grid-cols-2 @5xl:grid-cols-4 gap-4">
-                {cards.map(({ label, value, icon: Icon, iconClass, valueClass, detail }) => (
-                    <Card key={label} className="flex flex-col gap-2 shadow-(--shadow-flat)">
+            <div className="grid grid-cols-1 gap-4 @[19rem]:grid-cols-2 @5xl:grid-cols-4">
+                {cards.map(({ label, value, icon: Icon, iconClass, valueClass, detail, hero, wide }) => (
+                    <Card
+                        key={label}
+                        level={hero ? "hero" : "default"}
+                        className={`flex min-w-0 flex-col gap-2 ${wide ? "@[19rem]:col-span-2 @5xl:col-span-1" : ""}`}
+                    >
                         <div className="flex items-center gap-3">
                             <span className={`flex items-center justify-center w-10 h-10 rounded-(--radius-md) shrink-0 ${iconClass}`}>
                                 <Icon className="w-5 h-5" aria-hidden="true" />
                             </span>
-                            <span className="text-sm text-(--color-muted)">{label}</span>
+                            <span className={`text-sm ${hero ? "text-white/85" : "text-(--color-muted)"}`}>{label}</span>
                         </div>
-                        <span className={`text-xl font-medium wrap-anywhere ${valueClass ?? "text-(--color-dark)"}`}>{value}</span>
+                        <span
+                            className={`font-medium wrap-anywhere ${hero ? "text-4xl" : `text-xl ${valueClass ?? "text-(--color-dark)"}`}`}
+                        >
+                            {value}
+                        </span>
                         {detail}
                     </Card>
                 ))}

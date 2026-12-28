@@ -35,6 +35,8 @@
        (sidebar, Tooltip) — não varia entre claro/escuro, ao contrário de
        --color-background. */
     --color-on-dark-surface: #F5F3FA;
+    /* Fundo do cartão de destaque, igual nos dois temas para o texto branco manter o contraste. */
+    --color-hero: #4F3A85;
     /* Overlay de modal: sempre escuro nos dois temas, ao contrário de
        --color-dark (que é um token de texto/foreground e inverte no tema
        escuro — usá-lo aqui deixava o overlay quase branco). */

@@ -281,7 +281,7 @@ body {
 
 @media (max-width: 767px) {
   body {
-    --bottom-nav: calc(4rem + env(safe-area-inset-bottom));
+    --bottom-nav: calc(5rem + env(safe-area-inset-bottom));
   }
 
   /* Com o teclado aberto, a barra sai para não cobrir o campo em que se digita. */

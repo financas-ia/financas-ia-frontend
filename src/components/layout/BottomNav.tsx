@@ -14,7 +14,7 @@ interface BottomNavProps {
 
 // O tamanho acompanha a largura para os cinco nomes caberem também em telas de 320 px.
 const SLOT =
-    "flex h-16 min-w-0 flex-auto flex-col items-center justify-center gap-1 text-[length:min(0.6875rem,3.1vw)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-on-dark-surface)";
+    "flex h-16 min-w-0 flex-auto flex-col items-center justify-center gap-1 text-[length:min(0.6875rem,2.9vw)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-on-dark-surface)";
 const ACTIVE = "text-(--color-on-dark-surface) font-semibold bg-(--color-primary-glow)/25";
 const IDLE = "text-(--color-on-dark-surface)/75";
 const ROW =
@@ -40,7 +40,7 @@ export default function BottomNav({ user, onLogout }: BottomNavProps) {
         <>
             <nav
                 aria-label="Navegação principal"
-                className="bottom-nav fixed inset-x-0 bottom-0 z-40 flex border-t border-white/10 bg-(--color-secondary) pb-[env(safe-area-inset-bottom)] md:hidden"
+                className="bottom-nav fixed inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex overflow-hidden rounded-(--radius-lg) border border-white/10 bg-(--color-secondary) shadow-(--shadow-lg) md:hidden"
             >
                 {main.map(({ to, label, icon: Icon }) => {
                     const content = (

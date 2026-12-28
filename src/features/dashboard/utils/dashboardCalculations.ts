@@ -4,13 +4,44 @@ import type {
     DashboardSummary,
     WeekdayBudgetPoint,
 } from "@/features/dashboard/types/dashboard";
-import type { Transaction } from "@/features/transacoes/types/transaction";
+import type { Transaction, TransactionCountsAs } from "@/features/transacoes/types/transaction";
 
 const WEEKDAY_LABELS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
-/** É receita quando o tipo vindo do backend é exatamente `"CREDIT"`. */
+/** Só para exibir o sinal de um lançamento; para somar, use `classify`. */
 export function isCredit(transaction: Transaction): boolean {
     return transaction.type === "CREDIT";
+}
+
+/**
+ * Em qual total o lançamento entra e com que valor. Toda soma passa por aqui.
+ *
+ * Na despesa o sinal é invertido, sem `Math.abs`: o estorno tem `amount`
+ * positivo e precisa abater. Sem `countsAs`, vale a regra por `type`.
+ */
+export function classify(transaction: Transaction): { kind: TransactionCountsAs; value: number } {
+    const { countsAs, amount, type } = transaction;
+    if (countsAs === undefined) {
+        return { kind: type === "CREDIT" ? "INCOME" : "EXPENSE", value: Math.abs(amount) };
+    }
+    if (countsAs === "EXPENSE") return { kind: countsAs, value: -amount };
+    if (countsAs === "INCOME") return { kind: countsAs, value: amount };
+    return { kind: "NONE", value: 0 };
+}
+
+/**
+ * Receitas e despesas de um período. A despesa nunca fica negativa; o limite
+ * vale só depois de somar tudo, para o estorno abater compras anteriores.
+ */
+export function totalsOf(transactions: Transaction[]): { receitas: number; despesas: number } {
+    let receitas = 0;
+    let despesas = 0;
+    for (const transaction of transactions) {
+        const { kind, value } = classify(transaction);
+        if (kind === "INCOME") receitas += value;
+        if (kind === "EXPENSE") despesas += value;
+    }
+    return { receitas, despesas: Math.max(0, despesas) };
 }
 
 /** Chave `YYYY-MM` derivada de `date`, usada para agrupar por mês. */
@@ -25,29 +56,12 @@ export function currentMonthKey(): string {
     return monthKeyOf(new Date().toISOString());
 }
 
-/**
- * Soma receitas/despesas do mês corrente e deriva o saldo líquido.
- *
- * `amount` já vem com sinal (débito negativo), mas `receitas` e `despesas`
- * são expostos como valores absolutos para exibição — por isso usa-se
- * `Math.abs` ao acumular, mantendo `saldoAtual = receitas - despesas` como
- * o saldo líquido do período.
- */
+/** Receitas, despesas e saldo do mês corrente. */
 export function buildMonthSummaryFromTransactions(
     transactions: Transaction[]
 ): Pick<DashboardSummary, "saldoAtual" | "receitas" | "despesas"> {
     const thisMonth = currentMonthKey();
-    let receitas = 0;
-    let despesas = 0;
-
-    for (const transaction of transactions) {
-        if (monthKeyOf(transaction.date) !== thisMonth) continue;
-        if (isCredit(transaction)) {
-            receitas += Math.abs(transaction.amount);
-        } else {
-            despesas += Math.abs(transaction.amount);
-        }
-    }
+    const { receitas, despesas } = totalsOf(transactions.filter((t) => monthKeyOf(t.date) === thisMonth));
 
     return { saldoAtual: receitas - despesas, receitas, despesas };
 }
@@ -95,11 +109,9 @@ export function buildWeeklyBudget(transactions: Transaction[]): WeekdayBudgetPoi
 
         const weekday = date.getDay();
         const entry = totalsByWeekday.get(weekday) ?? { debito: 0, credito: 0 };
-        if (isCredit(transaction)) {
-            entry.credito += Math.abs(transaction.amount);
-        } else {
-            entry.debito += Math.abs(transaction.amount);
-        }
+        const { kind, value } = classify(transaction);
+        if (kind === "INCOME") entry.credito += value;
+        if (kind === "EXPENSE") entry.debito += value;
         totalsByWeekday.set(weekday, entry);
     }
 
@@ -109,7 +121,7 @@ export function buildWeeklyBudget(transactions: Transaction[]): WeekdayBudgetPoi
         day.setDate(now.getDate() - offset);
         const weekday = day.getDay();
         const totals = totalsByWeekday.get(weekday) ?? { debito: 0, credito: 0 };
-        points.push({ label: WEEKDAY_LABELS[weekday], debito: totals.debito, credito: totals.credito });
+        points.push({ label: WEEKDAY_LABELS[weekday], debito: Math.max(0, totals.debito), credito: totals.credito });
     }
 
     return points;

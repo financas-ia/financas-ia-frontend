@@ -102,16 +102,16 @@ export default function TransactionsList({ transactions, categories, onEdit, onD
                     const CategoryIcon = getCategoryIcon(resolveCategoryIconName(categories, transaction.categoryId));
                     return (
                         <Card key={transaction.id} className="flex flex-col gap-2">
-                            <div className="flex items-center justify-between gap-3">
-                                <span className="inline-flex items-center gap-2 font-medium text-(--color-dark)">
+                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                                <span className="inline-flex min-w-0 items-center gap-2 break-words font-medium text-(--color-dark)">
                                     <CategoryIcon className="w-4 h-4 text-(--color-primary) shrink-0" aria-hidden="true" />
                                     {transaction.description}
                                 </span>
                                 <AmountLabel transaction={transaction} />
                             </div>
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                                 <Badge variant="default">{transaction.categoryName}</Badge>
-                                <div className="flex items-center gap-2">
+                                <div className="ml-auto flex items-center gap-2">
                                     <span className="text-sm text-(--color-muted)">{formatDateBR(transaction.date)}</span>
                                     <button
                                         type="button"

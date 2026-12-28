@@ -68,7 +68,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
 
     return (
         <aside
-            className={`hidden md:flex flex-col shrink-0 h-dvh sticky top-0 overflow-y-auto overflow-x-hidden rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
+            className={`hidden md:flex flex-col shrink-0 sidebar-scroll h-dvh sticky top-0 overflow-y-auto overflow-x-hidden rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >

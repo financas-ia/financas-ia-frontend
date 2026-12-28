@@ -6,7 +6,7 @@ interface PlaceholderPageProps {
 export default function PlaceholderPage({ title }: PlaceholderPageProps) {
     return (
         <div className="flex items-center justify-center h-full min-h-[60vh]">
-            <h1 className="text-2xl text-(--color-dark)">{title}</h1>
+            <h1 className="text-2xl font-medium text-(--color-dark)">{title}</h1>
         </div>
     );
 }

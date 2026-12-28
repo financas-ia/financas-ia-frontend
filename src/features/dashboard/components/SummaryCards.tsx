@@ -102,7 +102,7 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
                             </span>
                             <span className="text-sm text-(--color-muted)">{label}</span>
                         </div>
-                        <span className={`text-xl font-bold wrap-anywhere ${valueClass ?? "text-(--color-dark)"}`}>{value}</span>
+                        <span className={`text-xl font-medium wrap-anywhere ${valueClass ?? "text-(--color-dark)"}`}>{value}</span>
                         {detail}
                     </Card>
                 ))}

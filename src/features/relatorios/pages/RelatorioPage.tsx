@@ -91,7 +91,7 @@ export default function RelatorioPage() {
     };
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-4xl mx-auto w-full">
+        <div className="flex flex-col gap-6 md:p-8 max-w-4xl mx-auto w-full">
             <h1 className="text-2xl font-medium text-(--color-dark)">Relatório mensal</h1>
             <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-end justify-between gap-3">

@@ -13,7 +13,7 @@ export default function InvestimentosPage() {
     const isChat = useMatch("/investimentos/conversa") !== null;
 
     return (
-        <div className={`mx-auto flex w-full max-w-3xl flex-col gap-3 ${isChat ? "h-[calc(100dvh-3rem)] min-h-[560px]" : ""}`}>
+        <div className={`mx-auto flex w-full max-w-3xl flex-col gap-3 ${isChat ? "h-[calc(100dvh-2rem-var(--bottom-nav))] min-h-[420px] md:h-[calc(100dvh-3rem)] md:min-h-[560px]" : ""}`}>
             <h1 className="text-2xl font-medium text-(--color-dark)">Investimentos</h1>
 
             <nav aria-label="Seções de investimentos" className="flex flex-wrap gap-1 border-b border-(--color-border)">

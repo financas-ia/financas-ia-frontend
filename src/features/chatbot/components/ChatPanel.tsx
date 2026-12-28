@@ -39,7 +39,7 @@ export default function ChatPanel({ chat, title, subtitle, emptyText, suggestion
     };
 
     return (
-        <div className={embedded ? "h-full w-full" : "mx-auto h-[calc(100dvh-3rem)] min-h-[480px] w-full max-w-3xl"}>
+        <div className={embedded ? "h-full w-full" : "mx-auto h-[calc(100dvh-2rem-var(--bottom-nav))] min-h-[360px] md:h-[calc(100dvh-3rem)] md:min-h-[480px] w-full max-w-3xl"}>
             <Card className="flex h-full flex-col overflow-hidden !p-0">
                 <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-(--color-border) p-4">
                     <AssistantAvatar />

@@ -1,6 +1,9 @@
 /** Tipo do lançamento, conforme `TransactionType` do backend. */
 export type TransactionType = "DEBIT" | "CREDIT";
 
+/** Em qual total o lançamento entra; `NONE` cobre transferência própria e pagamento de fatura. */
+export type TransactionCountsAs = "EXPENSE" | "INCOME" | "NONE";
+
 /** Origem do lançamento: digitado manualmente ou importado via Pluggy. */
 export type TransactionSource = "MANUAL" | "PLUGGY";
 
@@ -30,6 +33,8 @@ export interface Transaction {
     description: string;
     amount: number;
     type: TransactionType;
+    /** Ausente enquanto o servidor não for atualizado; aí vale o `type`. */
+    countsAs?: TransactionCountsAs;
     /** Data/hora no formato `OffsetDateTime` ISO-8601 (ex. `2026-12-05T12:00:00-03:00`). */
     date: string;
     monthYear: string;

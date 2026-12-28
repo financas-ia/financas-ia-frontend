@@ -80,7 +80,7 @@ export default function AdminPage() {
     };
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
+        <div className="flex flex-col gap-6 md:p-8 max-w-5xl mx-auto w-full">
             <div>
                 <h1 className="text-2xl font-medium text-(--color-dark)">Painel Admin</h1>
                 <p className="text-sm text-(--color-muted)">Estatísticas agregadas e moderação de usuários</p>

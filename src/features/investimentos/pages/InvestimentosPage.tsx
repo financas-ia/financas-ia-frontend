@@ -22,7 +22,7 @@ export default function InvestimentosPage() {
                         key={to}
                         to={to}
                         className={({ isActive }) =>
-                            `shrink-0 border-b-2 px-2 py-2 sm:px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-primary) ${
+                            `inline-flex min-h-11 items-center md:min-h-0 shrink-0 border-b-2 px-2 py-2 sm:px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-primary) ${
                                 isActive
                                     ? "border-(--color-primary) text-(--color-dark)"
                                     : "border-transparent text-(--color-muted) hover:text-(--color-dark)"

@@ -59,7 +59,7 @@ export default function ChatComposer({ value, onChange, onSend, disabled, placeh
                     <ArrowUp className="w-5 h-5" aria-hidden="true" />
                 </button>
             </div>
-            <p aria-live="polite" className="text-center text-xs text-(--color-danger)">
+            <p aria-live="polite" className="text-center text-xs text-(--color-danger-text)">
                 {value.length >= MAX_LENGTH ? `Limite de ${MAX_LENGTH} caracteres atingido.` : ""}
             </p>
             <p id="chat-hint" className="mt-2 text-center text-xs text-(--color-muted)">

@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import DayChange from "@/features/investimentos/components/DayChange";
 import LoadError from "@/features/investimentos/components/LoadError";
 import { useRemote } from "@/features/investimentos/hooks/useRemote";
 import { marketService } from "@/features/investimentos/services/market.service";
 import {
-    formatChange,
     formatMarketPrice,
     MARKET_TYPES,
     marketTypeLabel,
@@ -20,24 +19,10 @@ import { formatDateTime } from "@/features/investimentos/utils/portfolio";
 
 const DEBOUNCE_MS = 400;
 
-/** Seta e cor reforçam o sinal que já está no texto. */
-function DayChange({ change }: { change: number | null }) {
-    const direction = change === null || change === 0 ? 0 : Math.sign(change);
-    const Icon = direction > 0 ? ArrowUpRight : direction < 0 ? ArrowDownRight : Minus;
-    const tone = direction > 0 ? "text-(--color-success-text)" : direction < 0 ? "text-(--color-danger-text)" : "";
-
-    return (
-        <p className="flex items-center gap-1 text-xs text-(--color-muted) sm:justify-end">
-            Variação do dia:
-            {change !== null && <Icon className={`h-3.5 w-3.5 shrink-0 ${tone}`} aria-hidden="true" />}
-            <span className={`font-semibold ${tone}`}>{formatChange(change)}</span>
-        </p>
-    );
-}
-
 export default function ExplorarPage() {
     const [params, setParams] = useSearchParams();
     const { search, type, page } = readMarketParams(params);
+    const { search: listSearch } = useLocation();
     const [text, setText] = useState(search);
     const [urlSearch, setUrlSearch] = useState(search);
 
@@ -108,17 +93,23 @@ export default function ExplorarPage() {
                 <ul aria-busy={assets.isLoading} className="flex flex-col gap-3">
                     {data.content.map((asset) => (
                         <li key={asset.code}>
-                            <Card className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="min-w-0">
-                                    <h2 className="text-base font-medium text-(--color-dark)">{asset.code}</h2>
-                                    <p className="break-words text-sm text-(--color-muted)">{asset.name}</p>
-                                    <Badge className="mt-1">{marketTypeLabel(asset.type)}</Badge>
-                                </div>
-                                <div className="shrink-0 sm:text-right">
-                                    <p className="text-sm font-medium text-(--color-dark)">{formatMarketPrice(asset.price)}</p>
-                                    <DayChange change={asset.changePercent} />
-                                </div>
-                            </Card>
+                            <Link
+                                to={asset.code}
+                                state={{ listSearch }}
+                                className="block rounded-(--radius-md) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+                            >
+                                <Card className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="min-w-0">
+                                        <h2 className="text-base font-medium text-(--color-dark)">{asset.code}</h2>
+                                        <p className="break-words text-sm text-(--color-muted)">{asset.name}</p>
+                                        <Badge className="mt-1">{marketTypeLabel(asset.type)}</Badge>
+                                    </div>
+                                    <div className="shrink-0 sm:text-right">
+                                        <p className="text-sm font-medium text-(--color-dark)">{formatMarketPrice(asset.price)}</p>
+                                        <DayChange change={asset.changePercent} className="sm:justify-end" />
+                                    </div>
+                                </Card>
+                            </Link>
                         </li>
                     ))}
                 </ul>

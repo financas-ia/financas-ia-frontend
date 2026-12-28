@@ -13,6 +13,10 @@ import DashboardPage from '@/features/dashboard/pages/DashboardPage'
 import PrevisaoPage from '@/features/previsao/pages/PrevisaoPage'
 import InsightsPage from '@/features/insights/pages/InsightsPage'
 import InvestimentosPage from '@/features/investimentos/pages/InvestimentosPage'
+import CarteiraPage from '@/features/investimentos/pages/CarteiraPage'
+import AnalisePage from '@/features/investimentos/pages/AnalisePage'
+import SimuladorPage from '@/features/investimentos/pages/SimuladorPage'
+import ConversaPage from '@/features/investimentos/pages/ConversaPage'
 import BancosPage from '@/features/bancos/pages/BancosPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
 import EducacaoPage from '@/features/educacao/pages/EducacaoPage'
@@ -51,7 +55,13 @@ export default function AppRoutes() {
           <Route path="/orcamentos" element={<OrcamentosPage />} />
           <Route path="/previsao" element={<PrevisaoPage />} />
           <Route path="/insights" element={<InsightsPage />} />
-          <Route path="/investimentos" element={<InvestimentosPage />} />
+          <Route path="/investimentos" element={<InvestimentosPage />}>
+            <Route index element={<Navigate to="carteira" replace />} />
+            <Route path="carteira" element={<CarteiraPage />} />
+            <Route path="analise" element={<AnalisePage />} />
+            <Route path="simulador" element={<SimuladorPage />} />
+            <Route path="conversa" element={<ConversaPage />} />
+          </Route>
           <Route path="/educacao" element={<EducacaoPage />} />
           <Route path="/educacao/:id" element={<ArtigoPage />} />
           <Route path="/chatbot" element={<ChatbotPage />} />

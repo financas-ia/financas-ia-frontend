@@ -1,35 +1,42 @@
-import { ChartPie, Clock, Scale, Waves } from "lucide-react";
-import ChatPanel from "@/features/chatbot/components/ChatPanel";
-import ClearHistoryButton from "@/features/chatbot/components/ClearHistoryButton";
-import { useChat } from "@/features/chatbot/hooks/useChat";
-import { investmentService } from "@/features/investimentos/services/investment.service";
+import { NavLink, Outlet, useMatch } from "react-router-dom";
 
-const SUGGESTIONS = [
-    { text: "O que é liquidez?", hint: "Quando o dinheiro volta para a sua mão", icon: Waves },
-    { text: "Qual a diferença entre renda fixa e variável?", hint: "Como cada uma rende e oscila", icon: Scale },
-    { text: "O que é diversificação?", hint: "Por que não concentrar tudo", icon: ChartPie },
-    { text: "Como o prazo muda o risco?", hint: "Curto, médio e longo prazo", icon: Clock },
-] as const;
+// Só entram as telas já entregues; a primeira é a aba padrão (ver `AppRoutes`).
+const TABS = [
+    { to: "carteira", label: "Carteira" },
+    { to: "analise", label: "Análise" },
+    { to: "simulador", label: "Simulador" },
+    { to: "conversa", label: "Conversa" },
+];
 
+/** Moldura do módulo: título, abas e a seção escolhida. A conversa ocupa a altura da tela. */
 export default function InvestimentosPage() {
-    const chat = useChat(investmentService.sendMessage);
+    const isChat = useMatch("/investimentos/conversa") !== null;
 
     return (
-        <ChatPanel
-            chat={chat}
-            title="Investimentos"
-            subtitle="Explica conceitos; não vê sua carteira nem indica onde investir"
-            emptyText="Tire dúvidas sobre conceitos. Não vejo sua carteira nem indico onde investir."
-            suggestions={SUGGESTIONS}
-            placeholder="Pergunte sobre investimentos..."
-            action={
-                <ClearHistoryButton
-                    clear={investmentService.clearHistory}
-                    onCleared={chat.reset}
-                    disabled={chat.isSending}
-                    description="A conversa sobre investimentos será apagada. A do Chatbot continua."
-                />
-            }
-        />
+        <div className={`mx-auto flex w-full max-w-3xl flex-col gap-3 ${isChat ? "h-[calc(100dvh-3rem)] min-h-[560px]" : ""}`}>
+            <h1 className="text-2xl font-medium text-(--color-dark)">Investimentos</h1>
+
+            <nav aria-label="Seções de investimentos" className="flex flex-wrap gap-1 border-b border-(--color-border)">
+                {TABS.map(({ to, label }) => (
+                    <NavLink
+                        key={to}
+                        to={to}
+                        className={({ isActive }) =>
+                            `shrink-0 border-b-2 px-2 py-2 sm:px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-primary) ${
+                                isActive
+                                    ? "border-(--color-primary) text-(--color-dark)"
+                                    : "border-transparent text-(--color-muted) hover:text-(--color-dark)"
+                            }`
+                        }
+                    >
+                        {label}
+                    </NavLink>
+                ))}
+            </nav>
+
+            <div className={isChat ? "min-h-0 flex-1 overflow-y-auto" : undefined}>
+                <Outlet />
+            </div>
+        </div>
     );
 }

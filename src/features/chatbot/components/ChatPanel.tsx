@@ -17,10 +17,13 @@ interface ChatPanelProps {
     /** Selo ou ação à direita do cabeçalho. */
     action?: ReactNode;
     placeholder?: string;
+    /** Dentro de um módulo com título próprio: ocupa o espaço que sobra e usa `h2`. */
+    embedded?: boolean;
 }
 
-/** Conversa em tela cheia: cabeçalho, mensagens e campo de envio. */
-export default function ChatPanel({ chat, title, subtitle, emptyText, suggestions, action, placeholder }: ChatPanelProps) {
+/** Conversa: cabeçalho, mensagens e campo de envio. */
+export default function ChatPanel({ chat, title, subtitle, emptyText, suggestions, action, placeholder, embedded = false }: ChatPanelProps) {
+    const Heading = embedded ? "h2" : "h1";
     const { messages, isSending, isEmpty, sendMessage, retryMessage, lastAssistantMessage } = chat;
     const [draft, setDraft] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -36,12 +39,12 @@ export default function ChatPanel({ chat, title, subtitle, emptyText, suggestion
     };
 
     return (
-        <div className="mx-auto h-[calc(100dvh-3rem)] min-h-[480px] w-full max-w-3xl">
+        <div className={embedded ? "h-full w-full" : "mx-auto h-[calc(100dvh-3rem)] min-h-[480px] w-full max-w-3xl"}>
             <Card className="flex h-full flex-col overflow-hidden !p-0">
                 <header className="flex shrink-0 items-center gap-3 border-b border-(--color-border) p-4">
                     <AssistantAvatar />
                     <div className="min-w-0 flex-1">
-                        <h1 className="text-lg font-medium leading-tight text-(--color-dark)">{title}</h1>
+                        <Heading className="text-lg font-medium leading-tight text-(--color-dark)">{title}</Heading>
                         <p className="hidden text-xs text-(--color-muted) sm:block">{subtitle}</p>
                     </div>
                     {action}

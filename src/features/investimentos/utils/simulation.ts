@@ -25,7 +25,7 @@ export const sumHundredths = (percents: Percents): number =>
  * Campos iniciais a partir da carteira atual. A sobra do arredondamento vai para a maior
  * classe. Com a carteira vazia, tudo começa em zero.
  */
-export function initialPercents(classes: { code: string; percent: number }[]): Percents {
+export function initialPercents(classes: { code: string | null; percent: number }[]): Percents {
     const values = ASSET_CLASSES.map(({ code }) => ({
         code,
         value: Math.round((classes.find((c) => c.code === code)?.percent ?? 0) * 100),

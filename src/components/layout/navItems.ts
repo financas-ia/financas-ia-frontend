@@ -20,6 +20,9 @@ export interface NavItem {
     adminOnly?: boolean;
 }
 
+/** Item que abre o assistente sobre a tela, em vez de navegar. */
+export const ASSISTANT_PATH = "/chatbot";
+
 /** Destinos da barra inferior do celular, na ordem; os demais ficam em "Mais". */
 export const BOTTOM_NAV_PATHS = ["/dashboard", "/transacoes", "/chatbot", "/investimentos"];
 

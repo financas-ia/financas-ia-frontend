@@ -7,9 +7,11 @@ interface ModalProps {
     children: ReactNode;
     /** Id do elemento de título do conteúdo, associado via `aria-labelledby` para leitores de tela. */
     titleId?: string;
+    /** `panel`: lateral no computador e folha quase em tela cheia no celular. */
+    variant?: "center" | "panel";
 }
 
-export default function Modal({ isOpen, onClose, children, titleId }: ModalProps) {
+export default function Modal({ isOpen, onClose, children, titleId, variant = "center" }: ModalProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     // Quem usa o modal costuma recriar `onClose` a cada renderização; guardado aqui,
     // isso não devolve o foco ao modal enquanto a pessoa digita.
@@ -26,6 +28,9 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
         containerRef.current?.focus();
 
         const handleKeyDown = (event: KeyboardEvent) => {
+            // Com outro modal aberto por dentro, o teclado é dele.
+            if (containerRef.current?.querySelector('[aria-modal="true"]')) return;
+
             if (event.key === "Escape") {
                 onCloseRef.current();
                 return;
@@ -68,7 +73,9 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-(--color-overlay) p-4 animate-[fade-in_150ms_ease-out]"
+            className={`fixed inset-0 z-50 flex bg-(--color-overlay) animate-[fade-in_150ms_ease-out] ${
+                variant === "panel" ? "items-end justify-end md:items-stretch" : "items-center justify-center p-4"
+            }`}
             onClick={handleOverlayClick}
         >
             <Card
@@ -77,7 +84,11 @@ export default function Modal({ isOpen, onClose, children, titleId }: ModalProps
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-(--radius-lg) shadow-(--shadow-lg) outline-none animate-[modal-in_180ms_ease-out]"
+                className={`w-full max-w-md shadow-(--shadow-lg) outline-none animate-[modal-in_180ms_ease-out] ${
+                    variant === "panel"
+                        ? "flex h-[92dvh] flex-col !rounded-b-none !px-0 !pt-0 !pb-[env(safe-area-inset-bottom)] md:h-dvh md:!rounded-none"
+                        : "max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-(--radius-lg)"
+                }`}
             >
                 {children}
             </Card>

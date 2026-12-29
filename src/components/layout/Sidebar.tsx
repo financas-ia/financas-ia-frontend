@@ -53,7 +53,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
 
     return (
         <aside
-            className={`flex flex-col shrink-0 h-screen sticky top-0 rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
+            className={`flex flex-col shrink-0 h-dvh sticky top-0 overflow-y-auto overflow-x-hidden rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >
@@ -79,7 +79,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 )}
             </nav>
 
-            <div className="px-2 pb-4 mt-2">
+            <div className="shrink-0 px-2 pb-4 mt-2">
                 <div className="mb-2">{renderNavItem({ to: "/configuracoes", label: "Configurações", icon: Settings })}</div>
 
                 {user && (

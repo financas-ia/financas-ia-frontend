@@ -101,6 +101,24 @@ export interface SimilarTransactions {
     preselected: boolean;
     caution: CautionReason | null;
     items: SimilarTransaction[];
+    /** Ausente enquanto o servidor não tiver as regras automáticas. */
+    autoApply?: AutoApply;
+}
+
+/** Regra guardada para a descrição; `active` diz se ela se aplica sozinha. */
+export interface CategoryRuleState {
+    id: string;
+    categoryId: string;
+    active: boolean;
+    conflict: boolean;
+    categoryActive: boolean;
+}
+
+export interface AutoApply {
+    /** A descrição pode virar regra automática. */
+    eligible: boolean;
+    reason: CautionReason | null;
+    rule: CategoryRuleState | null;
 }
 
 /** Resposta de `POST /transactions/categorize`. */

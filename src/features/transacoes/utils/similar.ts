@@ -1,4 +1,9 @@
-import type { CautionReason, SimilarTransactions, Transaction } from "@/features/transacoes/types/transaction";
+import type {
+    CategoryRuleState,
+    CautionReason,
+    SimilarTransactions,
+    Transaction,
+} from "@/features/transacoes/types/transaction";
 
 export const CAUTION_TEXT: Record<CautionReason, string> = {
     VAGUE: "A descrição é genérica e pode reunir gastos diferentes.",
@@ -17,11 +22,29 @@ export function shouldOfferSimilar(previous: Transaction | null, saved: Transact
     );
 }
 
-/** Tira da lista o lançamento recém-corrigido; `null` quando não sobra nada a aplicar. */
-export function withoutTransaction(similar: SimilarTransactions, id: string): SimilarTransactions | null {
-    const items = similar.items.filter((item) => item.id !== id);
-    if (items.length === 0) return null;
-    return { ...similar, items, total: similar.total - (similar.items.length - items.length) };
+export interface SimilarOffer {
+    similar: SimilarTransactions;
+    /** Perguntar se as próximas importações também recebem a categoria. */
+    offerFuture: boolean;
+    /** Regra automática que a correção acabou de pausar. */
+    pausedRule: CategoryRuleState | null;
+}
+
+/** O que há para perguntar depois da correção; `null` quando não há nada. */
+export function buildOffer(similar: SimilarTransactions, saved: Transaction): SimilarOffer | null {
+    const items = similar.items.filter((item) => item.id !== saved.id);
+    const rule = similar.autoApply?.rule ?? null;
+    // Na regra pausada a categoria antiga é mantida; numa simples sugestão ela já vem trocada pela nova.
+    const pausedRule = rule && rule.conflict && !rule.active && rule.categoryId !== saved.categoryId ? rule : null;
+    const alreadyAutomatic = rule?.active === true && rule.categoryId === saved.categoryId;
+    const offerFuture = !pausedRule && !alreadyAutomatic && similar.autoApply?.eligible === true;
+
+    if (items.length === 0 && !offerFuture && !pausedRule) return null;
+    return {
+        similar: { ...similar, items, total: similar.total - (similar.items.length - items.length) },
+        offerFuture,
+        pausedRule,
+    };
 }
 
 export function resultMessage(applied: number, skipped: number): string {

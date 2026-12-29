@@ -83,6 +83,11 @@ export const transactionService = {
         return response.data;
     },
 
+    /** Próximas importações iguais à transação passam a receber a categoria. */
+    authorizeRule: async (transactionId: string, categoryId: string): Promise<void> => {
+        await api.post("/categories/rules", { transactionId, categoryId });
+    },
+
     remove: async (id: string): Promise<void> => {
         await api.delete(`/transactions/${id}`);
     },

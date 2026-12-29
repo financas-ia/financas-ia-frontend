@@ -3,6 +3,7 @@ import {
     buildCategorySpend,
     buildComparison,
     buildCumulativeSpend,
+    buildForecastLine,
     buildMonthlyFlow,
     buildSpendingPace,
 } from "@/features/dashboard/utils/dashboardInsights";
@@ -42,5 +43,21 @@ describe("indicadores do dashboard", () => {
     it("ordena categorias e calcula o ritmo", () => {
         expect(buildCategorySpend(LIST, NOW)).toEqual([{ category: "Mercado", total: 700, previous: 100 }]);
         expect(buildSpendingPace(200, NOW)).toEqual({ dailyAverage: 20, projection: 620 });
+    });
+});
+
+describe("previsão no ritmo de gastos", () => {
+    it("começa no total de hoje e termina no valor projetado", () => {
+        const line = buildForecastLine(buildCumulativeSpend(LIST, NOW), NOW);
+
+        expect(line[8].previsto).toBeNull();
+        expect(line[9].previsto).toBe(200);
+        expect(line[30].previsto).toBeCloseTo(buildSpendingPace(200, NOW).projection);
+    });
+
+    it("não prevê nada sem gasto no mês", () => {
+        const line = buildForecastLine(buildCumulativeSpend([], NOW), NOW);
+
+        expect(line.every((point) => point.previsto === null)).toBe(true);
     });
 });

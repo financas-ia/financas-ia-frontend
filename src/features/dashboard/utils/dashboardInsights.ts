@@ -142,3 +142,23 @@ export function buildSpendingPace(spentToDate: number, now = new Date()): { dail
     const dailyAverage = spentToDate / now.getDate();
     return { dailyAverage, projection: dailyAverage * daysInMonth(now) };
 }
+
+/**
+ * Trecho previsto do ritmo de gastos: sai do total de hoje e chega, no último
+ * dia, ao mesmo valor de `buildSpendingPace`. `null` antes de hoje.
+ */
+export function buildForecastLine(data: CumulativePoint[], now = new Date()): (CumulativePoint & { previsto: number | null })[] {
+    const today = now.getDate();
+    const lastDay = daysInMonth(now);
+    const spent = data[today - 1]?.atual ?? 0;
+    const { projection } = buildSpendingPace(spent, now);
+    const hasForecast = spent > 0 && today < lastDay;
+
+    return data.map((point) => ({
+        ...point,
+        previsto:
+            hasForecast && point.day >= today && point.day <= lastDay
+                ? spent + ((projection - spent) * (point.day - today)) / (lastDay - today)
+                : null,
+    }));
+}

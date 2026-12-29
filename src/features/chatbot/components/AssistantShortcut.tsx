@@ -7,7 +7,7 @@ export default function AssistantShortcut() {
     const { open } = useAssistant();
 
     return (
-        <Card className="flex flex-col gap-3">
+        <Card level="quiet" className="flex flex-col gap-3">
             <h2 className="text-lg font-medium text-(--color-dark)">Pergunte ao assistente</h2>
             <div className="flex flex-wrap gap-2">
                 {SUBJECTS.gastos.suggestions.slice(0, 3).map(({ text, icon: Icon }) => (

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import Input from "@/components/ui/Input";
+import MonthPicker from "@/components/ui/MonthPicker";
 import ReportContent from "@/features/relatorios/components/ReportContent";
 import {
     getExportErrorMessage,
@@ -10,7 +10,7 @@ import {
     type MonthlyReport,
 } from "@/features/relatorios/services/report.service";
 import { saveFile } from "@/features/relatorios/utils/download";
-import { currentReportMonth, FIRST_REPORT_MONTH, isReportMonth } from "@/features/relatorios/utils/month";
+import { currentReportMonth, FIRST_REPORT_MONTH } from "@/features/relatorios/utils/month";
 
 export default function RelatorioPage() {
     const [month, setMonth] = useState(() => currentReportMonth());
@@ -20,7 +20,6 @@ export default function RelatorioPage() {
     const [exportError, setExportError] = useState<{ month: string; message: string } | null>(null);
     // Só a resposta do pedido mais recente vale, para o mês exibido não trocar sozinho.
     const latestRequest = useRef(0);
-    const isValid = isReportMonth(month);
     // O relatório do mês anterior nunca aparece sob o mês recém-escolhido.
     const current = report?.month === month ? report : null;
 
@@ -29,7 +28,6 @@ export default function RelatorioPage() {
         setHasError(false);
         setReport(null);
         setExportError(null);
-        if (!isReportMonth(target)) return;
         try {
             const result = await reportService.get(target);
             if (request === latestRequest.current) setReport(result);
@@ -57,7 +55,6 @@ export default function RelatorioPage() {
     };
 
     const renderContent = () => {
-        if (!isValid) return null;
         if (hasError) {
             return (
                 <Card className="flex flex-col items-start gap-3">
@@ -94,15 +91,12 @@ export default function RelatorioPage() {
         <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-end justify-between gap-3">
-                    <Input
-                        name="reportMonth"
+                    <MonthPicker
                         label="Mês"
-                        type="month"
                         min={FIRST_REPORT_MONTH}
                         max={currentReportMonth()}
                         value={month}
-                        onChange={(e) => setMonth(e.target.value)}
-                        wrapperClassName="flex flex-col gap-[5px] w-full max-w-[220px]"
+                        onChange={setMonth}
                     />
                     <Button
                         type="button"
@@ -114,11 +108,6 @@ export default function RelatorioPage() {
                         {isExporting ? "Baixando..." : "Baixar planilha"}
                     </Button>
                 </div>
-                {!isValid && (
-                    <p role="alert" className="text-sm text-(--color-danger-text)">
-                        Escolha um mês entre 01/2000 e o mês atual.
-                    </p>
-                )}
                 {exportError?.month === month && (
                     <p role="alert" className="text-sm text-(--color-danger-text)">
                         {exportError.message}

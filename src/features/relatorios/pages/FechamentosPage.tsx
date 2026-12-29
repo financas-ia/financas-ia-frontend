@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import Input from "@/components/ui/Input";
+import MonthPicker from "@/components/ui/MonthPicker";
 import { reportService, type ClosingPage } from "@/features/relatorios/services/report.service";
-import { currentReportMonth, FIRST_REPORT_MONTH, isReportMonth, monthLabel } from "@/features/relatorios/utils/month";
+import { currentReportMonth, FIRST_REPORT_MONTH, monthLabel } from "@/features/relatorios/utils/month";
+import { addMonths } from "@/lib/months";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
 
 export default function FechamentosPage() {
@@ -13,9 +14,9 @@ export default function FechamentosPage() {
     const page = Math.max(1, Number(params.get("pagina")) || 1);
     const [data, setData] = useState<ClosingPage | null>(null);
     const [hasError, setHasError] = useState(false);
-    const [month, setMonth] = useState("");
+    const lastClosedMonth = addMonths(currentReportMonth(), -1);
+    const [month, setMonth] = useState(lastClosedMonth);
     const latestRequest = useRef(0);
-    const canOpen = isReportMonth(month) && month < currentReportMonth();
 
     const load = useCallback(async (target: number) => {
         const request = ++latestRequest.current;
@@ -101,24 +102,21 @@ export default function FechamentosPage() {
 
     return (
         <>
-            <form
+            <form noValidate
                 className="flex flex-wrap items-end gap-3"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    if (canOpen) navigate(month);
+                    navigate(month);
                 }}
             >
-                <Input
-                    name="closingMonth"
+                <MonthPicker
                     label="Ver outro mês"
-                    type="month"
                     min={FIRST_REPORT_MONTH}
-                    max={currentReportMonth()}
+                    max={lastClosedMonth}
                     value={month}
-                    onChange={(e) => setMonth(e.target.value)}
-                    wrapperClassName="flex flex-col gap-[5px] w-full max-w-[220px]"
+                    onChange={setMonth}
                 />
-                <Button type="submit" variant="secondary" disabled={!canOpen} className="md:!h-[40px]">
+                <Button type="submit" variant="secondary" className="md:!h-[46px]">
                     Abrir
                 </Button>
             </form>

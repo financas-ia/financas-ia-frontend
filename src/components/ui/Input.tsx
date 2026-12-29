@@ -1,6 +1,7 @@
 import hidePassIcon from "@/features/auth/assets/hidePassIcon.svg";
 import viewPassIcon from "@/features/auth/assets/viewPassIcon.svg";
 import React from "react";
+import { X } from "lucide-react";
 
 /**
  * Padrão de erro de validação inline por campo.
@@ -23,6 +24,8 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     onTogglePassword?: () => void;
     showPassword?: boolean;
     error?: string;
+    /** Em campos de busca, mostra o botão de limpar enquanto há texto. */
+    onClear?: () => void;
     /** Classes aplicadas ao wrapper externo, para sobrescrever o `max-w-[400px]` padrão em contextos de grid/flex (ex. filtros). */
     wrapperClassName?: string;
 }
@@ -35,7 +38,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
  */
 const FIELD_ICON_CLASSNAME = "dark:invert";
 
-export default function Input({ id, name, label, icon, onTogglePassword, showPassword, error, wrapperClassName, ...props }: InputProps) {
+export default function Input({ id, name, label, icon, onTogglePassword, showPassword, error, onClear, wrapperClassName, ...props }: InputProps) {
     const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
     const generatedId = React.useId();
     const inputId = id ?? name ?? generatedId;
@@ -93,6 +96,19 @@ export default function Input({ id, name, label, icon, onTogglePassword, showPas
                     className={`w-full h-[40px] rounded-(--radius-md) border border-solid px-3 bg-(--color-surface) ${icon ? 'pl-10' : 'pl-3'} outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 ${hasError ? 'border-(--color-danger-text) focus:border-(--color-danger-text) focus-visible:ring-(--color-danger-text)' : 'border-(--color-border) focus:border-(--color-primary) focus-visible:ring-(--color-primary)'}`}
                     {...props}
                 />
+                {onClear && props.value && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            onClear();
+                            document.getElementById(inputId)?.focus();
+                        }}
+                        aria-label="Limpar busca"
+                        className="absolute right-1 flex size-8 items-center justify-center rounded-(--radius-sm) text-(--color-muted) hover:text-(--color-dark) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+                    >
+                        <X size={16} aria-hidden="true" />
+                    </button>
+                )}
                 {onTogglePassword && (
                     <button
                         type="button"

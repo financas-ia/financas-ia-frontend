@@ -16,7 +16,7 @@ export default function ChangeEmailForm({ currentEmail }: ChangeEmailFormProps) 
             <h2 className="text-lg font-medium text-(--color-dark)">Alterar e-mail</h2>
 
             {step === 0 ? (
-                <form onSubmit={handleRequestCode} className="flex flex-col gap-(--space-form-gap)">
+                <form noValidate onSubmit={handleRequestCode} className="flex flex-col gap-(--space-form-gap)">
                     <Input
                         name="currentPassword"
                         label="Senha atual"
@@ -44,7 +44,7 @@ export default function ChangeEmailForm({ currentEmail }: ChangeEmailFormProps) 
                     </Button>
                 </form>
             ) : (
-                <form onSubmit={handleConfirmCode} className="flex flex-col gap-(--space-form-gap)">
+                <form noValidate onSubmit={handleConfirmCode} className="flex flex-col gap-(--space-form-gap)">
                     <p className="text-sm text-(--color-muted)">
                         Enviamos um código para <strong>{values.newEmail}</strong>. Informe-o abaixo para confirmar a troca.
                         Ao confirmar, você precisará entrar novamente com o novo e-mail.

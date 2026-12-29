@@ -11,7 +11,7 @@ export default function ChangePasswordForm() {
         <Card className="flex flex-col gap-(--space-form-gap)">
             <h2 className="text-lg font-medium text-(--color-dark)">Alterar senha</h2>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap)">
+            <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap)">
                 <Input
                     name="currentPassword"
                     label="Senha atual"

@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
+import Tooltip from "@/components/ui/Tooltip";
 import { getCategoryIcon } from "@/lib/icons";
 import { formatCurrencyBRL, formatDateBR } from "@/features/transacoes/utils/format";
 import type { Category, Transaction } from "@/features/transacoes/types/transaction";
@@ -31,17 +32,26 @@ function AmountLabel({ transaction }: { transaction: Transaction }) {
 function DeleteButton({ transaction, onDelete }: { transaction: Transaction; onDelete: (transaction: Transaction) => void }) {
     const isPluggy = transaction.source === "PLUGGY";
 
-    return (
+    const button = (
         <button
             type="button"
             aria-label={`Excluir lançamento ${transaction.description}`}
-            title={isPluggy ? PLUGGY_DELETE_DISABLED_TITLE : undefined}
+            aria-description={isPluggy ? PLUGGY_DELETE_DISABLED_TITLE : undefined}
             disabled={isPluggy}
             onClick={() => onDelete(transaction)}
             className="flex items-center justify-center w-9 h-9 rounded-(--radius-md) hover:bg-(--color-background) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
         >
             <Trash2 className="w-4 h-4 text-(--color-danger)" aria-hidden="true" />
         </button>
+    );
+
+    // Botão desativado não recebe o ponteiro; a dica fica no contêiner.
+    return isPluggy ? (
+        <Tooltip side="bottom" label="Importado: não pode ser excluído">
+            {button}
+        </Tooltip>
+    ) : (
+        button
     );
 }
 

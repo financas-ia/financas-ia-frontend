@@ -140,13 +140,14 @@ export default function ExplorarPage() {
                     maxLength={60}
                     value={text}
                     onChange={(event) => setText(event.target.value)}
+                    onClear={() => setText("")}
                     wrapperClassName="flex flex-col gap-[5px]"
                 />
                 <Select
                     id="tipo-ativo"
                     label="Tipo"
                     value={type}
-                    onChange={(event) => update({ tipo: event.target.value })}
+                    onChange={(tipo) => update({ tipo })}
                     options={[{ value: "", label: "Todos" }, ...MARKET_TYPES]}
                     wrapperClassName="w-full"
                 />

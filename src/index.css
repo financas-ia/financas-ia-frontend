@@ -273,3 +273,23 @@
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* Altura ocupada pela barra inferior, descontada por quem usa a altura da tela. */
+body {
+  --bottom-nav: 0px;
+}
+
+@media (max-width: 767px) {
+  body {
+    --bottom-nav: calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  /* Com o teclado aberto, a barra sai para não cobrir o campo em que se digita. */
+  body:has(main :is(textarea, input:not([type="checkbox"], [type="radio"])):focus) {
+    --bottom-nav: 0px;
+  }
+
+  body:has(main :is(textarea, input:not([type="checkbox"], [type="radio"])):focus) .bottom-nav {
+    display: none;
+  }
+}

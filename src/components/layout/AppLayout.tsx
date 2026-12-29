@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
+import BottomNav from "@/components/layout/BottomNav";
 import Sidebar from "@/components/layout/Sidebar";
 import TwoFactorInvite from "@/features/perfil/components/TwoFactorInvite";
 import { useAuth } from "@/hooks/useAuth";
@@ -25,7 +26,7 @@ export default function AppLayout() {
     }, []);
 
     return (
-        <div className="flex min-h-screen bg-(--color-background)">
+        <div className="flex min-h-screen bg-(--color-background) px-[env(safe-area-inset-left)]">
             <Sidebar
                 user={user}
                 collapsed={collapsed}
@@ -33,10 +34,11 @@ export default function AppLayout() {
                 onLogout={logout}
             />
             <div className="flex flex-col flex-1 min-w-0">
-                <main className="flex-1 p-4 md:p-6">
+                <main className="flex-1 p-4 pb-[calc(1rem+var(--bottom-nav))] md:p-6">
                     <Outlet />
                 </main>
             </div>
+            <BottomNav user={user} onLogout={logout} />
             {user && <TwoFactorInvite userId={user.id} />}
         </div>
     );

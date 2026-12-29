@@ -53,7 +53,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
 
     return (
         <aside
-            className={`flex flex-col shrink-0 h-dvh sticky top-0 overflow-y-auto overflow-x-hidden rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
+            className={`hidden md:flex flex-col shrink-0 h-dvh sticky top-0 overflow-y-auto overflow-x-hidden rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >
@@ -154,11 +154,11 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                 )}
 
                 {collapsed ? (
-                    <Tooltip label="Logout">
+                    <Tooltip label="Sair">
                         <button
                             type="button"
                             onClick={onLogout}
-                            aria-label="Logout"
+                            aria-label="Sair"
                             className="flex items-center justify-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
                         >
                             <LogOut size={18} className="shrink-0" />
@@ -171,7 +171,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
                         className="flex items-center gap-3 w-full rounded-(--radius-lg) px-3 py-2 mt-2 text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) transition-colors duration-200"
                     >
                         <LogOut size={18} className="shrink-0" />
-                        <span className="text-sm">Logout</span>
+                        <span className="text-sm">Sair</span>
                     </button>
                 )}
             </div>

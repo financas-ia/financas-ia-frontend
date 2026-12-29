@@ -20,10 +20,13 @@ export interface NavItem {
     adminOnly?: boolean;
 }
 
+/** Destinos da barra inferior do celular, na ordem; os demais ficam em "Mais". */
+export const BOTTOM_NAV_PATHS = ["/dashboard", "/transacoes", "/chatbot", "/investimentos"];
+
 /** Itens de navegação do sidebar autenticado, na ordem definida pelo Figma. */
 export const NAV_ITEMS: NavItem[] = [
-    { to: "/dashboard", label: "Dashboard", icon: Home },
-    { to: "/transacoes", label: "Transações", icon: ArrowLeftRight },
+    { to: "/dashboard", label: "Início", icon: Home },
+    { to: "/transacoes", label: "Lançamentos", icon: ArrowLeftRight },
     { to: "/bancos", label: "Bancos", icon: Landmark },
     { to: "/orcamentos", label: "Orçamentos", icon: Wallet },
     { to: "/previsao", label: "Previsão", icon: TrendingUp },
@@ -31,6 +34,6 @@ export const NAV_ITEMS: NavItem[] = [
     { to: "/relatorio", label: "Relatório", icon: FileSpreadsheet },
     { to: "/investimentos", label: "Investimentos", icon: ChartPie },
     { to: "/educacao", label: "Educação", icon: BookOpen },
-    { to: "/chatbot", label: "Chatbot", icon: MessageSquare },
+    { to: "/chatbot", label: "Assistente", icon: MessageSquare },
     { to: "/admin", label: "Painel Admin", icon: BarChart, adminOnly: true },
 ];

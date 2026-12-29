@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { Link } from "react-router-dom";
 import Button from "@/components/ui/Button";
 import { useTransactions } from "@/features/transacoes/hooks/useTransactions";
 import { useCategories } from "@/features/transacoes/hooks/useCategories";
@@ -123,9 +124,17 @@ export default function TransacoesPage() {
         <div className="flex flex-col gap-6 md:p-8 max-w-5xl mx-auto w-full">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <h1 className="text-2xl font-medium text-(--color-dark)">Lançamentos</h1>
-                <Button type="button" variant="primary" onClick={openCreateModal} className="w-full md:w-auto">
-                    + Novo Lançamento
-                </Button>
+                <div className="flex flex-col md:flex-row md:items-center gap-2">
+                    <Link
+                        to="/transacoes/organizar"
+                        className="inline-flex min-h-11 items-center justify-center px-3 text-sm underline text-(--color-primary-text)"
+                    >
+                        Organizar Outros
+                    </Link>
+                    <Button type="button" variant="primary" onClick={openCreateModal} className="w-full md:w-auto">
+                        + Novo Lançamento
+                    </Button>
+                </div>
             </div>
 
             <TransactionsFiltersBar

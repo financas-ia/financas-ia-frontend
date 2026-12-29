@@ -30,6 +30,7 @@ import ArtigoPage from '@/features/educacao/pages/ArtigoPage'
 import OpenAssistant from '@/features/chatbot/components/OpenAssistant'
 import AdminPage from '@/features/admin/pages/AdminPage'
 import TransacoesPage from '@/features/transacoes/pages/TransacoesPage'
+import OrganizarOutrosPage from '@/features/transacoes/pages/OrganizarOutrosPage'
 import PerfilPage from '@/features/perfil/pages/PerfilPage'
 import ConfiguracoesPage from '@/features/configuracoes/pages/ConfiguracoesPage'
 import SegurancaPage from '@/features/configuracoes/pages/SegurancaPage'
@@ -58,6 +59,7 @@ export default function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/transacoes" element={<TransacoesPage />} />
+          <Route path="/transacoes/organizar" element={<OrganizarOutrosPage />} />
           <Route path="/bancos" element={<BancosPage />} />
           <Route path="/orcamentos" element={<OrcamentosPage />} />
           <Route path="/previsao" element={<PrevisaoPage />} />

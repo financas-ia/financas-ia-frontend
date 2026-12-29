@@ -35,10 +35,30 @@ export interface PositionPage {
     number: number;
 }
 
+/** Preço, data e fonte nulos: ainda sem cotação. Quantidade e valor nulos: o banco não informou. */
+export interface Quote {
+    code: string;
+    name: string;
+    quantity: number | null;
+    price: number | null;
+    marketValue: number | null;
+    /** Data do preço (`yyyy-MM-dd`). */
+    quotedAt: string | null;
+    source: string | null;
+}
+
+export interface PortfolioQuotes {
+    quotes: Quote[];
+    /** Falta alguma cotação ou ela tem mais de 5 dias. */
+    incomplete: boolean;
+}
+
 export const portfolioService = {
     summary: async (): Promise<PortfolioSummary> => (await api.get<PortfolioSummary>("/investments/summary")).data,
 
     /** A ordem é sempre do maior saldo para o menor. */
     positions: async (page: number): Promise<PositionPage> =>
         (await api.get<PositionPage>("/investments", { params: { page, size: 20 } })).data,
+
+    quotes: async (): Promise<PortfolioQuotes> => (await api.get<PortfolioQuotes>("/investments/quotes")).data,
 };

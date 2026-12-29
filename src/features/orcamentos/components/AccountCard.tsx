@@ -1,6 +1,6 @@
 import { CreditCard } from "lucide-react";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
-import { getAccountGradient, maskAccountNumber } from "@/features/orcamentos/utils/accountCard";
+import { balanceView, getAccountGradient, maskAccountNumber } from "@/features/orcamentos/utils/accountCard";
 import type { AccountResponseDTO } from "@/features/orcamentos/types/account";
 
 interface AccountCardProps {
@@ -9,16 +9,13 @@ interface AccountCardProps {
 }
 
 export default function AccountCard({ account, holderName }: AccountCardProps) {
-    // Em cartão, o valor informado é o da fatura, não um saldo disponível.
     const isCreditCard = account.type === "CREDIT";
     const isInactive = account.active === false;
     // Conta inativa fica neutra: o valor é o último recebido, não o atual.
     const gradient = isInactive
         ? "from-neutral-600 to-neutral-700"
         : getAccountGradient(account.id || account.pluggyAcountId || account.name);
-    const balanceLabel = isCreditCard
-        ? isInactive ? "Última fatura" : "Fatura atual"
-        : isInactive ? "Último saldo" : "Saldo";
+    const balance = balanceView(account);
 
     return (
         <div
@@ -26,8 +23,8 @@ export default function AccountCard({ account, holderName }: AccountCardProps) {
         >
             <div className="flex items-start justify-between">
                 <div>
-                    <p className="text-xs uppercase tracking-wide text-white/70">{balanceLabel}</p>
-                    <p className="text-2xl font-medium">{formatCurrencyBRL(account.balance)}</p>
+                    <p className="text-xs uppercase tracking-wide text-white/70">{balance.label}</p>
+                    <p className="text-2xl font-medium">{formatCurrencyBRL(balance.value)}</p>
                 </div>
                 {isInactive ? (
                     <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium">Inativa</span>

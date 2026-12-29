@@ -39,3 +39,18 @@ export function maskAccountNumber(number: string | null | undefined): string {
     const tail = (digitsOnly || number).slice(-4);
     return `**** ${tail}`;
 }
+
+/**
+ * Rótulo e valor do saldo de uma conta. Em cartão, o saldo é a fatura em aberto: negativo quer dizer
+ * que há crédito a favor, e é mostrado sem o sinal.
+ */
+export function balanceView(account: { type: string; balance: number; active?: boolean }) {
+    const isInactive = account.active === false;
+    if (account.type !== "CREDIT") {
+        return { label: isInactive ? "Último saldo" : "Saldo", value: account.balance };
+    }
+    if (account.balance < 0) {
+        return { label: isInactive ? "Último crédito na fatura" : "Crédito na fatura", value: -account.balance };
+    }
+    return { label: isInactive ? "Última fatura" : "Fatura atual", value: account.balance };
+}

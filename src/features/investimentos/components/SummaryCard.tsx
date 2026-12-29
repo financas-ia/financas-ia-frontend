@@ -1,7 +1,7 @@
 import Card from "@/components/ui/Card";
 import SliceBars from "@/features/investimentos/components/SliceBars";
 import type { PortfolioSummary } from "@/features/investimentos/services/portfolio.service";
-import { formatDateTime, typeLabel } from "@/features/investimentos/utils/portfolio";
+import { GROUPING_NOTE, formatDateTime, typeLabel } from "@/features/investimentos/utils/portfolio";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
 
 /** Total importado e a divisão por tipo. */
@@ -19,6 +19,7 @@ export default function SummaryCard({ summary }: { summary: PortfolioSummary }) 
                 label="Divisão por tipo"
                 items={summary.byType.map((item) => ({ ...item, label: typeLabel(item.type) }))}
             />
+            <p className="text-xs text-(--color-muted)">{GROUPING_NOTE}</p>
         </Card>
     );
 }

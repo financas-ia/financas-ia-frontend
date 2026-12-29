@@ -40,7 +40,7 @@ export default function BottomNav({ user, onLogout }: BottomNavProps) {
         <>
             <nav
                 aria-label="Navegação principal"
-                className="bottom-nav fixed inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-5 overflow-hidden rounded-(--radius-lg) border border-white/10 bg-(--color-secondary) shadow-(--shadow-lg) md:hidden"
+                className="bottom-nav fixed inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-5 overflow-hidden rounded-(--radius-lg) border border-white/10 dark:border-(--color-border-strong) bg-(--color-secondary) shadow-(--shadow-lg) md:hidden"
             >
                 {main.map(({ to, label, icon: Icon }) => {
                     const content = (

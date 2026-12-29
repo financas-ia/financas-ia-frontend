@@ -14,8 +14,8 @@ import TransactionModal from "@/features/transacoes/components/TransactionModal"
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import SimilarTransactionsModal from "@/features/transacoes/components/SimilarTransactionsModal";
 import { transactionService } from "@/features/transacoes/services/transaction.service";
-import { shouldOfferSimilar, withoutTransaction } from "@/features/transacoes/utils/similar";
-import type { SimilarTransactions, Transaction } from "@/features/transacoes/types/transaction";
+import { buildOffer, shouldOfferSimilar, type SimilarOffer } from "@/features/transacoes/utils/similar";
+import type { Transaction } from "@/features/transacoes/types/transaction";
 
 export default function TransacoesPage() {
     const {
@@ -41,11 +41,7 @@ export default function TransacoesPage() {
     const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const [similarOffer, setSimilarOffer] = useState<{
-        similar: SimilarTransactions;
-        categoryId: string;
-        categoryName: string;
-    } | null>(null);
+    const [similarOffer, setSimilarOffer] = useState<(SimilarOffer & { saved: Transaction }) | null>(null);
 
     const openCreateModal = () => {
         setEditingTransaction(null);
@@ -65,10 +61,8 @@ export default function TransacoesPage() {
     // A pergunta sobre os iguais é um extra: se a consulta falhar, a edição já está salva.
     const offerSimilar = async (saved: Transaction) => {
         try {
-            const similar = withoutTransaction(await transactionService.similar(saved.id), saved.id);
-            if (similar) {
-                setSimilarOffer({ similar, categoryId: saved.categoryId, categoryName: saved.categoryName });
-            }
+            const offer = buildOffer(await transactionService.similar(saved.id), saved);
+            setSimilarOffer(offer && { ...offer, saved });
         } catch {
             setSimilarOffer(null);
         }
@@ -157,11 +151,15 @@ export default function TransacoesPage() {
             {similarOffer && (
                 <SimilarTransactionsModal
                     {...similarOffer}
+                    transactionId={similarOffer.saved.id}
+                    categoryId={similarOffer.saved.categoryId}
+                    categoryName={similarOffer.saved.categoryName}
+                    ruleCategoryName={
+                        categories.find((category) => category.id === similarOffer.pausedRule?.categoryId)?.name ??
+                        "a categoria anterior"
+                    }
                     onClose={() => setSimilarOffer(null)}
-                    onApplied={() => {
-                        setSimilarOffer(null);
-                        void refetch();
-                    }}
+                    onApplied={() => void refetch()}
                 />
             )}
 

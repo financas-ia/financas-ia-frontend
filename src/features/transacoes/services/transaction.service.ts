@@ -1,6 +1,8 @@
 import { api } from "@/services/api";
 import type {
     Category,
+    CategorizeResult,
+    SimilarTransactions,
     TransactionType,
     CreateTransactionPayload,
     Page,
@@ -66,6 +68,18 @@ export const transactionService = {
 
     update: async (id: string, payload: UpdateTransactionPayload): Promise<Transaction> => {
         const response = await api.patch<Transaction>(`/transactions/${id}`, payload);
+        return response.data;
+    },
+
+    similar: async (id: string): Promise<SimilarTransactions> => {
+        const response = await api.get<SimilarTransactions>(`/transactions/${id}/similar`);
+        return response.data;
+    },
+
+    categorize: async (categoryId: string, transactionIds: string[]): Promise<CategorizeResult> => {
+        const response = await api.post<CategorizeResult>("/transactions/categorize", {
+            assignments: [{ categoryId, transactionIds }],
+        });
         return response.data;
     },
 

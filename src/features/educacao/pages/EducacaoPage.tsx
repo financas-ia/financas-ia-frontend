@@ -26,7 +26,7 @@ export default function EducacaoPage() {
     };
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
+        <div className="flex flex-col gap-6 md:p-8 max-w-5xl mx-auto w-full">
             <div>
                 <h1 className="text-2xl font-medium text-(--color-dark)">Educação Financeira</h1>
                 <p className="text-sm text-(--color-muted)">

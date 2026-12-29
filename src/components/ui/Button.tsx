@@ -24,7 +24,7 @@ export default function Button({ variant = 'primary', icon, size='sm', tone, cla
         <>
         <button className={`${baseClasses} ${variantClasses} ${sizeClasses} ${className}`} {...props}>
             {icon && (
-            <img src={icon} alt="Logo" className="w-[24px] h-[24px]" />
+            <img src={icon} alt="" className="w-[24px] h-[24px]" />
             )}
             {props.children}
         </button>

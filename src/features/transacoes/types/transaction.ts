@@ -42,6 +42,8 @@ export interface Transaction {
     categoryId: string;
     categoryName: string;
     categoryOverridden: boolean;
+    /** Categoria dada por regra automática; ausente em servidor sem as regras. */
+    categoryByRule?: boolean;
     accountId: string | null;
 }
 

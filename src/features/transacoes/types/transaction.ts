@@ -82,6 +82,34 @@ export interface CreateTransactionPayload {
 /** Corpo de `PATCH /transactions/{id}` (`UpdateTransactionDTO`); todos os campos opcionais. */
 export type UpdateTransactionPayload = Partial<CreateTransactionPayload>;
 
+/** Motivo para não marcar os iguais de antemão (`CautionReason`). */
+export type CautionReason = "VAGUE" | "TRANSFER" | "MARKETPLACE" | "CONFLICT";
+
+export interface SimilarTransaction {
+    id: string;
+    date: string;
+    /** Com sinal. */
+    amount: number;
+    description: string;
+    account: string | null;
+}
+
+/** Resposta de `GET /transactions/{id}/similar`: os iguais ainda em "Outros". */
+export interface SimilarTransactions {
+    total: number;
+    truncated: boolean;
+    preselected: boolean;
+    caution: CautionReason | null;
+    items: SimilarTransaction[];
+}
+
+/** Resposta de `POST /transactions/categorize`. */
+export interface CategorizeResult {
+    applied: number;
+    skipped: number;
+    appliedIds: string[];
+}
+
 /** Página no formato padrão do Spring Data (`Page<T>`). */
 export interface Page<T> {
     content: T[];

@@ -1,22 +1,27 @@
 import { CircleAlert, RotateCw } from "lucide-react";
+import { Link } from "react-router-dom";
 import AssistantAvatar from "@/features/chatbot/components/AssistantAvatar";
 import ReplyText from "@/features/chatbot/components/ReplyText";
+import { actionLink } from "@/features/chatbot/utils/action";
 import type { ChatMessage } from "@/features/chatbot/types/chat";
 
 interface ChatBubbleProps {
     message: ChatMessage;
     onRetry?: (messageId: string) => void;
+    /** Chamado ao usar o atalho da resposta, para o painel sair da frente. */
+    onNavigate?: () => void;
 }
 
 function formatTimestamp(timestamp: string): string {
     return new Date(timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
-export default function ChatBubble({ message, onRetry }: ChatBubbleProps) {
+export default function ChatBubble({ message, onRetry, onNavigate }: ChatBubbleProps) {
     const { role, content, timestamp, status, id } = message;
     const isUser = role === "user";
     const hasError = status === "error";
     const isPending = status === "pending";
+    const link = actionLink(message.action);
 
     return (
         <div className={`animate-rise flex gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
@@ -31,6 +36,15 @@ export default function ChatBubble({ message, onRetry }: ChatBubbleProps) {
                 >
                     {isUser ? <p className="whitespace-pre-wrap break-words">{content}</p> : <ReplyText content={content} />}
                 </div>
+                {link && (
+                    <Link
+                        to={link.to}
+                        onClick={onNavigate}
+                        className="inline-flex min-h-11 items-center rounded-(--radius-md) border border-(--color-primary) px-3 text-sm font-medium text-(--color-primary-text) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+                    >
+                        {link.label}
+                    </Link>
+                )}
                 {hasError ? (
                     <p role="alert" className="flex flex-wrap items-center justify-end gap-2 text-xs text-(--color-danger-text)">
                         <span className="flex items-center gap-1">

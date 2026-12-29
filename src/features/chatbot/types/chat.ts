@@ -8,6 +8,18 @@ export type ChatRole = "user" | "assistant";
  */
 export type ChatMessageStatus = "pending" | "sent" | "error";
 
+/** Atalho que o servidor manda junto da resposta; tipos desconhecidos são ignorados. */
+export interface ChatAction {
+    type: string;
+    /** Lançamentos em "Outros" disponíveis para revisão. */
+    count: number;
+}
+
+export interface ChatReply {
+    reply: string;
+    action?: ChatAction;
+}
+
 /** Mensagem exibida na conversa do Assistente Financeiro (RF-09). */
 export interface ChatMessage {
     id: string;
@@ -16,4 +28,5 @@ export interface ChatMessage {
     /** ISO string do momento de criação/resposta da mensagem. */
     timestamp: string;
     status: ChatMessageStatus;
+    action?: ChatAction;
 }

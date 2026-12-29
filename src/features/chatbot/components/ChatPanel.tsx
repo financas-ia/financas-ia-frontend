@@ -12,10 +12,11 @@ interface ChatPanelProps {
     emptyText: string;
     suggestions: readonly ChatSuggestion[];
     placeholder?: string;
+    onNavigate?: () => void;
 }
 
 /** Conversa: mensagens e campo de envio; ocupa o espaço que sobra no painel. */
-export default function ChatPanel({ chat, emptyText, suggestions, placeholder }: ChatPanelProps) {
+export default function ChatPanel({ chat, emptyText, suggestions, placeholder, onNavigate }: ChatPanelProps) {
     const { messages, isSending, isEmpty, sendMessage, retryMessage, lastAssistantMessage } = chat;
     const [draft, setDraft] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ export default function ChatPanel({ chat, emptyText, suggestions, placeholder }:
                 ) : (
                     <>
                         {messages.map((message) => (
-                            <ChatBubble key={message.id} message={message} onRetry={retryMessage} />
+                            <ChatBubble key={message.id} message={message} onRetry={retryMessage} onNavigate={onNavigate} />
                         ))}
                         {isSending && <ChatTypingIndicator />}
                         <div ref={messagesEndRef} />

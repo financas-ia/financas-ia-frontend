@@ -4,10 +4,10 @@
 // contas tende a variar visualmente.
 const GRADIENTS = [
     "from-violet-600 to-indigo-900",
-    "from-emerald-500 to-teal-800",
-    "from-rose-500 to-pink-800",
-    "from-amber-500 to-orange-800",
-    "from-sky-500 to-blue-800",
+    "from-emerald-700 to-teal-800",
+    "from-rose-700 to-pink-800",
+    "from-amber-700 to-orange-800",
+    "from-sky-700 to-blue-800",
     "from-fuchsia-600 to-purple-900",
 ];
 

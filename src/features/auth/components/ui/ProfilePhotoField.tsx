@@ -59,7 +59,7 @@ export default function ProfilePhotoField({ name, file, onChange }: ProfilePhoto
                     {file ? "Clique para trocar" : "JPEG, PNG ou WebP, até 5 MB"}
                 </span>
                 {error && (
-                    <span role="alert" className="text-sm text-(--color-danger)">
+                    <span role="alert" className="text-sm text-(--color-danger-text)">
                         {error}
                     </span>
                 )}

@@ -47,7 +47,7 @@ export default function RecentTransactionsCard({ transactions }: RecentTransacti
 
             <Link
                 to="/transacoes"
-                className="self-start text-sm font-medium text-(--color-primary) hover:underline"
+                className="inline-flex min-h-11 items-center self-start text-sm font-medium md:min-h-0 text-(--color-primary) hover:underline"
             >
                 Ver todas as transações →
             </Link>

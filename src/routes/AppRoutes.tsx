@@ -12,16 +12,18 @@ import AuthLayout from '@/components/layout/AuthLayout'
 import DashboardPage from '@/features/dashboard/pages/DashboardPage'
 import PrevisaoPage from '@/features/previsao/pages/PrevisaoPage'
 import InsightsPage from '@/features/insights/pages/InsightsPage'
+import RelatorioPage from '@/features/relatorios/pages/RelatorioPage'
 import InvestimentosPage from '@/features/investimentos/pages/InvestimentosPage'
 import CarteiraPage from '@/features/investimentos/pages/CarteiraPage'
 import AnalisePage from '@/features/investimentos/pages/AnalisePage'
 import SimuladorPage from '@/features/investimentos/pages/SimuladorPage'
-import ConversaPage from '@/features/investimentos/pages/ConversaPage'
+import ExplorarPage from '@/features/investimentos/pages/ExplorarPage'
+import AtivoPage from '@/features/investimentos/pages/AtivoPage'
 import BancosPage from '@/features/bancos/pages/BancosPage'
 import OrcamentosPage from '@/features/orcamentos/pages/OrcamentosPage'
 import EducacaoPage from '@/features/educacao/pages/EducacaoPage'
 import ArtigoPage from '@/features/educacao/pages/ArtigoPage'
-import ChatbotPage from '@/features/chatbot/pages/ChatbotPage'
+import OpenAssistant from '@/features/chatbot/components/OpenAssistant'
 import AdminPage from '@/features/admin/pages/AdminPage'
 import TransacoesPage from '@/features/transacoes/pages/TransacoesPage'
 import PerfilPage from '@/features/perfil/pages/PerfilPage'
@@ -55,16 +57,19 @@ export default function AppRoutes() {
           <Route path="/orcamentos" element={<OrcamentosPage />} />
           <Route path="/previsao" element={<PrevisaoPage />} />
           <Route path="/insights" element={<InsightsPage />} />
+          <Route path="/relatorio" element={<RelatorioPage />} />
           <Route path="/investimentos" element={<InvestimentosPage />}>
             <Route index element={<Navigate to="carteira" replace />} />
             <Route path="carteira" element={<CarteiraPage />} />
             <Route path="analise" element={<AnalisePage />} />
             <Route path="simulador" element={<SimuladorPage />} />
-            <Route path="conversa" element={<ConversaPage />} />
+            <Route path="explorar" element={<ExplorarPage />} />
+            <Route path="explorar/:code" element={<AtivoPage />} />
+            <Route path="conversa" element={<OpenAssistant subject="investimentos" to="/investimentos/carteira" />} />
           </Route>
           <Route path="/educacao" element={<EducacaoPage />} />
           <Route path="/educacao/:id" element={<ArtigoPage />} />
-          <Route path="/chatbot" element={<ChatbotPage />} />
+          <Route path="/chatbot" element={<OpenAssistant subject="gastos" to="/dashboard" />} />
           <Route path="/perfil" element={<PerfilPage />} />
           <Route path="/configuracoes" element={<ConfiguracoesPage />}>
             <Route index element={<Navigate to="seguranca" replace />} />

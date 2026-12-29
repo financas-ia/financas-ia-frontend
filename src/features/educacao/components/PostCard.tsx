@@ -47,7 +47,7 @@ export default function PostCard({ post }: PostCardProps) {
             <div className="flex flex-col gap-2 p-4 pt-0">
                 <h3 className="text-base font-medium text-(--color-dark) line-clamp-2">{post.title}</h3>
                 <p className="text-sm text-(--color-muted) line-clamp-3">{post.summary}</p>
-                <div className="flex items-center justify-between gap-2 mt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
                     <span className="text-xs text-(--color-muted)">{formatDateBR(post.publishedAt)}</span>
                     <Badge variant="default">{post.readingTimeMinutes} min de leitura</Badge>
                 </div>

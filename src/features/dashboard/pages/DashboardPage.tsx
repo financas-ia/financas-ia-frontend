@@ -1,3 +1,4 @@
+import AssistantShortcut from "@/features/chatbot/components/AssistantShortcut";
 import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import SummaryCards from "@/features/dashboard/components/SummaryCards";
 import RecentTransactionsCard from "@/features/dashboard/components/RecentTransactionsCard";
@@ -6,6 +7,7 @@ import CumulativeSpendChart from "@/features/dashboard/components/CumulativeSpen
 import PaceCards from "@/features/dashboard/components/PaceCards";
 import TopExpensesCard from "@/features/dashboard/components/TopExpensesCard";
 import WeeklyBudgetChart from "@/features/dashboard/components/WeeklyBudgetChart";
+import CollapsibleOnMobile from "@/features/dashboard/components/CollapsibleOnMobile";
 import CategorySpendCard from "@/features/dashboard/components/CategorySpendCard";
 import PrimaryAccountCard from "@/features/dashboard/components/PrimaryAccountCard";
 import BudgetUsageCard from "@/features/dashboard/components/BudgetUsageCard";
@@ -33,6 +35,7 @@ export default function DashboardPage() {
                     spentToDate={data.comparison.current.despesas}
                     budget={data.budgetUsage?.monthBudget ?? null}
                 />
+                <AssistantShortcut />
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 flex flex-col gap-6 min-w-0">
                         <CumulativeSpendChart
@@ -40,9 +43,13 @@ export default function DashboardPage() {
                             data={data.cumulativeSpend}
                             budget={data.budgetUsage?.monthBudget ?? null}
                         />
-                        <MonthlyFlowChart key={`monthly-${theme}`} data={data.monthlyFlow} />
+                        <CollapsibleOnMobile title="Gráfico: receitas e despesas por mês">
+                            <MonthlyFlowChart key={`monthly-${theme}`} data={data.monthlyFlow} />
+                        </CollapsibleOnMobile>
                         <CategorySpendCard data={data.categorySpend} comparedTo={data.comparison.label} />
-                        <WeeklyBudgetChart key={`weekly-${theme}`} data={data.weeklyBudget} />
+                        <CollapsibleOnMobile title="Gráfico: entradas e saídas nos últimos 7 dias">
+                            <WeeklyBudgetChart key={`weekly-${theme}`} data={data.weeklyBudget} />
+                        </CollapsibleOnMobile>
                     </div>
                     <div className="flex flex-col gap-6 min-w-0">
                         <PrimaryAccountCard />
@@ -56,7 +63,7 @@ export default function DashboardPage() {
     };
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
+        <div className="flex flex-col gap-6 md:p-8 max-w-7xl mx-auto w-full">
             <div className="flex flex-col gap-1">
                 <h1 className="text-2xl font-medium text-(--color-dark)">{getGreeting(firstName)}</h1>
                 <p className="text-sm text-(--color-muted)">{getMonthHeadline(isLoading || error ? null : data)}</p>

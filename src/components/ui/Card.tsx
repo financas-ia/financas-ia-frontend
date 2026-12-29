@@ -2,16 +2,24 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
     children: ReactNode;
+    /** `hero`: o único destaque da tela. `quiet`: informação de apoio. */
+    level?: "hero" | "default" | "quiet";
 }
 
+const LEVELS = {
+    hero: "bg-(--color-hero) text-white shadow-(--shadow-md)",
+    default: "bg-(--color-surface) shadow-(--shadow-sm)",
+    quiet: "border border-(--color-border)",
+};
+
 const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
-    { children, className = "", ...props },
+    { children, className = "", level = "default", ...props },
     ref
 ) {
     return (
         <div
             ref={ref}
-            className={`bg-(--color-surface) rounded-(--radius-md) shadow-(--shadow-sm) p-4 ${className}`}
+            className={`rounded-(--radius-md) p-4 ${LEVELS[level]} ${className}`}
             {...props}
         >
             {children}

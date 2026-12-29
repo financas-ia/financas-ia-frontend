@@ -12,8 +12,10 @@
     --color-light: #A29AB0;
     --color-surface: #FFFFFF;
     /* Ajustado de #9CA3AF (contraste 2.54:1 em --color-surface, abaixo do mínimo WCAG AA de 4.5:1)
-       para #6B7280 (contraste 4.83:1), mantendo a percepção de "cinza claro" para texto auxiliar. */
-    --color-muted: #6B7280;
+       para um cinza com pelo menos 4.5:1 também sobre --color-background, mantendo a percepção de "cinza claro" para texto auxiliar. */
+    --color-muted: #616875;
+    /* Roxo para texto sobre fundo roxo claro (selos). */
+    --color-primary-text: #4F3A85;
     --color-success: #22C55E;
     --color-success-text: #166534;
     --color-danger: #EF4444;
@@ -33,6 +35,8 @@
        (sidebar, Tooltip) — não varia entre claro/escuro, ao contrário de
        --color-background. */
     --color-on-dark-surface: #F5F3FA;
+    /* Fundo do cartão de destaque, igual nos dois temas para o texto branco manter o contraste. */
+    --color-hero: #4F3A85;
     /* Overlay de modal: sempre escuro nos dois temas, ao contrário de
        --color-dark (que é um token de texto/foreground e inverte no tema
        escuro — usá-lo aqui deixava o overlay quase branco). */
@@ -90,6 +94,7 @@
     --color-light: #8A8296;
     --color-surface: #241F30;
     --color-muted: #9D97AC;
+    --color-primary-text: #B4A7F0;
     --color-success-text: #4ADE80;
     --color-danger-text: #F87171;
     --color-warning-text: #FBBF24;
@@ -250,5 +255,65 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Celular: área de toque mínima e campos de 16 px, que não ampliam a tela ao receber foco.
+   Fora de @layer para valer sobre as classes utilitárias de cada componente. */
+@media (max-width: 767px) {
+  :is(main, [role="dialog"]) :is(button:not([role="switch"]), select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"])) {
+    min-height: 44px;
+  }
+
+  :is(main, [role="dialog"]) button:not([role="switch"]) {
+    min-width: 44px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* Altura ocupada pela barra inferior, descontada por quem usa a altura da tela. */
+body {
+  --bottom-nav: 0px;
+}
+
+@media (max-width: 767px) {
+  body {
+    --bottom-nav: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  /* Com o teclado aberto, a barra sai para não cobrir o campo em que se digita. */
+  body:has(main :is(textarea, input:not([type="checkbox"], [type="radio"])):focus) {
+    --bottom-nav: 0px;
+  }
+
+  body:has(main :is(textarea, input:not([type="checkbox"], [type="radio"])):focus) .bottom-nav {
+    display: none;
+  }
+}
+
+/* Rolagem do menu lateral: fina, sem setas e nas cores do menu. */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-on-dark-surface) 22%, transparent);
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-on-dark-surface) 45%, transparent);
+}
+
+/* Firefox. Fora deste bloco, essas propriedades anulariam as regras acima no Chrome. */
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-on-dark-surface) 30%, transparent) transparent;
   }
 }

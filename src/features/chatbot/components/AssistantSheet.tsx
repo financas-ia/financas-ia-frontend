@@ -94,6 +94,7 @@ export default function AssistantSheet({ isOpen, onClose, subject, onSubjectChan
                     emptyText={current.emptyText}
                     suggestions={current.suggestions}
                     placeholder={current.placeholder}
+                    onNavigate={onClose}
                 />
             </div>
         </Modal>

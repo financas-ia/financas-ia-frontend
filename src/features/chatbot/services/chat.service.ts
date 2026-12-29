@@ -6,10 +6,7 @@
 // não é necessário enviar nenhum identificador de conversa.
 import axios from "axios";
 import { api } from "@/services/api";
-
-interface ChatReplyResponse {
-    reply: string;
-}
+import type { ChatReply } from "@/features/chatbot/types/chat";
 
 function getChatErrorMessage(error: unknown): string {
     if (axios.isAxiosError<{ message?: string }>(error)) {
@@ -35,11 +32,11 @@ export const chatService = {
         await api.delete("/ia/chat");
     },
 
-    /** Envia a mensagem do usuário para o assistente e devolve o texto da resposta. */
-    sendMessage: async (text: string): Promise<string> => {
+    /** Envia a mensagem do usuário e devolve a resposta, com o atalho quando houver. */
+    sendMessage: async (text: string): Promise<ChatReply> => {
         try {
-            const response = await api.post<ChatReplyResponse>("/ia/chat", { message: text });
-            return response.data.reply;
+            const response = await api.post<ChatReply>("/ia/chat", { message: text });
+            return response.data;
         } catch (error) {
             throw new Error(getChatErrorMessage(error), { cause: error });
         }

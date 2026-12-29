@@ -1,7 +1,7 @@
 import { AxiosError, type AxiosResponse } from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/services/api";
-import { getExportErrorMessage, reportService } from "@/features/relatorios/services/report.service";
+import { getClosingErrorMessage, getExportErrorMessage, reportService } from "@/features/relatorios/services/report.service";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -57,5 +57,37 @@ describe("getExportErrorMessage", () => {
         await expect(getExportErrorMessage(httpError(500, body))).resolves.toBe(FALLBACK);
         await expect(getExportErrorMessage(httpError(400, new Blob(["<html>"])))).resolves.toBe(FALLBACK);
         await expect(getExportErrorMessage(new Error("sem rede"))).resolves.toBe(FALLBACK);
+    });
+});
+
+describe("fechamentos", () => {
+    it("pede a página do histórico com 12 meses", async () => {
+        const get = vi.spyOn(api, "get").mockResolvedValue({ data: { content: [], totalPages: 0 } });
+
+        await reportService.closings(1);
+        expect(get).toHaveBeenCalledWith("/reports/expenses/closings", { params: { page: 1, size: 12 } });
+    });
+
+    it("trata 404 como mês sem fechamento e repassa os outros erros", async () => {
+        vi.spyOn(api, "get")
+            .mockRejectedValueOnce(httpError(404, {}))
+            .mockRejectedValueOnce(httpError(500, {}));
+
+        await expect(reportService.closing("2026-11")).resolves.toBeNull();
+        await expect(reportService.closing("2026-11")).rejects.toBeInstanceOf(AxiosError);
+    });
+
+    it("gera o fechamento do mês sem corpo", async () => {
+        const post = vi.spyOn(api, "post").mockResolvedValue({ data: { month: "2026-11" } });
+
+        await reportService.generateClosing("2026-11");
+        expect(post).toHaveBeenCalledWith("/reports/expenses/2026-11/closing");
+    });
+
+    it("explica o mês sem lançamentos", () => {
+        expect(getClosingErrorMessage(httpError(409, {}))).toBe("Não há lançamentos neste mês.");
+        expect(getClosingErrorMessage(httpError(500, {}))).toBe(
+            "Não foi possível gerar o fechamento. Tente novamente.",
+        );
     });
 });

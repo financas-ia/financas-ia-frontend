@@ -12,7 +12,10 @@ import AuthLayout from '@/components/layout/AuthLayout'
 import DashboardPage from '@/features/dashboard/pages/DashboardPage'
 import PrevisaoPage from '@/features/previsao/pages/PrevisaoPage'
 import InsightsPage from '@/features/insights/pages/InsightsPage'
+import RelatorioLayout from '@/features/relatorios/pages/RelatorioLayout'
 import RelatorioPage from '@/features/relatorios/pages/RelatorioPage'
+import FechamentosPage from '@/features/relatorios/pages/FechamentosPage'
+import FechamentoPage from '@/features/relatorios/pages/FechamentoPage'
 import InvestimentosPage from '@/features/investimentos/pages/InvestimentosPage'
 import CarteiraPage from '@/features/investimentos/pages/CarteiraPage'
 import AnalisePage from '@/features/investimentos/pages/AnalisePage'
@@ -57,7 +60,11 @@ export default function AppRoutes() {
           <Route path="/orcamentos" element={<OrcamentosPage />} />
           <Route path="/previsao" element={<PrevisaoPage />} />
           <Route path="/insights" element={<InsightsPage />} />
-          <Route path="/relatorio" element={<RelatorioPage />} />
+          <Route path="/relatorio" element={<RelatorioLayout />}>
+            <Route index element={<RelatorioPage />} />
+            <Route path="fechamentos" element={<FechamentosPage />} />
+            <Route path="fechamentos/:month" element={<FechamentoPage />} />
+          </Route>
           <Route path="/investimentos" element={<InvestimentosPage />}>
             <Route index element={<Navigate to="carteira" replace />} />
             <Route path="carteira" element={<CarteiraPage />} />

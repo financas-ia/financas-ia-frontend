@@ -29,6 +29,16 @@ function AmountLabel({ transaction }: { transaction: Transaction }) {
     );
 }
 
+function RuleBadge({ transaction }: { transaction: Transaction }) {
+    if (!transaction.categoryByRule) return null;
+    return (
+        <Badge variant="default" className="whitespace-nowrap">
+            <span className="sr-only">Categorizado </span>
+            por regra
+        </Badge>
+    );
+}
+
 function DeleteButton({ transaction, onDelete }: { transaction: Transaction; onDelete: (transaction: Transaction) => void }) {
     const isPluggy = transaction.source === "PLUGGY";
 
@@ -85,6 +95,7 @@ export default function TransactionsList({ transactions, categories, onEdit, onD
                                         <span className="inline-flex items-center gap-2">
                                             <CategoryIcon className="w-4 h-4 text-(--color-primary)" aria-hidden="true" />
                                             {transaction.categoryName}
+                                            <RuleBadge transaction={transaction} />
                                         </span>
                                     </td>
                                     <td className="py-3 pr-4">{transaction.description}</td>
@@ -126,7 +137,10 @@ export default function TransactionsList({ transactions, categories, onEdit, onD
                                 <AmountLabel transaction={transaction} />
                             </div>
                             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                                <Badge variant="default">{transaction.categoryName}</Badge>
+                                <span className="inline-flex flex-wrap items-center gap-2">
+                                    <Badge variant="default">{transaction.categoryName}</Badge>
+                                    <RuleBadge transaction={transaction} />
+                                </span>
                                 <div className="ml-auto flex items-center gap-2">
                                     <span className="text-sm text-(--color-muted)">{formatDateBR(transaction.date)}</span>
                                     <button

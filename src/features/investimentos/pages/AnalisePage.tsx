@@ -1,3 +1,4 @@
+import { GROUPING_NOTE } from "@/features/investimentos/utils/portfolio";
 import { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import Button from "@/components/ui/Button";
@@ -124,6 +125,7 @@ function AnalysisView({ analysis, explanations, explanationControl }: AnalysisVi
                                 </p>
                             )}
                             <SliceBars label={title} items={analysis[key]} />
+                            {key === "classes" && <p className="text-xs text-(--color-muted)">{GROUPING_NOTE}</p>}
                         </Card>
                     ),
             )}

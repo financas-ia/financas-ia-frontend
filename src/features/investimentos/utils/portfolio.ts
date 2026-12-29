@@ -33,6 +33,10 @@ const SUBTYPE_LABELS: Record<string, string> = {
     VGBL: "VGBL",
 };
 
+/** Carteira e Análise agrupam de formas diferentes; o texto aparece nas duas. */
+export const GROUPING_NOTE =
+    "A Carteira agrupa pelo tipo de produto e a Análise por classe de investimento. Na Análise, fundos de ações e ETFs entram em Ações e ETFs; fundos de renda fixa, em Renda fixa; multimercado, previdência e COE, em Outros.";
+
 export const typeLabel = (type: string): string => TYPE_LABELS[type] ?? "Outros";
 
 export const formatNumber = (value: number): string => value.toLocaleString("pt-BR", { maximumFractionDigits: 8 });

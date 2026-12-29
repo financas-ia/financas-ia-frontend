@@ -23,6 +23,7 @@ export default function TransacoesPage() {
         page,
         setPage,
         pageSize,
+        setPageSize,
         data,
         total,
         isLoading,
@@ -90,7 +91,13 @@ export default function TransacoesPage() {
         return (
             <>
                 <TransactionsList transactions={data} categories={categories} onEdit={openEditModal} onDelete={handleDelete} />
-                <TransactionsPagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
+                <TransactionsPagination
+                    page={page}
+                    pageSize={pageSize}
+                    total={total}
+                    onPageChange={setPage}
+                    onPageSizeChange={setPageSize}
+                />
             </>
         );
     };

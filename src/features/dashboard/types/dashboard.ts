@@ -61,6 +61,8 @@ export interface BudgetUsage {
 export interface DashboardData {
     summary: DashboardSummary;
     recentTransactions: Transaction[];
+    monthIncome: Transaction[];
+    monthExpenses: Transaction[];
     monthlyFlow: MonthlyFlowPoint[];
     cumulativeSpend: CumulativePoint[];
     comparison: Comparison;

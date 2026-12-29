@@ -6,6 +6,7 @@ import {
     buildMonthSummaryFromTransactions,
     buildWeeklyBudget,
     calculateEconomy,
+    monthMovements,
     pickCurrentOrLatestBudget,
 } from "@/features/dashboard/utils/dashboardCalculations";
 
@@ -55,6 +56,8 @@ export function useDashboard() {
                     economia: calculateEconomy(budgetUsage, monthSummary.saldoAtual),
                 },
                 recentTransactions: transactions.slice(0, RECENT_TRANSACTIONS_COUNT),
+                monthIncome: monthMovements(transactions, "INCOME"),
+                monthExpenses: monthMovements(transactions, "EXPENSE"),
                 monthlyFlow: buildMonthlyFlow(transactions),
                 cumulativeSpend: buildCumulativeSpend(transactions),
                 comparison: buildComparison(transactions),

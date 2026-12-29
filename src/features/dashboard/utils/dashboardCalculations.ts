@@ -56,6 +56,12 @@ export function currentMonthKey(): string {
     return monthKeyOf(new Date().toISOString());
 }
 
+/** Os lançamentos do mês corrente que entram no total pedido; a soma bate com o cartão do Início. */
+export function monthMovements(transactions: Transaction[], kind: "INCOME" | "EXPENSE"): Transaction[] {
+    const thisMonth = currentMonthKey();
+    return transactions.filter((t) => monthKeyOf(t.date) === thisMonth && classify(t).kind === kind);
+}
+
 /** Receitas, despesas e saldo do mês corrente. */
 export function buildMonthSummaryFromTransactions(
     transactions: Transaction[]

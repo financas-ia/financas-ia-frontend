@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 const TABS = [
     { to: "seguranca", label: "Segurança" },
     { to: "categorias", label: "Categorias" },
+    { to: "regras", label: "Regras" },
     { to: "aparencia", label: "Aparência" },
     { to: "privacidade", label: "Privacidade" },
 ];

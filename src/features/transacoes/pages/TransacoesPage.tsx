@@ -12,6 +12,9 @@ import TransactionsErrorState from "@/features/transacoes/components/Transaction
 import TransactionsPagination from "@/features/transacoes/components/TransactionsPagination";
 import TransactionModal from "@/features/transacoes/components/TransactionModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import SimilarTransactionsModal from "@/features/transacoes/components/SimilarTransactionsModal";
+import { transactionService } from "@/features/transacoes/services/transaction.service";
+import { buildOffer, shouldOfferSimilar, type SimilarOffer } from "@/features/transacoes/utils/similar";
 import type { Transaction } from "@/features/transacoes/types/transaction";
 
 export default function TransacoesPage() {
@@ -38,6 +41,8 @@ export default function TransacoesPage() {
     const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
+    const [similarOffer, setSimilarOffer] = useState<(SimilarOffer & { saved: Transaction }) | null>(null);
+
     const openCreateModal = () => {
         setEditingTransaction(null);
         setIsModalOpen(true);
@@ -53,8 +58,20 @@ export default function TransacoesPage() {
         setEditingTransaction(null);
     };
 
-    const handleSaved = async (_transaction: Transaction, mode: "create" | "edit") => {
+    // A pergunta sobre os iguais é um extra: se a consulta falhar, a edição já está salva.
+    const offerSimilar = async (saved: Transaction) => {
+        try {
+            const offer = buildOffer(await transactionService.similar(saved.id), saved);
+            setSimilarOffer(offer && { ...offer, saved });
+        } catch {
+            setSimilarOffer(null);
+        }
+    };
+
+    const handleSaved = async (saved: Transaction, mode: "create" | "edit") => {
+        const shouldOffer = shouldOfferSimilar(editingTransaction, saved);
         closeModal();
+        if (shouldOffer) void offerSimilar(saved);
         toast.success(mode === "create" ? "Lançamento criado com sucesso!" : "Lançamento atualizado com sucesso!");
         await refetch();
     };
@@ -128,6 +145,21 @@ export default function TransacoesPage() {
                     transaction={editingTransaction}
                     onClose={closeModal}
                     onSaved={handleSaved}
+                />
+            )}
+
+            {similarOffer && (
+                <SimilarTransactionsModal
+                    {...similarOffer}
+                    transactionId={similarOffer.saved.id}
+                    categoryId={similarOffer.saved.categoryId}
+                    categoryName={similarOffer.saved.categoryName}
+                    ruleCategoryName={
+                        categories.find((category) => category.id === similarOffer.pausedRule?.categoryId)?.name ??
+                        "a categoria anterior"
+                    }
+                    onClose={() => setSimilarOffer(null)}
+                    onApplied={() => void refetch()}
                 />
             )}
 

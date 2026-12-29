@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { X } from "lucide-react";
+import { Link } from "react-router-dom";
 import Modal from "@/components/ui/Modal";
 import Chip from "@/components/ui/Chip";
 import Input from "@/components/ui/Input";
@@ -84,6 +85,16 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                 {isPluggy && (
                     <p className="text-sm text-(--color-muted) bg-(--color-background)/60 rounded-(--radius-md) p-3">
                         Este lançamento foi importado automaticamente. Só é possível alterar a categoria.
+                    </p>
+                )}
+
+                {transaction?.categoryByRule && (
+                    <p className="text-sm text-(--color-muted)">
+                        Categorizado por regra. Veja ou remova em{" "}
+                        <Link to="/configuracoes/regras" className="underline text-(--color-primary-text)">
+                            Configurações, Regras
+                        </Link>
+                        .
                     </p>
                 )}
 

@@ -49,15 +49,21 @@ export default function TransactionsList({ transactions, categories, onEdit, onD
     return (
         <>
             {/* Desktop: tabela semântica */}
-            <Card className="hidden lg:block overflow-x-auto">
+            {/* A tabela rola por dentro, com o cabeçalho fixo, sem esticar a página. */}
+            <Card
+                role="region"
+                aria-label="Lista de lançamentos"
+                tabIndex={0}
+                className="hidden lg:block max-h-[max(20rem,calc(100dvh-30rem))] overflow-auto !pt-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+            >
                 <table className="w-full text-left">
-                    <thead>
-                        <tr className="border-b border-(--color-dark)/10">
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Categoria</th>
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Descrição</th>
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Data</th>
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Valor</th>
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Ações</th>
+                    <thead className="sticky top-0 z-10 bg-(--color-surface) shadow-[0_1px_0_var(--color-border)]">
+                        <tr>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Categoria</th>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Descrição</th>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Data</th>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Valor</th>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Ações</th>
                         </tr>
                     </thead>
                     <tbody>

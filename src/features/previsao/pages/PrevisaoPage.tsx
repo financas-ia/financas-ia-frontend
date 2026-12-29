@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import Input from "@/components/ui/Input";
+import MonthPicker from "@/components/ui/MonthPicker";
 import { forecastService, type Forecast } from "@/features/previsao/services/forecast.service";
-import { isAllowedMonth, monthLimits, toMonthValue } from "@/features/previsao/utils/months";
+import { monthLimits, toMonthValue } from "@/features/previsao/utils/months";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
 
 export default function PrevisaoPage() {
@@ -13,11 +13,9 @@ export default function PrevisaoPage() {
     // Só a resposta do pedido mais recente vale, para o mês exibido não trocar sozinho.
     const latestRequest = useRef(0);
     const { min, max } = monthLimits();
-    const isValid = isAllowedMonth(month);
 
     const load = useCallback(async (target: string) => {
         const request = ++latestRequest.current;
-        if (!isAllowedMonth(target)) return;
         setStatus("loading");
         try {
             const result = await forecastService.get(target);
@@ -35,7 +33,6 @@ export default function PrevisaoPage() {
     }, [load, month]);
 
     const renderContent = () => {
-        if (!isValid) return null;
         if (status === "loading") {
             return (
                 <Card>
@@ -107,17 +104,7 @@ export default function PrevisaoPage() {
     return (
         <div className="flex flex-col gap-6 md:p-8 max-w-2xl mx-auto w-full">
             <h1 className="text-2xl font-medium text-(--color-dark)">Previsão de gastos</h1>
-            <Input
-                name="forecastMonth"
-                label="Mês"
-                type="month"
-                min={min}
-                max={max}
-                value={month}
-                onChange={(e) => setMonth(e.target.value)}
-                error={isValid ? undefined : "Escolha um mês entre 01/2000 e os próximos 12 meses."}
-                wrapperClassName="flex flex-col gap-[5px] w-full max-w-[220px]"
-            />
+            <MonthPicker label="Mês" value={month} min={min} max={max} onChange={setMonth} />
             {renderContent()}
         </div>
     );

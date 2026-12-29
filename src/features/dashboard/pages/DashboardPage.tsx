@@ -1,3 +1,5 @@
+import { useState } from "react";
+import MovementsModal from "@/features/dashboard/components/MovementsModal";
 import AssistantShortcut from "@/features/chatbot/components/AssistantShortcut";
 import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import SummaryCards from "@/features/dashboard/components/SummaryCards";
@@ -21,6 +23,7 @@ import { useTheme } from "@/hooks/useTheme";
 export default function DashboardPage() {
     const { data, isLoading, error, refetch } = useDashboard();
     const { theme } = useTheme();
+    const [movements, setMovements] = useState<"INCOME" | "EXPENSE" | null>(null);
     const firstName = getCurrentUser()?.name.split(" ")[0] ?? "";
 
     const renderContent = () => {
@@ -30,7 +33,20 @@ export default function DashboardPage() {
 
         return (
             <>
-                <SummaryCards summary={data.summary} comparison={data.comparison} budgetUsage={data.budgetUsage} />
+                <SummaryCards
+                    summary={data.summary}
+                    comparison={data.comparison}
+                    budgetUsage={data.budgetUsage}
+                    onShowMovements={setMovements}
+                />
+                {movements && (
+                    <MovementsModal
+                        title={movements === "INCOME" ? "Receitas do mês" : "Despesas do mês"}
+                        total={movements === "INCOME" ? data.summary.receitas : data.summary.despesas}
+                        transactions={movements === "INCOME" ? data.monthIncome : data.monthExpenses}
+                        onClose={() => setMovements(null)}
+                    />
+                )}
                 <PaceCards
                     spentToDate={data.comparison.current.despesas}
                     budget={data.budgetUsage?.monthBudget ?? null}

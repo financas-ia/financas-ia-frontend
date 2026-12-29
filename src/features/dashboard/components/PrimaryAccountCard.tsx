@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import { formatCurrencyBRL } from "@/features/transacoes/utils/format";
-import { maskAccountNumber } from "@/features/orcamentos/utils/accountCard";
+import { balanceView, maskAccountNumber } from "@/features/orcamentos/utils/accountCard";
 import AccountsSkeleton from "@/features/orcamentos/components/AccountsSkeleton";
 import { useAccounts } from "@/features/orcamentos/hooks/useAccounts";
 import { splitAccounts } from "@/features/orcamentos/utils/accounts";
@@ -42,11 +42,10 @@ export default function PrimaryAccountCard() {
                 <>
                     <div className="flex flex-col gap-1">
                         <span className="text-sm text-(--color-muted)">
-                            {/* Em cartão, o valor informado é o da fatura. */}
-                            {primary.type === "CREDIT" ? "Fatura atual" : "Saldo"}
+                            {balanceView(primary).label}
                         </span>
                         <span className="text-xl font-medium text-(--color-dark) wrap-anywhere">
-                            {formatCurrencyBRL(primary.balance)}
+                            {formatCurrencyBRL(balanceView(primary).value)}
                         </span>
                         <span className="text-xs text-(--color-muted)">
                             {primary.institutionName} · {maskAccountNumber(primary.number)}

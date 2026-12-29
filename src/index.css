@@ -281,7 +281,7 @@ body {
 
 @media (max-width: 767px) {
   body {
-    --bottom-nav: calc(4rem + env(safe-area-inset-bottom));
+    --bottom-nav: calc(5rem + env(safe-area-inset-bottom));
   }
 
   /* Com o teclado aberto, a barra sai para não cobrir o campo em que se digita. */
@@ -291,5 +291,27 @@ body {
 
   body:has(main :is(textarea, input:not([type="checkbox"], [type="radio"])):focus) .bottom-nav {
     display: none;
+  }
+}
+
+/* Rolagem do menu lateral: fina, sem setas e nas cores do menu. */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-on-dark-surface) 22%, transparent);
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-on-dark-surface) 45%, transparent);
+}
+
+/* Firefox. Fora deste bloco, essas propriedades anulariam as regras acima no Chrome. */
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-on-dark-surface) 30%, transparent) transparent;
   }
 }

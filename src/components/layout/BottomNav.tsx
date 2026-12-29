@@ -1,8 +1,9 @@
 import { useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { LogOut, Menu, Moon, Settings, Sun, X } from "lucide-react";
-import { BOTTOM_NAV_PATHS, NAV_ITEMS, type NavItem } from "@/components/layout/navItems";
+import { ASSISTANT_PATH, BOTTOM_NAV_PATHS, NAV_ITEMS, type NavItem } from "@/components/layout/navItems";
 import Avatar from "@/components/ui/Avatar";
+import { useAssistant } from "@/features/chatbot/context/assistantContext";
 import { useTheme } from "@/hooks/useTheme";
 import type { AuthUser } from "@/lib/auth";
 
@@ -13,7 +14,7 @@ interface BottomNavProps {
 
 // O tamanho acompanha a largura para os cinco nomes caberem também em telas de 320 px.
 const SLOT =
-    "flex h-16 min-w-0 flex-auto flex-col items-center justify-center gap-1 text-[length:min(0.6875rem,3.1vw)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-on-dark-surface)";
+    "flex h-16 min-w-0 flex-col items-center justify-center gap-1 text-[length:min(0.6875rem,2.7vw)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-on-dark-surface)";
 const ACTIVE = "text-(--color-on-dark-surface) font-semibold bg-(--color-primary-glow)/25";
 const IDLE = "text-(--color-on-dark-surface)/75";
 const ROW =
@@ -23,6 +24,7 @@ const ROW =
 export default function BottomNav({ user, onLogout }: BottomNavProps) {
     const { theme, toggleTheme } = useTheme();
     const { pathname } = useLocation();
+    const assistant = useAssistant();
     const sheetRef = useRef<HTMLDialogElement>(null);
 
     const items = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === "ADMIN");
@@ -38,14 +40,25 @@ export default function BottomNav({ user, onLogout }: BottomNavProps) {
         <>
             <nav
                 aria-label="Navegação principal"
-                className="bottom-nav fixed inset-x-0 bottom-0 z-40 flex border-t border-white/10 bg-(--color-secondary) pb-[env(safe-area-inset-bottom)] md:hidden"
+                className="bottom-nav fixed inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-5 overflow-hidden rounded-(--radius-lg) border border-white/10 bg-(--color-secondary) shadow-(--shadow-lg) md:hidden"
             >
-                {main.map(({ to, label, icon: Icon }) => (
-                    <NavLink key={to} to={to} className={({ isActive }) => `${SLOT} ${isActive ? ACTIVE : IDLE}`}>
-                        <Icon size={20} aria-hidden="true" />
-                        <span className="max-w-full truncate">{label}</span>
-                    </NavLink>
-                ))}
+                {main.map(({ to, label, icon: Icon }) => {
+                    const content = (
+                        <>
+                            <Icon size={20} aria-hidden="true" />
+                            <span className="max-w-full truncate">{label}</span>
+                        </>
+                    );
+                    return to === ASSISTANT_PATH ? (
+                        <button key={to} type="button" aria-haspopup="dialog" onClick={() => assistant.open()} className={`${SLOT} ${IDLE}`}>
+                            {content}
+                        </button>
+                    ) : (
+                        <NavLink key={to} to={to} className={({ isActive }) => `${SLOT} ${isActive ? ACTIVE : IDLE}`}>
+                            {content}
+                        </NavLink>
+                    );
+                })}
                 <button
                     type="button"
                     aria-haspopup="dialog"

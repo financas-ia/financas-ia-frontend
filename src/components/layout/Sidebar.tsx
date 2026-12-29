@@ -1,8 +1,9 @@
 import { NavLink } from "react-router-dom";
 import { ChevronLeft, LogOut, Moon, Settings, Sun } from "lucide-react";
-import { NAV_ITEMS, type NavItem } from "@/components/layout/navItems";
+import { ASSISTANT_PATH, NAV_ITEMS, type NavItem } from "@/components/layout/navItems";
 import Avatar from "@/components/ui/Avatar";
 import Tooltip from "@/components/ui/Tooltip";
+import { useAssistant } from "@/features/chatbot/context/assistantContext";
 import { useTheme } from "@/hooks/useTheme";
 import type { AuthUser } from "@/lib/auth";
 
@@ -15,30 +16,44 @@ interface SidebarProps {
 
 export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }: SidebarProps) {
     const { theme, toggleTheme } = useTheme();
+    const assistant = useAssistant();
     const isAdmin = user?.role === "ADMIN";
     const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
     const regularItems = visibleItems.filter((item) => !item.adminOnly);
     const adminItems = visibleItems.filter((item) => item.adminOnly);
 
     const renderNavItem = ({ to, label, icon: Icon }: NavItem) => {
-        const link = (
-            <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-(--radius-lg) px-3 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) ${
-                        collapsed ? "justify-center" : ""
-                    } ${
-                        isActive
-                            ? "bg-(--color-primary-glow)/25 text-(--color-on-dark-surface) font-medium"
-                            : "text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/10"
-                    }`
-                }
-            >
+        const classes = (isActive: boolean) =>
+            `flex items-center gap-3 rounded-(--radius-lg) px-3 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-on-dark-surface) ${
+                collapsed ? "justify-center" : ""
+            } ${
+                isActive
+                    ? "bg-(--color-primary-glow)/25 text-(--color-on-dark-surface) font-medium"
+                    : "text-(--color-on-dark-surface)/85 hover:bg-(--color-light)/10"
+            }`;
+        const content = (
+            <>
                 <Icon size={18} className="shrink-0" />
                 {!collapsed && <span className="truncate text-sm">{label}</span>}
-            </NavLink>
+            </>
         );
+        const link =
+            to === ASSISTANT_PATH ? (
+                <button
+                    key={to}
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-label={label}
+                    onClick={() => assistant.open()}
+                    className={`w-full ${classes(false)}`}
+                >
+                    {content}
+                </button>
+            ) : (
+                <NavLink key={to} to={to} className={({ isActive }) => classes(isActive)}>
+                    {content}
+                </NavLink>
+            );
 
         if (collapsed) {
             return (
@@ -53,7 +68,7 @@ export default function Sidebar({ user, collapsed, onToggleCollapsed, onLogout }
 
     return (
         <aside
-            className={`hidden md:flex flex-col shrink-0 h-dvh sticky top-0 overflow-y-auto overflow-x-hidden rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
+            className={`hidden md:flex flex-col shrink-0 sidebar-scroll h-dvh sticky top-0 overflow-y-auto overflow-x-hidden rounded-r-(--radius-lg) bg-(--color-secondary) text-(--color-on-dark-surface) border-r border-white/10 transition-[width] duration-200 ease-in-out ${
                 collapsed ? "w-[72px]" : "w-[213px]"
             }`}
         >

@@ -1,3 +1,4 @@
+import AssistantShortcut from "@/features/chatbot/components/AssistantShortcut";
 import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import SummaryCards from "@/features/dashboard/components/SummaryCards";
 import RecentTransactionsCard from "@/features/dashboard/components/RecentTransactionsCard";
@@ -33,6 +34,7 @@ export default function DashboardPage() {
                     spentToDate={data.comparison.current.despesas}
                     budget={data.budgetUsage?.monthBudget ?? null}
                 />
+                <AssistantShortcut />
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 flex flex-col gap-6 min-w-0">
                         <CumulativeSpendChart

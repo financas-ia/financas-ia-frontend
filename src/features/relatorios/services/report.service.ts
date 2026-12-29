@@ -30,6 +30,30 @@ export interface MonthlyReport {
     incomeCategories: ReportCategory[];
 }
 
+export type ReportTotals = Pick<MonthlyReport, "totalExpenses" | "totalIncome" | "balance" | "monthBudget">;
+
+/** Linha do histórico. */
+export interface ClosingSummary extends ReportTotals {
+    month: string;
+    generatedAt: string;
+    /** `null` quando o fechamento nunca foi revisado. */
+    revisedAt: string | null;
+}
+
+/** Fechamento salvo de um mês encerrado. */
+export type Closing = Omit<MonthlyReport, "status" | "hasData"> &
+    ClosingSummary & {
+        /** O cálculo atual do mês difere do salvo. */
+        outdated: boolean;
+        /** Só vem preenchido com `outdated`. */
+        currentTotals: ReportTotals | null;
+    };
+
+export interface ClosingPage {
+    content: ClosingSummary[];
+    totalPages: number;
+}
+
 export interface ReportFile {
     content: Blob;
     filename: string;
@@ -58,9 +82,39 @@ export async function getExportErrorMessage(error: unknown): Promise<string> {
     }
 }
 
+/** 409 é mês sem lançamentos; o 400 traz o texto do servidor. */
+export function getClosingErrorMessage(error: unknown): string {
+    const fallback = "Não foi possível gerar o fechamento. Tente novamente.";
+    if (!axios.isAxiosError<{ message?: unknown }>(error)) return fallback;
+    if (error.response?.status === 409) return "Não há lançamentos neste mês.";
+    const message = error.response?.status === 400 ? error.response.data?.message : null;
+    return typeof message === "string" && message ? message : fallback;
+}
+
 export const reportService = {
     get: async (month: string): Promise<MonthlyReport> => {
         const response = await api.get<MonthlyReport>("/reports/expenses", { params: { month } });
+        return response.data;
+    },
+
+    closings: async (page: number): Promise<ClosingPage> => {
+        const response = await api.get<ClosingPage>("/reports/expenses/closings", { params: { page, size: 12 } });
+        return response.data;
+    },
+
+    /** `null` quando o mês ainda não tem fechamento (404). */
+    closing: async (month: string): Promise<Closing | null> => {
+        try {
+            return (await api.get<Closing>(`/reports/expenses/${encodeURIComponent(month)}/closing`)).data;
+        } catch (error) {
+            if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+            throw error;
+        }
+    },
+
+    /** Gera o fechamento ou substitui o que existe. */
+    generateClosing: async (month: string): Promise<Closing> => {
+        const response = await api.post<Closing>(`/reports/expenses/${encodeURIComponent(month)}/closing`);
         return response.data;
     },
 

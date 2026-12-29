@@ -4,6 +4,7 @@ import Card from "@/components/ui/Card";
 import EmptyPortfolio from "@/features/investimentos/components/EmptyPortfolio";
 import LoadError from "@/features/investimentos/components/LoadError";
 import PositionItem from "@/features/investimentos/components/PositionItem";
+import QuotesSection from "@/features/investimentos/components/QuotesSection";
 import SummaryCard from "@/features/investimentos/components/SummaryCard";
 import { useRemote } from "@/features/investimentos/hooks/useRemote";
 import { portfolioService } from "@/features/investimentos/services/portfolio.service";
@@ -69,6 +70,7 @@ export default function CarteiraPage() {
         <div className="flex flex-col gap-4 pb-1">
             {renderSummary()}
             {renderPositions()}
+            <QuotesSection />
         </div>
     );
 }

@@ -5,6 +5,7 @@ const TABS = [
     { to: "carteira", label: "Carteira" },
     { to: "analise", label: "Análise" },
     { to: "simulador", label: "Simulador" },
+    { to: "explorar", label: "Explorar" },
     { to: "conversa", label: "Conversa" },
 ];
 

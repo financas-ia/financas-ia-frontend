@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { notifyError } from "@/lib/notify";
 import { chatService } from "@/features/chatbot/services/chat.service";
-import type { ChatMessage } from "@/features/chatbot/types/chat";
+import type { ChatMessage, ChatReply } from "@/features/chatbot/types/chat";
 
 /**
  * Estado e ações de uma conversa (RF-09); `send` define com qual serviço se fala.
@@ -10,18 +10,20 @@ import type { ChatMessage } from "@/features/chatbot/types/chat";
  * histórico no servidor, então o hook não precisa gerar nem controlar
  * nenhum identificador de sessão.
  */
-export function useChat(send: (text: string) => Promise<string> = chatService.sendMessage) {
+export function useChat(send: (text: string) => Promise<string | ChatReply> = chatService.sendMessage) {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [isSending, setIsSending] = useState(false);
 
     const requestAssistantReply = useCallback(async (userMessageId: string, text: string) => {
         setIsSending(true);
         try {
-            const replyContent = await send(text);
+            const answer = await send(text);
+            const { reply: content, action } = typeof answer === "string" ? { reply: answer, action: undefined } : answer;
             const reply: ChatMessage = {
                 id: crypto.randomUUID(),
                 role: "assistant",
-                content: replyContent,
+                content,
+                action,
                 timestamp: new Date().toISOString(),
                 status: "sent",
             };

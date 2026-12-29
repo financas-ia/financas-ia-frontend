@@ -65,7 +65,7 @@ export default function ForgotForm() {
             <div className="mt-5">
                 <AuthHeader title={headerByStep.title} subtitle={headerByStep.subtitle} stepKey={step} />
             </div>
-            <form
+            <form noValidate
                 key={step}
                 onSubmit={handleSubmit}
                 className={`mt-8 flex flex-col gap-5 ${

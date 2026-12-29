@@ -51,7 +51,7 @@ export default function CategoryFormModal({ category, onClose, onSaved }: Catego
 
     return (
         <Modal isOpen onClose={onClose} titleId={TITLE_ID}>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap)">
+            <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap)">
                 <h2 id={TITLE_ID} className="text-lg font-medium text-(--color-dark)">
                     {category ? "Editar categoria" : "Nova categoria"}
                 </h2>
@@ -73,10 +73,9 @@ export default function CategoryFormModal({ category, onClose, onSaved }: Catego
                     </p>
                 ) : (
                     <Select
-                        name="categoryKind"
                         label="Tipo"
                         value={kind}
-                        onChange={(e) => setKind(e.target.value as CategoryKind)}
+                        onChange={(value) => setKind(value as CategoryKind)}
                         options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))}
                         wrapperClassName="w-full"
                     />

@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import Chip from "@/components/ui/Chip";
 import Select from "@/components/ui/Select";
 import Input from "@/components/ui/Input";
+import DatePicker from "@/components/ui/DatePicker";
 import { useAccounts } from "@/features/orcamentos/hooks/useAccounts";
 import { useCategories } from "@/features/transacoes/hooks/useCategories";
 import type { TransactionFiltersState } from "@/features/transacoes/hooks/useTransactions";
@@ -56,10 +57,9 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
 
             <div className="flex-1 min-w-[180px]">
                 <Select
-                    name="categoryId"
                     label="Categoria"
                     value={filters.categoryId}
-                    onChange={(e) => onChange({ categoryId: e.target.value })}
+                    onChange={(categoryId) => onChange({ categoryId })}
                     wrapperClassName="w-full"
                     options={[
                         { value: "", label: "Todas as categorias" },
@@ -71,10 +71,9 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
             {accounts.length > 0 && (
                 <div className="flex-1 min-w-[180px]">
                     <Select
-                        name="accountId"
                         label="Conta"
                         value={filters.accountId}
-                        onChange={(e) => onChange({ accountId: e.target.value })}
+                        onChange={(accountId) => onChange({ accountId })}
                         wrapperClassName="w-full"
                         options={[
                             { value: "", label: "Todas as contas" },
@@ -89,10 +88,9 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
 
             <div className="flex-1 min-w-[170px]">
                 <Select
-                    name="source"
                     label="Origem"
                     value={filters.source}
-                    onChange={(e) => onChange({ source: e.target.value as TransactionSource | "todas" })}
+                    onChange={(source) => onChange({ source: source as TransactionSource | "todas" })}
                     wrapperClassName="w-full"
                     options={SOURCE_OPTIONS}
                 />
@@ -119,28 +117,24 @@ export default function TransactionFilterFields({ filters, onChange }: Transacti
             ))}
 
             <div className="flex-1 min-w-[150px]">
-                <Input
-                    name="dateFrom"
+                <DatePicker
                     label="De"
-                    type="date"
                     value={filters.dateFrom}
-                    onChange={(e) => onChange({ dateFrom: e.target.value })}
+                    onChange={(dateFrom) => onChange({ dateFrom })}
                     wrapperClassName="flex flex-col gap-[5px] w-full"
                 />
             </div>
 
             <div className="flex-1 min-w-[150px]">
-                <Input
-                    name="dateTo"
+                <DatePicker
                     label="Até"
-                    type="date"
                     value={filters.dateTo}
                     error={
                         filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo
                             ? "A data final é anterior à inicial."
                             : undefined
                     }
-                    onChange={(e) => onChange({ dateTo: e.target.value })}
+                    onChange={(dateTo) => onChange({ dateTo })}
                     wrapperClassName="flex flex-col gap-[5px] w-full"
                 />
             </div>

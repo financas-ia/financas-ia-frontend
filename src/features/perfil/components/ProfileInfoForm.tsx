@@ -1,5 +1,7 @@
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
+import DatePicker from "@/components/ui/DatePicker";
+import { todayIso } from "@/lib/dates";
 import Button from "@/components/ui/Button";
 import ProfilePhotoField from "@/features/auth/components/ui/ProfilePhotoField";
 import { useProfileForm } from "@/features/perfil/hooks/useProfileForm";
@@ -17,7 +19,7 @@ export default function ProfileInfoForm({ profile, onSaved }: ProfileInfoFormPro
         <Card className="flex flex-col gap-(--space-form-gap)">
             <h2 className="text-lg font-medium text-(--color-dark)">Dados pessoais</h2>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap)">
+            <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap)">
                 <Input
                     name="name"
                     label="Nome"
@@ -59,12 +61,13 @@ export default function ProfileInfoForm({ profile, onSaved }: ProfileInfoFormPro
                     wrapperClassName="flex flex-col gap-[5px] w-full max-w-none"
                 />
 
-                <Input
-                    name="dateOfBirth"
+                <DatePicker
+                    id="dateOfBirth"
                     label="Data de nascimento"
-                    type="date"
+                    max={todayIso()}
+                    startWithYears
                     value={values.dateOfBirth}
-                    onChange={(e) => handleChange("dateOfBirth", e.target.value)}
+                    onChange={(value) => handleChange("dateOfBirth", value)}
                     onBlur={() => handleBlur("dateOfBirth")}
                     error={errors.dateOfBirth}
                     wrapperClassName="flex flex-col gap-[5px] w-full max-w-none"

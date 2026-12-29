@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import Chip from "@/components/ui/Chip";
 import Input from "@/components/ui/Input";
+import DatePicker from "@/components/ui/DatePicker";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import { useCategorySuggestion } from "@/features/transacoes/hooks/useCategorySuggestion";
@@ -64,7 +65,7 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} titleId={TITLE_ID}>
-            <form onSubmit={handleFormSubmit} className="flex flex-col gap-(--space-form-gap)">
+            <form noValidate onSubmit={handleFormSubmit} className="flex flex-col gap-(--space-form-gap)">
                 <div className="flex items-center justify-between">
                     <h2 id={TITLE_ID} className="text-lg font-medium text-(--color-dark)">
                         {transaction ? "Editar Lançamento" : "Novo Lançamento"}
@@ -161,10 +162,9 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     <div className="flex-1">
                         <Select
                             id={FIELD_ID.categoryId}
-                            name="categoryId"
                             label="Categoria"
                             value={values.categoryId}
-                            onChange={(e) => handleChange("categoryId", e.target.value)}
+                            onChange={(categoryId) => handleChange("categoryId", categoryId)}
                             onBlur={() => handleBlur("categoryId")}
                             error={errors.categoryId}
                             disabled={isSubmitting}
@@ -196,14 +196,12 @@ export default function TransactionModal({ isOpen, transaction, onClose, onSaved
                     </div>
                 )}
 
-                <Input
+                <DatePicker
                     id={FIELD_ID.date}
-                    name="date"
                     label="Data de competência"
-                    type="date"
                     max={maxDate}
                     value={values.date}
-                    onChange={(e) => handleChange("date", e.target.value)}
+                    onChange={(date) => handleChange("date", date)}
                     onBlur={() => handleBlur("date")}
                     error={errors.date}
                     disabled={otherFieldsDisabled}

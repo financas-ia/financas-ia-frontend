@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { POPOVER_BUTTON as BUTTON, POPOVER_CLASS } from "@/components/ui/popover";
+import { usePopover } from "@/hooks/usePopover";
 import { addMonths } from "@/lib/months";
 
 interface MonthPickerProps {
@@ -13,9 +15,6 @@ interface MonthPickerProps {
 
 const NAMES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-const BUTTON =
-    "flex min-h-11 min-w-11 items-center justify-center rounded-(--radius-md) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:bg-(--color-background)";
-
 function fullName(month: string): string {
     const [year, number] = month.split("-").map(Number);
     return new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -25,37 +24,22 @@ function fullName(month: string): string {
 
 /** Escolha de mês com setas que atravessam o ano e uma grade dos doze meses. */
 export default function MonthPicker({ label, value, min, max, onChange }: MonthPickerProps) {
-    const [isOpen, setIsOpen] = useState(false);
+    const { isOpen, setIsOpen, close, anchorRef, popoverRef } = usePopover();
     const [year, setYear] = useState(() => Number(value.slice(0, 4)));
-    const root = useRef<HTMLDivElement>(null);
-    const trigger = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        const close = (event: Event) => {
-            if (event instanceof KeyboardEvent) {
-                if (event.key !== "Escape") return;
-                trigger.current?.focus();
-            } else if (root.current?.contains(event.target as Node)) {
-                return;
-            }
-            setIsOpen(false);
-        };
-        document.addEventListener("keydown", close);
-        document.addEventListener("pointerdown", close);
-        return () => {
-            document.removeEventListener("keydown", close);
-            document.removeEventListener("pointerdown", close);
-        };
-    }, [isOpen]);
 
     const toggle = () => {
         setYear(Number(value.slice(0, 4)));
         setIsOpen((open) => !open);
     };
 
+    const choose = (month: string) => {
+        onChange(month);
+        anchorRef.current?.querySelector<HTMLElement>("[data-popover-trigger]")?.focus();
+        close();
+    };
+
     return (
-        <div ref={root} className="relative flex w-full max-w-[280px] flex-col gap-[5px]">
+        <div ref={anchorRef} className="relative flex w-full max-w-[280px] flex-col gap-[5px]">
             <span className="text-base text-(--color-dark)">{label}</span>
             <div className="flex items-center gap-1 rounded-(--radius-md) border border-(--color-border) bg-(--color-surface) p-1">
                 <button
@@ -68,8 +52,8 @@ export default function MonthPicker({ label, value, min, max, onChange }: MonthP
                     <ChevronLeft size={18} aria-hidden="true" />
                 </button>
                 <button
-                    ref={trigger}
                     type="button"
+                    data-popover-trigger
                     aria-expanded={isOpen}
                     aria-label={`${label}: ${fullName(value)}. Escolher outro`}
                     className={`${BUTTON} flex-1 font-medium text-(--color-dark) first-letter:uppercase`}
@@ -88,7 +72,7 @@ export default function MonthPicker({ label, value, min, max, onChange }: MonthP
                 </button>
             </div>
             {isOpen && (
-                <div className="absolute top-full z-20 mt-1 w-full rounded-(--radius-md) border border-(--color-border) bg-(--color-surface) p-2 shadow-(--shadow-lg)">
+                <div ref={popoverRef} popover="manual" role="dialog" aria-label={label} className={POPOVER_CLASS}>
                     <div className="flex items-center justify-between">
                         <button
                             type="button"
@@ -124,11 +108,7 @@ export default function MonthPicker({ label, value, min, max, onChange }: MonthP
                                     aria-pressed={isSelected}
                                     disabled={month < min || month > max}
                                     className={`${BUTTON} ${isSelected ? "!bg-(--color-primary) text-(--color-background)" : "text-(--color-dark)"}`}
-                                    onClick={() => {
-                                        onChange(month);
-                                        setIsOpen(false);
-                                        trigger.current?.focus();
-                                    }}
+                                    onClick={() => choose(month)}
                                 >
                                     {name}
                                 </button>

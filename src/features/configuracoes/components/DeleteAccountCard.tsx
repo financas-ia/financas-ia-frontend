@@ -64,7 +64,7 @@ export default function DeleteAccountCard() {
             </Button>
 
             <Modal isOpen={isOpen} onClose={close} titleId={TITLE_ID}>
-                <form onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap)">
+                <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-(--space-form-gap)">
                     <h2 id={TITLE_ID} className="text-lg font-medium text-(--color-dark)">
                         Excluir sua conta?
                     </h2>

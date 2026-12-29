@@ -7,6 +7,8 @@ import AuthField from "@/features/auth/components/ui/AuthField";
 import AuthButton from "@/features/auth/components/ui/AuthButton";
 import PasswordStrength from "@/features/auth/components/ui/PasswordStrength";
 import ProfilePhotoField from "@/features/auth/components/ui/ProfilePhotoField";
+import DatePicker from "@/components/ui/DatePicker";
+import { todayIso } from "@/lib/dates";
 import { useCadastro } from "@/hooks/useCadastro";
 
 const STEP_HEADERS = [
@@ -58,7 +60,7 @@ export default function CadastroForm() {
             <div className="mt-5">
                 <AuthHeader title={header.title} subtitle={header.subtitle} stepKey={step} />
             </div>
-            <form
+            <form noValidate
                 key={step}
                 onSubmit={handleSubmit}
                 className={`mt-8 flex flex-col gap-5 ${
@@ -163,14 +165,20 @@ export default function CadastroForm() {
                                 ) : undefined
                             }
                         />
-                        <AuthField
-                            name="dataNascimento"
+                        <DatePicker
+                            id="dataNascimento"
                             label="Data de nascimento"
-                            type="date"
                             icon={Calendar}
+                            max={todayIso()}
+                            startWithYears
                             value={formData.dataNascimento}
-                            onChange={handleChange}
+                            onChange={(value) =>
+                                handleChange({
+                                    target: { name: "dataNascimento", value },
+                                } as React.ChangeEvent<HTMLInputElement>)
+                            }
                             error={errors.dataNascimento}
+                            wrapperClassName="flex flex-col gap-1.5"
                         />
                         <ProfilePhotoField name="fotoPerfil" file={formData.fotoPerfil} onChange={handleChange} />
                         <div className="flex gap-3 pt-1">

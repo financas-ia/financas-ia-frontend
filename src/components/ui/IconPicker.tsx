@@ -51,7 +51,6 @@ export default function IconPicker({ value, onChange, searchLabel = "Buscar íco
                                 role="radio"
                                 aria-checked={isSelected}
                                 aria-label={name}
-                                title={name}
                                 onClick={() => onChange(name)}
                                 className={`flex items-center justify-center min-w-11 min-h-11 w-11 h-11 rounded-(--radius-md) border border-solid transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) ${
                                     isSelected

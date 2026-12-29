@@ -1,4 +1,5 @@
 import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
 import { pageItems } from "@/lib/pagination";
 import { PAGE_SIZES } from "@/features/transacoes/utils/pageSize";
 
@@ -30,20 +31,14 @@ export default function TransactionsPagination({
                 <span role="status">
                     {first}–{Math.min(page * pageSize, total)} de {total}
                 </span>
-                <label className="flex items-center gap-2">
-                    Por página
-                    <select
-                        value={pageSize}
-                        onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                        className="min-h-11 md:min-h-9 rounded-(--radius-md) border border-(--color-border) bg-(--color-surface) px-2 text-(--color-dark) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
-                    >
-                        {PAGE_SIZES.map((size) => (
-                            <option key={size} value={size}>
-                                {size}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                <Select
+                    inline
+                    label="Por página"
+                    value={String(pageSize)}
+                    onChange={(value) => onPageSizeChange(Number(value))}
+                    options={PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+                    wrapperClassName="w-20"
+                />
             </div>
             {totalPages > 1 && (
         <nav aria-label="Paginação de lançamentos" className="flex flex-wrap items-center justify-center gap-2">

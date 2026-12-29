@@ -1,3 +1,4 @@
+import Tooltip from "@/components/ui/Tooltip";
 import { useState } from "react";
 import { Maximize2, Minimize2, X } from "lucide-react";
 import Modal from "@/components/ui/Modal";
@@ -46,15 +47,16 @@ export default function AssistantSheet({ isOpen, onClose, subject, onSubjectChan
                         description={current.clearDescription}
                     />
                     {/* No celular o painel já ocupa quase a tela toda. */}
+                    <Tooltip side="bottom" label={isExpanded ? "Voltar ao painel lateral" : "Abrir em tela inteira"}>
                     <button
                         type="button"
                         onClick={() => setIsExpanded((value) => !value)}
                         aria-label={isExpanded ? "Voltar ao painel lateral" : "Abrir em tela inteira"}
-                        title={isExpanded ? "Voltar ao painel lateral" : "Abrir em tela inteira"}
                         className="hidden h-10 w-10 items-center justify-center rounded-(--radius-md) text-(--color-dark) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary) md:flex"
                     >
                         <ResizeIcon size={18} aria-hidden="true" />
                     </button>
+                    </Tooltip>
                     <button
                         type="button"
                         onClick={onClose}

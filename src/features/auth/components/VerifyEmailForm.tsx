@@ -72,7 +72,7 @@ export default function VerifyEmailForm() {
                     Se houver uma conta não verificada com esse e-mail, enviamos um novo link de confirmação.
                 </p>
             ) : (
-                <form onSubmit={handleResendSubmit} className="mt-6 flex flex-col gap-5">
+                <form noValidate onSubmit={handleResendSubmit} className="mt-6 flex flex-col gap-5">
                     <AuthField
                         name="resendEmail"
                         label="Endereço de e-mail"

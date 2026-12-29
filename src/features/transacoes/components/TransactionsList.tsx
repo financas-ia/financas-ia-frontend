@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
+import Tooltip from "@/components/ui/Tooltip";
 import { getCategoryIcon } from "@/lib/icons";
 import { formatCurrencyBRL, formatDateBR } from "@/features/transacoes/utils/format";
 import type { Category, Transaction } from "@/features/transacoes/types/transaction";
@@ -31,11 +32,11 @@ function AmountLabel({ transaction }: { transaction: Transaction }) {
 function DeleteButton({ transaction, onDelete }: { transaction: Transaction; onDelete: (transaction: Transaction) => void }) {
     const isPluggy = transaction.source === "PLUGGY";
 
-    return (
+    const button = (
         <button
             type="button"
             aria-label={`Excluir lançamento ${transaction.description}`}
-            title={isPluggy ? PLUGGY_DELETE_DISABLED_TITLE : undefined}
+            aria-description={isPluggy ? PLUGGY_DELETE_DISABLED_TITLE : undefined}
             disabled={isPluggy}
             onClick={() => onDelete(transaction)}
             className="flex items-center justify-center w-9 h-9 rounded-(--radius-md) hover:bg-(--color-background) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
@@ -43,21 +44,36 @@ function DeleteButton({ transaction, onDelete }: { transaction: Transaction; onD
             <Trash2 className="w-4 h-4 text-(--color-danger)" aria-hidden="true" />
         </button>
     );
+
+    // Botão desativado não recebe o ponteiro; a dica fica no contêiner.
+    return isPluggy ? (
+        <Tooltip side="bottom" label="Importado: não pode ser excluído">
+            {button}
+        </Tooltip>
+    ) : (
+        button
+    );
 }
 
 export default function TransactionsList({ transactions, categories, onEdit, onDelete }: TransactionsListProps) {
     return (
         <>
             {/* Desktop: tabela semântica */}
-            <Card className="hidden lg:block overflow-x-auto">
+            {/* A tabela rola por dentro, com o cabeçalho fixo, sem esticar a página. */}
+            <Card
+                role="region"
+                aria-label="Lista de lançamentos"
+                tabIndex={0}
+                className="hidden lg:block max-h-[max(20rem,calc(100dvh-30rem))] overflow-auto !pt-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+            >
                 <table className="w-full text-left">
-                    <thead>
-                        <tr className="border-b border-(--color-dark)/10">
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Categoria</th>
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Descrição</th>
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Data</th>
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Valor</th>
-                            <th scope="col" className="py-2 pr-4 text-sm text-(--color-muted) font-medium">Ações</th>
+                    <thead className="sticky top-0 z-10 bg-(--color-surface) shadow-[0_1px_0_var(--color-border)]">
+                        <tr>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Categoria</th>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Descrição</th>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Data</th>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Valor</th>
+                            <th scope="col" className="py-4 pr-4 text-sm text-(--color-muted) font-medium">Ações</th>
                         </tr>
                     </thead>
                     <tbody>

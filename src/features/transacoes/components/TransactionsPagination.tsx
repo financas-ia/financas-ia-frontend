@@ -1,20 +1,47 @@
 import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
 import { pageItems } from "@/lib/pagination";
+import { PAGE_SIZES } from "@/features/transacoes/utils/pageSize";
 
 interface TransactionsPaginationProps {
     page: number;
     pageSize: number;
     total: number;
     onPageChange: (page: number) => void;
+    onPageSizeChange: (pageSize: number) => void;
 }
 
-export default function TransactionsPagination({ page, pageSize, total, onPageChange }: TransactionsPaginationProps) {
+export default function TransactionsPagination({
+    page,
+    pageSize,
+    total,
+    onPageChange,
+    onPageSizeChange,
+}: TransactionsPaginationProps) {
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-    if (totalPages <= 1) return null;
+    // Com poucos lançamentos, não há o que escolher.
+    if (total <= PAGE_SIZES[0]) return null;
+
+    const first = (page - 1) * pageSize + 1;
 
     return (
-        <nav aria-label="Paginação de lançamentos" className="flex flex-wrap items-center justify-center gap-2 mt-4">
+        <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-(--color-muted)">
+                <span role="status">
+                    {first}–{Math.min(page * pageSize, total)} de {total}
+                </span>
+                <Select
+                    inline
+                    label="Por página"
+                    value={String(pageSize)}
+                    onChange={(value) => onPageSizeChange(Number(value))}
+                    options={PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+                    wrapperClassName="w-20"
+                />
+            </div>
+            {totalPages > 1 && (
+        <nav aria-label="Paginação de lançamentos" className="flex flex-wrap items-center justify-center gap-2">
             <Button
                 type="button"
                 variant="secondary"
@@ -48,5 +75,7 @@ export default function TransactionsPagination({ page, pageSize, total, onPageCh
                 Próximo
             </Button>
         </nav>
+            )}
+        </div>
     );
 }

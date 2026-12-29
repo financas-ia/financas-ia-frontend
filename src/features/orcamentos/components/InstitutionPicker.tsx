@@ -33,6 +33,7 @@ export default function InstitutionPicker({ institutions, onSelect, onClose }: I
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
+                    onClear={() => setQuery("")}
                 />
                 <ul className="grid max-h-[40dvh] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
                     {results.map((item) => (

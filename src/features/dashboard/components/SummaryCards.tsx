@@ -11,6 +11,8 @@ interface SummaryCardsProps {
     summary: DashboardSummary;
     comparison: Comparison;
     budgetUsage: BudgetUsage | null;
+    /** Abre a lista por trás de Receitas ou de Despesas. */
+    onShowMovements: (kind: "INCOME" | "EXPENSE") => void;
 }
 
 interface CardContent {
@@ -23,6 +25,7 @@ interface CardContent {
     /** Posição quando há mais de uma coluna. */
     layout?: string;
     detail: ReactNode;
+    movements?: "INCOME" | "EXPENSE";
 }
 
 function hint(text: string) {
@@ -51,7 +54,7 @@ function savingsCard(summary: DashboardSummary, budgetUsage: BudgetUsage | null)
     };
 }
 
-export default function SummaryCards({ summary, comparison, budgetUsage }: SummaryCardsProps) {
+export default function SummaryCards({ summary, comparison, budgetUsage, onShowMovements }: SummaryCardsProps) {
     const isNegative = summary.saldoAtual < 0;
     const cards: CardContent[] = [
         {
@@ -71,6 +74,7 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
         },
         {
             label: "Receitas",
+            movements: "INCOME",
             // Em largura média, desce para baixo de saldo e resta.
             layout: "@2xl:order-1 @5xl:order-none",
             value: formatCurrencyBRL(summary.receitas),
@@ -87,6 +91,7 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
         },
         {
             label: "Despesas",
+            movements: "EXPENSE",
             // Em largura média, desce para baixo de saldo e resta.
             layout: "@2xl:order-1 @5xl:order-none",
             value: formatCurrencyBRL(summary.despesas),
@@ -108,11 +113,11 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
         // As colunas seguem a largura da área de conteúdo, não a da janela: o menu lateral ocupa parte dela.
         <div className="@container">
             <div className="grid grid-cols-1 gap-4 @[19rem]:grid-cols-2 @5xl:grid-cols-4">
-                {cards.map(({ label, value, icon: Icon, iconClass, valueClass, detail, hero, layout }) => (
+                {cards.map(({ label, value, icon: Icon, iconClass, valueClass, detail, hero, layout, movements }) => (
                     <Card
                         key={label}
                         level={hero ? "hero" : "default"}
-                        className={`flex min-w-0 flex-col gap-2 ${layout ?? ""}`}
+                        className={`relative flex min-w-0 flex-col gap-2 ${layout ?? ""}`}
                     >
                         <div className="flex items-center gap-3">
                             <span className={`flex items-center justify-center w-10 h-10 rounded-(--radius-md) shrink-0 ${iconClass}`}>
@@ -126,6 +131,17 @@ export default function SummaryCards({ summary, comparison, budgetUsage }: Summa
                             {value}
                         </span>
                         {detail}
+                        {movements && (
+                            // O alvo de toque cobre o cartão inteiro.
+                            <button
+                                type="button"
+                                aria-label={`Ver lançamentos de ${label.toLowerCase()}`}
+                                onClick={() => onShowMovements(movements)}
+                                className="self-start text-xs font-medium text-(--color-primary) underline after:absolute after:inset-0 after:rounded-(--radius-md) focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-(--color-primary)"
+                            >
+                                Ver lançamentos
+                            </button>
+                        )}
                     </Card>
                 ))}
             </div>

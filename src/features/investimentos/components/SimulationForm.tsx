@@ -61,7 +61,7 @@ export default function SimulationForm({ allocation }: { allocation: CurrentAllo
     return (
         <div className="flex flex-col gap-4 pb-1">
             <Card>
-                <form onSubmit={submit} className="flex flex-col gap-4">
+                <form noValidate onSubmit={submit} className="flex flex-col gap-4">
                     <p className="text-sm text-(--color-muted)">
                         {isEmpty
                             ? "Escolha os percentuais e informe um valor para ver a divisão em reais."

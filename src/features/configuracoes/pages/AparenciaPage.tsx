@@ -29,7 +29,7 @@ export default function AparenciaPage() {
                                 value={value}
                                 checked={theme === value}
                                 onChange={() => setTheme(value)}
-                                className="accent-(--color-primary)"
+                                className="size-4 shrink-0 appearance-none rounded-(--radius-full) border border-(--color-border-strong) checked:border-[5px] checked:border-(--color-primary)"
                             />
                             <Icon size={18} aria-hidden="true" />
                             {label}

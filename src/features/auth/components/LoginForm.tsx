@@ -33,7 +33,7 @@ export default function LoginForm() {
                     title="Confirme que é você"
                     subtitle={`Enviamos um código de 6 dígitos para ${formData.email}. Ele vale por 10 minutos.`}
                 />
-                <form onSubmit={handleCodeSubmit} className="mt-8 flex flex-col gap-5">
+                <form noValidate onSubmit={handleCodeSubmit} className="mt-8 flex flex-col gap-5">
                     <AuthField
                         name="code"
                         label="Código de verificação"
@@ -68,7 +68,7 @@ export default function LoginForm() {
                 title="Bem-vindo de volta"
                 subtitle="Entre com seu e-mail e senha para acessar o PredictIA."
             />
-            <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
+            <form noValidate onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
                 <AuthField
                     name="email"
                     label="Endereço de e-mail"

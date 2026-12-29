@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { notifyError } from "@/lib/notify";
 import { getAmountRangeError } from "@/features/transacoes/utils/filters";
+import { readPageSize, savePageSize } from "@/features/transacoes/utils/pageSize";
 import { transactionService } from "@/features/transacoes/services/transaction.service";
 import type { Transaction, TransactionFilters, TransactionSource, TransactionType } from "@/features/transacoes/types/transaction";
 
-const PAGE_SIZE = 5;
 const SEARCH_DEBOUNCE_MS = 300;
 
 export interface TransactionFiltersState {
@@ -36,6 +36,7 @@ const EMPTY_FILTERS: TransactionFiltersState = {
 export function useTransactions() {
     const [filters, setFilters] = useState<TransactionFiltersState>(EMPTY_FILTERS);
     const [page, setPage] = useState(1);
+    const [pageSize, setSize] = useState(readPageSize);
     const [data, setData] = useState<Transaction[]>([]);
     const [total, setTotal] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
@@ -85,12 +86,12 @@ export function useTransactions() {
                 minAmount: minAmount ? Number(minAmount) : undefined,
                 maxAmount: maxAmount ? Number(maxAmount) : undefined,
                 page,
-                pageSize: PAGE_SIZE,
+                pageSize,
             };
             const result = await transactionService.list(apiFilters);
             if (request !== latestRequest.current) return;
             // A página deixou de existir (ex. excluiu o único item dela): volta para a última.
-            const lastPage = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
+            const lastPage = Math.max(1, Math.ceil(result.total / pageSize));
             if (page > lastPage) {
                 setPage(lastPage);
                 return;
@@ -103,7 +104,7 @@ export function useTransactions() {
         } finally {
             if (request === latestRequest.current) setIsLoading(false);
         }
-    }, [type, categoryId, dateFrom, dateTo, isRangeInvalid, search, accountId, source, minAmount, maxAmount, page]);
+    }, [type, categoryId, dateFrom, dateTo, isRangeInvalid, search, accountId, source, minAmount, maxAmount, page, pageSize]);
 
     useEffect(() => {
         // Efeito de busca de dados ao montar/mudar filtros e página; o
@@ -134,6 +135,12 @@ export function useTransactions() {
         setPage(1);
     };
 
+    const setPageSize = (size: number) => {
+        savePageSize(size);
+        setSize(size);
+        setPage(1);
+    };
+
     const removeTransaction = async (id: string) => {
         try {
             await transactionService.remove(id);
@@ -151,7 +158,8 @@ export function useTransactions() {
         hasActiveFilters,
         page,
         setPage,
-        pageSize: PAGE_SIZE,
+        pageSize,
+        setPageSize,
         data,
         total,
         isLoading,

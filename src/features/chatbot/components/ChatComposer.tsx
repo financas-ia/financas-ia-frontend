@@ -36,7 +36,7 @@ export default function ChatComposer({ value, onChange, onSend, disabled, placeh
     };
 
     return (
-        <form onSubmit={submit} className="shrink-0 border-t border-(--color-border) p-3">
+        <form noValidate onSubmit={submit} className="shrink-0 border-t border-(--color-border) p-3">
             <div className="flex items-end gap-2 rounded-(--radius-lg) border border-(--color-border) bg-(--color-background) p-2 focus-within:border-(--color-primary) focus-within:ring-2 focus-within:ring-(--color-primary)/30">
                 <textarea
                     ref={ref}

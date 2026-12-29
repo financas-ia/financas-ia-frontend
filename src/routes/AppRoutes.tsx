@@ -12,6 +12,7 @@ import AuthLayout from '@/components/layout/AuthLayout'
 import DashboardPage from '@/features/dashboard/pages/DashboardPage'
 import PrevisaoPage from '@/features/previsao/pages/PrevisaoPage'
 import InsightsPage from '@/features/insights/pages/InsightsPage'
+import RelatorioPage from '@/features/relatorios/pages/RelatorioPage'
 import InvestimentosPage from '@/features/investimentos/pages/InvestimentosPage'
 import CarteiraPage from '@/features/investimentos/pages/CarteiraPage'
 import AnalisePage from '@/features/investimentos/pages/AnalisePage'
@@ -55,6 +56,7 @@ export default function AppRoutes() {
           <Route path="/orcamentos" element={<OrcamentosPage />} />
           <Route path="/previsao" element={<PrevisaoPage />} />
           <Route path="/insights" element={<InsightsPage />} />
+          <Route path="/relatorio" element={<RelatorioPage />} />
           <Route path="/investimentos" element={<InvestimentosPage />}>
             <Route index element={<Navigate to="carteira" replace />} />
             <Route path="carteira" element={<CarteiraPage />} />

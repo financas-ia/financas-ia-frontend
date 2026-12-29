@@ -3,8 +3,10 @@ import {
     FULL,
     initialPercents,
     isPercentTyping,
+    keepUnchanged,
     sumHundredths,
     sumMessage,
+    type AssetClass,
 } from "@/features/investimentos/utils/simulation";
 
 describe("simulador", () => {
@@ -22,6 +24,56 @@ describe("simulador", () => {
         ]);
         expect(sumHundredths(percents)).toBe(FULL);
         expect(percents.REAL_ESTATE_FUNDS).toBe("0");
+    });
+
+    describe("classes não alteradas", () => {
+        const current = [
+            { code: "FIXED_INCOME", percent: 26.75 },
+            { code: "EQUITIES", percent: 26.75 },
+            { code: "REAL_ESTATE_FUNDS", percent: 1.58 },
+            { code: "OTHER", percent: 44.92 },
+        ];
+        const item = (assetClass: AssetClass, before: number, percent: number, after: number) => ({
+            assetClass,
+            label: assetClass,
+            currentAmount: before,
+            currentPercent: percent,
+            simulatedAmount: after,
+            simulatedPercent: percent,
+            difference: Math.round((after - before) * 100) / 100,
+        });
+        const server = {
+            currentTotal: 7477.79,
+            simulatedTotal: 7477.79,
+            disclaimer: "",
+            classes: [
+                item("FIXED_INCOME", 2000, 26.75, 2000.31),
+                item("EQUITIES", 2000, 26.75, 2000.31),
+                item("REAL_ESTATE_FUNDS", 118.4, 1.58, 118.15),
+                item("OTHER", 3359.39, 44.92, 3359.02),
+            ],
+        };
+        const initial = initialPercents(current);
+
+        it("não mostra diferença quando nada muda", () => {
+            const result = keepUnchanged(server, initial, initial);
+            expect(result.classes.map((c) => c.difference)).toEqual([0, 0, 0, 0]);
+            expect(result.classes[3].simulatedAmount).toBe(3359.39);
+        });
+
+        it("fecha o total nas classes alteradas", () => {
+            const percents = { ...initial, FIXED_INCOME: "36,75", OTHER: "34,92" };
+            const result = keepUnchanged(server, percents, initial);
+            expect(result.classes[1].difference).toBe(0);
+            expect(result.classes[2].difference).toBe(0);
+            const total = result.classes.reduce((sum, c) => sum + c.simulatedAmount, 0);
+            expect(total).toBeCloseTo(7477.79, 2);
+        });
+
+        it("mantém a resposta do servidor quando o total é outro", () => {
+            const other = { ...server, simulatedTotal: 10000 };
+            expect(keepUnchanged(other, initial, initial)).toBe(other);
+        });
     });
 
     it("começa zerado com a carteira vazia", () => {

@@ -1,5 +1,5 @@
 import type { Transaction } from "@/features/transacoes/types/transaction";
-import { isCredit, monthKeyOf } from "@/features/dashboard/utils/dashboardCalculations";
+import { classify, monthKeyOf, totalsOf } from "@/features/dashboard/utils/dashboardCalculations";
 
 export interface MonthTotals {
     receitas: number;
@@ -53,14 +53,6 @@ function inMonthUpTo(transactions: Transaction[], month: string, lastDay: number
     return transactions.filter((t) => monthKeyOf(t.date) === month && new Date(t.date).getDate() <= lastDay);
 }
 
-function totalsOf(transactions: Transaction[]): MonthTotals {
-    const totals = { receitas: 0, despesas: 0 };
-    for (const t of transactions) {
-        totals[isCredit(t) ? "receitas" : "despesas"] += Math.abs(t.amount);
-    }
-    return totals;
-}
-
 /** Compara o mês até hoje com o anterior até o mesmo dia, para não comparar mês parcial com mês cheio. */
 export function buildComparison(transactions: Transaction[], now = new Date()): Comparison {
     const day = now.getDate();
@@ -90,9 +82,10 @@ export function buildCumulativeSpend(transactions: Transaction[], now = new Date
     const perDay = (month: string) => {
         const totals = new Map<number, number>();
         for (const t of transactions) {
-            if (isCredit(t) || monthKeyOf(t.date) !== month) continue;
+            const { kind, value } = classify(t);
+            if (kind !== "EXPENSE" || monthKeyOf(t.date) !== month) continue;
             const day = new Date(t.date).getDate();
-            totals.set(day, (totals.get(day) ?? 0) + Math.abs(t.amount));
+            totals.set(day, (totals.get(day) ?? 0) + value);
         }
         return totals;
     };
@@ -108,8 +101,8 @@ export function buildCumulativeSpend(transactions: Transaction[], now = new Date
         previousSum += previous.get(day) ?? 0;
         return {
             day,
-            atual: day <= now.getDate() ? currentSum : null,
-            anterior: previous.size > 0 && day <= daysInMonth(previousMonth) ? previousSum : null,
+            atual: day <= now.getDate() ? Math.max(0, currentSum) : null,
+            anterior: previous.size > 0 && day <= daysInMonth(previousMonth) ? Math.max(0, previousSum) : null,
         };
     });
 }
@@ -119,8 +112,9 @@ export function buildCategorySpend(transactions: Transaction[], now = new Date()
     const sum = (list: Transaction[]) => {
         const totals = new Map<string, number>();
         for (const t of list) {
-            if (isCredit(t)) continue;
-            totals.set(t.categoryName, (totals.get(t.categoryName) ?? 0) + Math.abs(t.amount));
+            const { kind, value } = classify(t);
+            if (kind !== "EXPENSE") continue;
+            totals.set(t.categoryName, (totals.get(t.categoryName) ?? 0) + value);
         }
         return totals;
     };
@@ -128,14 +122,18 @@ export function buildCategorySpend(transactions: Transaction[], now = new Date()
     const previous = sum(inMonthUpTo(transactions, keyOf(monthStart(now, -1)), now.getDate()));
 
     return [...current]
-        .map(([category, total]) => ({ category, total, previous: previous.get(category) ?? 0 }))
+        .filter(([, total]) => total > 0)
+        .map(([category, total]) => ({ category, total, previous: Math.max(0, previous.get(category) ?? 0) }))
         .sort((a, b) => b.total - a.total);
 }
 
 export function buildTopExpenses(transactions: Transaction[], count = 5, now = new Date()): Transaction[] {
     return inMonthUpTo(transactions, keyOf(now), 31)
-        .filter((t) => !isCredit(t))
-        .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
+        .filter((t) => {
+            const { kind, value } = classify(t);
+            return kind === "EXPENSE" && value > 0;
+        })
+        .sort((a, b) => classify(b).value - classify(a).value)
         .slice(0, count);
 }
 

@@ -6,7 +6,7 @@ describe("parseReply", () => {
         const blocks = parseReply("## Resumo\nVocê gastou **R$ 10**.\n\n- Moradia\n- Lazer\n1. Primeiro");
 
         expect(blocks.map((block) => block.type)).toEqual(["heading", "paragraph", "list", "list"]);
-        expect(blocks[1]).toMatchObject({ parts: [{ bold: false }, { text: "R$ 10", bold: true }, { bold: false }] });
+        expect(blocks[1]).toMatchObject({ parts: [{ bold: false }, { text: "R$\u00a010", bold: true }, { bold: false }] });
         expect(blocks[2]).toMatchObject({ ordered: false, items: [[{ text: "Moradia" }], [{ text: "Lazer" }]] });
         expect(blocks[3]).toMatchObject({ ordered: true });
     });
@@ -18,10 +18,17 @@ describe("parseReply", () => {
         };
 
         expect(items("- **Preço:** R$ 10\n- **Setor**: Energia")).toEqual([
-            { label: "Preço:", value: [{ text: "R$ 10", bold: false }] },
+            { label: "Preço:", value: [{ text: "R$\u00a010", bold: false }] },
             { label: "Setor:", value: [{ text: "Energia", bold: false }] },
         ]);
         expect(items("- **Atenção** ao limite\n- Gasto de **R$ 5**\n- **Total:**")).toEqual([null, null, null]);
+    });
+
+    it("trata a linha toda em negrito como título", () => {
+        const blocks = parseReply("**Previsão de gastos:**\n**Total**: R$ 10\n**Um** e **dois**");
+
+        expect(blocks.map((block) => block.type)).toEqual(["heading", "paragraph"]);
+        expect(blocks[0]).toMatchObject({ parts: [{ text: "Previsão de gastos", bold: false }] });
     });
 
     it("mantém HTML como texto", () => {

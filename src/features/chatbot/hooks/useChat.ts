@@ -18,12 +18,13 @@ export function useChat(send: (text: string) => Promise<string | ChatReply> = ch
         setIsSending(true);
         try {
             const answer = await send(text);
-            const { reply: content, action } = typeof answer === "string" ? { reply: answer, action: undefined } : answer;
+            const { reply: content, action, assets }: ChatReply = typeof answer === "string" ? { reply: answer } : answer;
             const reply: ChatMessage = {
                 id: crypto.randomUUID(),
                 role: "assistant",
                 content,
                 action,
+                assets,
                 timestamp: new Date().toISOString(),
                 status: "sent",
             };

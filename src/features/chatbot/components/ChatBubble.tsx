@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import AssistantAvatar from "@/features/chatbot/components/AssistantAvatar";
 import ReplyText from "@/features/chatbot/components/ReplyText";
 import { actionLink } from "@/features/chatbot/utils/action";
+import CitedAssetCard from "@/features/investimentos/components/CitedAssetCard";
 import type { ChatMessage } from "@/features/chatbot/types/chat";
 
 interface ChatBubbleProps {
@@ -26,7 +27,7 @@ export default function ChatBubble({ message, onRetry, onNavigate }: ChatBubbleP
     return (
         <div className={`animate-rise flex gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
             {!isUser && <AssistantAvatar />}
-            <div className={`flex min-w-0 max-w-[85%] flex-col gap-1 md:max-w-[75%] ${isUser ? "items-end" : "items-start"}`}>
+            <div className={`flex min-w-0 max-w-[85%] flex-col gap-1 md:max-w-[75%] ${isUser ? "items-end" : "items-start"} ${message.assets?.length ? "w-full" : ""}`}>
                 <div
                     className={`rounded-(--radius-lg) px-4 py-3 text-sm ${
                         isUser
@@ -36,6 +37,9 @@ export default function ChatBubble({ message, onRetry, onNavigate }: ChatBubbleP
                 >
                     {isUser ? <p className="whitespace-pre-wrap break-words">{content}</p> : <ReplyText content={content} />}
                 </div>
+                {message.assets?.map((asset) => (
+                    <CitedAssetCard key={asset.code} asset={asset} onNavigate={onNavigate} />
+                ))}
                 {link && (
                     <Link
                         to={link.to}

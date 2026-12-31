@@ -8,6 +8,8 @@ export type ChatRole = "user" | "assistant";
  */
 export type ChatMessageStatus = "pending" | "sent" | "error";
 
+import type { CitedAsset } from "@/features/investimentos/services/investment.service";
+
 /** Atalho que o servidor manda junto da resposta; tipos desconhecidos são ignorados. */
 export interface ChatAction {
     type: string;
@@ -18,6 +20,8 @@ export interface ChatAction {
 export interface ChatReply {
     reply: string;
     action?: ChatAction;
+    /** Só no chat de investimentos, quando a pergunta cita ativos do catálogo. */
+    assets?: CitedAsset[];
 }
 
 /** Mensagem exibida na conversa do Assistente Financeiro (RF-09). */
@@ -29,4 +33,5 @@ export interface ChatMessage {
     timestamp: string;
     status: ChatMessageStatus;
     action?: ChatAction;
+    assets?: CitedAsset[];
 }

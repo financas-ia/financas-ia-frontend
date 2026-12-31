@@ -16,6 +16,24 @@ function toParts(text: string): TextPart[] {
 }
 
 /**
+ * Separa um item no formato `**Rótulo:** valor` (ou `**Rótulo**: valor`).
+ * Devolve `null` quando o item não segue o formato.
+ */
+export function splitLabel(parts: TextPart[]): { label: string; value: TextPart[] } | null {
+    const [first, second, ...rest] = parts;
+    if (!first?.bold || !second) return null;
+
+    const inside = first.text.trimEnd().endsWith(":");
+    if (!inside && !second.text.startsWith(":")) return null;
+
+    const head = { ...second, text: (inside ? second.text : second.text.slice(1)).trimStart() };
+    const value = head.text ? [head, ...rest] : rest;
+    if (!value.length) return null;
+
+    return { label: inside ? first.text.trimEnd() : `${first.text}:`, value };
+}
+
+/**
  * Interpreta o Markdown simples que as respostas costumam trazer (títulos,
  * listas e negrito). O resultado é texto puro, nunca HTML.
  */

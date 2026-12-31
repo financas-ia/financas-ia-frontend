@@ -45,6 +45,29 @@ export function pollHistory(fetchHistory: () => Promise<AssetHistory>, onState: 
     };
 }
 
+const MONTH_DAYS = 30;
+
+/**
+ * Mesmas contas do resumo que o servidor manda no chat, para quando o histórico
+ * ainda estava sendo buscado na hora da resposta.
+ */
+export function historyStats(points: HistoryPoint[]) {
+    const first = points[0]!;
+    const last = points[points.length - 1]!;
+    const monthAgo = new Date(`${last.date}T00:00:00Z`);
+    monthAgo.setUTCDate(monthAgo.getUTCDate() - MONTH_DAYS);
+    const limit = monthAgo.toISOString().slice(0, 10);
+    const base = [...points].reverse().find((point) => point.date <= limit);
+    const change = (from: HistoryPoint) => (from.close === 0 ? null : ((last.close - from.close) / from.close) * 100);
+
+    return {
+        periodChange: points.length > 1 ? change(first) : null,
+        monthChange: base ? change(base) : null,
+        min: points.reduce((a, b) => (b.close < a.close ? b : a)),
+        max: points.reduce((a, b) => (b.close > a.close ? b : a)),
+    };
+}
+
 /** Menor, maior e último fechamento do período. A lista não pode ser vazia. */
 export function summarize(points: HistoryPoint[]) {
     const closes = points.map((point) => point.close);

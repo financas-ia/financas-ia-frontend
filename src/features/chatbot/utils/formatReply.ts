@@ -9,7 +9,9 @@ export type ReplyBlock =
     | { type: "list"; ordered: boolean; items: TextPart[][] };
 
 function toParts(text: string): TextPart[] {
+    // Espaço que não quebra, para o "R$" não se separar do valor.
     return text
+        .replace(/R\$ (?=-?\d)/g, "R$\u00a0")
         .split(/\*\*(.+?)\*\*/g)
         .map((piece, index) => ({ text: piece, bold: index % 2 === 1 }))
         .filter((part) => part.text !== "");
@@ -49,7 +51,8 @@ export function parseReply(reply: string): ReplyBlock[] {
     for (const raw of reply.split(/\r?\n/)) {
         const line = raw.trim();
         const item = /^(?:([-*•])|(\d+)[.)])\s+(.*)$/.exec(line);
-        const heading = /^#{1,6}\s+(.*)$/.exec(line);
+        // Uma linha toda em negrito também faz papel de título.
+        const heading = /^#{1,6}\s+(.*)$/.exec(line) ?? /^\*\*((?:(?!\*\*).)+?):?\*\*:?$/.exec(line);
 
         if (!line) {
             flush();
